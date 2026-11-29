@@ -1,10 +1,27 @@
 # Majoor
 
-> A voice-first macOS menu-bar assistant. Hold **Ctrl + Option**, speak, get things done.
+> Your notch, put to work. A notch island for macOS with music, keep-awake, clipboard history, notes, timers, your next meeting and a teleprompter — plus a push-to-talk voice assistant on **Ctrl + Option**.
 
-**🌐 Website · [majoor.vercel.app](https://majoor.vercel.app)**  ·  **📦 Latest release · [v1.1.0 — Onboarding](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)**
+**🌐 Website · [majoor.vercel.app](https://majoor.vercel.app)**  ·  **📦 Latest release · [v1.3.0 — Notch island](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)**
 
-Majoor lives in your menu bar as a small Dynamic-Island-style pill under the notch. Push-to-talk, then it transcribes what you said, picks the right action (or just talks back), and either opens what you asked for, answers your question, or remembers what you told it.
+Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Clipboard**, **Notes** and **Prompter** tabs, following whichever display your cursor is on. Hold Ctrl+Option and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
+
+## The notch island
+
+| Feature | What it does |
+|---|---|
+| **Now playing** | Spotify and Apple Music: artwork, seekable progress, play / pause / next / previous. |
+| **Keep awake** | IOKit power assertions with durations, keep-screen-on, and stay-awake-while-an-app-runs. Also in the menu-bar menu. |
+| **Clipboard history** | Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
+| **Quick notes** | Searchable scratchpad stored in `~/.majoor/notes.json`. |
+| **Timer & Pomodoro** | Countdowns and focus cycles with a chime and a green flash on the pill. |
+| **Next meeting** | Next Calendar event with a one-click **Join** button. |
+| **Teleprompter** | Play any note as scrolling text right under the camera. 3-2-1 countdown, speed / size / font controls, jump back, restart, keyboard shortcuts, music controls in the strip. Text in `[brackets]` is a stage direction (orange italics). Optional **voice pacing** scrolls only while you talk, using an on-device mic level check — nothing is sent anywhere. Start it from the Prompter tab or the play button in the Notes editor. |
+| **Recording mode** | One switch (notch header, Prompter tab, or menu bar) that hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill, and shows Majoor's replies on the pill instead of speaking them. |
+
+None of the notch features need an API key or send data off your Mac.
+
+## Voice
 
 ```
 "Open gmail.com in Safari."     → Safari opens Gmail
@@ -27,7 +44,7 @@ Majoor lives in your menu bar as a small Dynamic-Island-style pill under the not
 | **Tools** | `open_app` · `open_url` · `open_url_in_app` · `search_web` · `system_command` · `remember` | Compound `open_url_in_app` preserves "X in Y" intent. `remember` writes to persistent memory. |
 | **TTS** | macOS `/usr/bin/say` | Free, instant, no paid TTS vendor |
 | **Memory** | 6-turn in-memory buffer + `~/.majoor/memory.json` | Same-session multi-turn AND across-session user facts |
-| **UI** | Native SwiftUI + AppKit, `NSPanel` | Dynamic-Island-style pill flush with menu bar, plus menu-bar status icon |
+| **UI** | Native SwiftUI + AppKit, `NSPanel` | Notch island that expands on hover, follows the active display, plus menu-bar status icon |
 
 Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLAN.md)** for architecture decisions, latency budget, and what's deliberately NOT built. Quick architecture context in **[`CLAUDE.md`](CLAUDE.md)**.
 
@@ -35,11 +52,11 @@ Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLA
 
 ## Install (downloaded release)
 
-1. Grab the latest `Majoor.app.zip` from the **[Releases page](https://github.com/Vivek-Chaudhari30/my_majoor/releases)**.
-2. Unzip → drag `Majoor.app` into `/Applications`.
-3. **First launch:** Right-click `Majoor.app` → **Open** → confirm in the Gatekeeper dialog. (The app is code-signed under a free Apple Developer ID but not notarized — Gatekeeper warns on first launch but trusts it after one confirmation.)
-4. macOS will prompt for **Microphone** and **Accessibility**. Grant both. Quit and relaunch once.
-5. Configure your OpenAI key:
+1. Download **`Majoor-v1.3.0.dmg`** from the **[latest release](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)** (or the `.zip` if you prefer), or hit **Download for macOS** on [majoor.vercel.app](https://majoor.vercel.app).
+2. Open the DMG → drag `Majoor.app` onto the **Applications** shortcut.
+3. **First launch:** Right-click `Majoor.app` → **Open** → confirm in the Gatekeeper dialog. (The app is code-signed with an Apple Development certificate but not notarized — Gatekeeper warns on first launch but trusts it after one confirmation. If macOS says it "can't be opened", go to System Settings → Privacy & Security and click **Open Anyway**.)
+4. The onboarding window walks you through **Microphone** and **Accessibility**. Music controls ask for **Automation** (Spotify / Music) and Next meeting asks for **Calendar** the first time you use them.
+5. Configure your OpenAI key (only needed for voice) — onboarding does this for you, or by hand:
    ```bash
    mkdir -p ~/.majoor
    cat > ~/.majoor/config.json <<'EOF'
@@ -65,7 +82,7 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
 
 ---
 
-## Capabilities (v1.0)
+## Voice capabilities
 
 - **Chitchat** that doesn't open a Google tab.
   ("Thanks Majoor" → spoken reply, no tab.)
@@ -77,7 +94,6 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
   ("Remember I prefer Safari" → recalled forever.)
 - **Same-session multi-turn**: a 6-turn ring buffer rides along.
 - **System commands**: dark mode toggle, mute/unmute, empty trash, sleep, lock.
-- **Dynamic-Island-style pill** anchored flush under the notch.
 - **Launch at Login** via `SMAppService.mainApp`.
 
 ## Tested limits
@@ -89,6 +105,8 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
 
 - **Microphone** — to record audio while the hotkey is held.
 - **Accessibility** — for the `CGEventTap` global hotkey. Without this, Ctrl+Option silently does nothing.
+- **Automation (Apple Events)** — to read and control Spotify / Music for Now playing.
+- **Calendar** — to show your next meeting.
 
 Both are TCC-tracked by code signing identity. Stable personal team → permissions persist across rebuilds.
 
@@ -98,6 +116,7 @@ Both are TCC-tracked by code signing identity. Stable personal team → permissi
 - Transcripts + chat history are sent to OpenAI for routing. OpenAI's API policy is "do not train on your data by default."
 - The persistent memory file `~/.majoor/memory.json` is **owner-only** (`chmod 600`) and never leaves your machine.
 - API key lives in `~/.majoor/config.json` (also `0600`), never in source, gitignored.
+- Notes (`~/.majoor/notes.json`), clipboard history, calendar data and teleprompter voice pacing stay on your Mac.
 
 ## Cost
 
@@ -119,8 +138,23 @@ Majoor/
 ├── Core/
 │   ├── AppState.swift         ← @MainActor observable phase enum
 │   ├── Config.swift           ← API key resolution (file → env)
+│   ├── DebugCommands.swift    ← DEBUG-only test command channel (compiled out of Release)
 │   ├── Log.swift              ← os.Logger wrapper
 │   └── MemoryStore.swift      ← persistent facts (~/.majoor/memory.json)
+├── Features/
+│   ├── Calendar/NextMeeting.swift     ← next event + Join button (EventKit)
+│   ├── Clipboard/Clipboard.swift      ← clipboard history, pinning, paste-back
+│   ├── KeepAwake/KeepAwake.swift      ← IOKit power assertions
+│   ├── Notes/Notes.swift              ← scratchpad (~/.majoor/notes.json)
+│   ├── NowPlaying/NowPlaying.swift    ← Spotify / Music via AppleScript
+│   ├── Prompter/Prompter.swift        ← teleprompter + on-device voice pacing
+│   ├── Recording/RecordingMode.swift  ← hide-from-capture, take timer, silent replies
+│   └── Timer/NotchTimer.swift         ← timer + Pomodoro
+├── Notch/
+│   ├── NotchPanel.swift       ← borderless non-activating NSPanel, follows the active display
+│   ├── NotchState.swift       ← hover/expanded state + tabs
+│   └── NotchView.swift        ← the island: pill, Home / Clipboard / Notes / Prompter tabs
+├── Onboarding/                ← first-launch window: permissions + API key
 ├── Hotkey/
 │   └── HotkeyMonitor.swift    ← CGEventTap (flagsChanged) on Ctrl+Option
 ├── Resources/
@@ -132,12 +166,13 @@ Majoor/
 │   ├── AppCatalog.swift       ← spoken-name → canonical-app / canonical-URL aliases
 │   └── ToolExecutor.swift     ← dispatches each tool to /usr/bin/open or osascript
 └── UI/
-    ├── OrbPanel.swift         ← borderless non-activating NSPanel, flush with menu bar
-    └── OrbView.swift          ← SwiftUI Dynamic-Island pill with state-driven animations
+    └── OrbView.swift          ← animated orb (the app icon) shown in the pill
 
 evals/                         ← Python harness (reads SystemPrompt.txt + Tools.json directly)
 MASTER_PLAN.md                 ← researched architecture + UX direction
+FEATURES.md                    ← tiered roadmap of upcoming tools
 ROADMAP.md                     ← earlier planning doc (superseded by MASTER_PLAN)
+site/                          ← majoor.vercel.app (Next.js), download button points at the latest release
 CLAUDE.md                      ← quick context for future Claude sessions
 project.yml                    ← xcodegen source-of-truth for the .xcodeproj
 ```
@@ -152,7 +187,7 @@ These are deliberately deferred — see [`MASTER_PLAN.md` §11](MASTER_PLAN.md) 
 - Multi-agent orchestration
 - Paid TTS providers (ElevenLabs etc.)
 
-What might get built later: media controls (play/pause/skip), screenshot + OCR, browser bookmark recall via memory, calendar / email / GitHub integrations.
+What might get built later (see [`FEATURES.md`](FEATURES.md)): screenshot + OCR, browser bookmark recall via memory, calendar / email / GitHub integrations.
 
 ---
 

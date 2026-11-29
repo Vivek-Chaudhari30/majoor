@@ -32,11 +32,13 @@ function formatBytes(n: number) {
 
 export default async function Home() {
   const release = await getLatestRelease();
+  const dmgAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith(".dmg"));
   const zipAsset = release?.assets.find((a) => a.name.toLowerCase().endsWith(".zip"));
+  const primaryAsset = dmgAsset ?? zipAsset;
   const downloadUrl =
-    zipAsset?.browser_download_url ?? `https://github.com/${GITHUB_REPO}/releases/latest`;
+    primaryAsset?.browser_download_url ?? `https://github.com/${GITHUB_REPO}/releases/latest`;
   const versionLabel = release?.tag_name ?? "latest";
-  const sizeLabel = zipAsset ? formatBytes(zipAsset.size) : "";
+  const sizeLabel = primaryAsset ? formatBytes(primaryAsset.size) : "";
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -97,15 +99,15 @@ export default async function Home() {
           />
 
           <h1 className="mt-10 max-w-2xl text-5xl font-semibold tracking-tight sm:text-6xl">
-            A voice-first assistant
+            Your notch,
             <br />
             <span className="bg-gradient-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent">
-              for your Mac
+              put to work
             </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-balance text-base leading-7 text-white/70 sm:text-lg">
-            Hold <Kbd>⌃</Kbd> <Kbd>⌥</Kbd>, speak, and Majoor opens what you asked for, answers your question, or remembers what you told it. Lives flush under the notch.
+            Hover the notch for music, clipboard history, notes, timers, your next meeting and a teleprompter under the camera. Hold <Kbd>⌃</Kbd> <Kbd>⌥</Kbd> and speak to open apps, ask questions, or have Majoor remember things.
           </p>
 
           <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
@@ -131,6 +133,14 @@ export default async function Home() {
 
           <p className="mt-5 text-xs text-white/45">
             Open source · macOS 14+ · Apple Silicon &amp; Intel{sizeLabel && ` · ${sizeLabel}`}
+            {dmgAsset && zipAsset && (
+              <>
+                {" · "}
+                <a href={zipAsset.browser_download_url} className="underline decoration-white/20 underline-offset-2 hover:text-white/80">
+                  .zip
+                </a>
+              </>
+            )}
           </p>
         </section>
 
@@ -154,20 +164,36 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* features */}
-        <section className="grid grid-cols-1 gap-5 pb-24 sm:grid-cols-3">
-          <Feature
-            title="Voice-first, no wake word"
-            body="Push-to-talk on Ctrl+Option. Hold, talk, release. No always-listening microphone, no false triggers, no battery drain."
-          />
-          <Feature
-            title="Lives under the notch"
-            body="A Dynamic-Island-style pill anchored to the menu bar. Animates color and shape per state: idle, listening, thinking, speaking."
-          />
-          <Feature
-            title="Remembers you"
-            body="Tell it your name, your default browser, your city — it persists those facts in a local file on your Mac, never uploaded anywhere."
-          />
+        {/* notch island */}
+        <section className="pb-24">
+          <h2 className="mb-3 text-center text-xs uppercase tracking-[0.18em] text-white/40">The notch island</h2>
+          <p className="mx-auto mb-10 max-w-xl text-center text-[14px] leading-relaxed text-white/60">
+            The pill under your notch expands on hover into Home, Clipboard, Notes and Prompter tabs, and follows whichever display your cursor is on.
+          </p>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {NOTCH_FEATURES.map(([title, body]) => (
+              <Feature key={title} title={title} body={body} />
+            ))}
+          </div>
+        </section>
+
+        {/* voice */}
+        <section className="pb-24">
+          <h2 className="mb-10 text-center text-xs uppercase tracking-[0.18em] text-white/40">Voice</h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <Feature
+              title="Push-to-talk, no wake word"
+              body="Hold Ctrl+Option, talk, release. No always-listening microphone, no false triggers, no battery drain."
+            />
+            <Feature
+              title="Acts or answers"
+              body="Opens apps and sites, searches the web, toggles dark mode, mutes, locks — or just answers in voice without a browser detour."
+            />
+            <Feature
+              title="Remembers you"
+              body="Tell it your name, your default browser, your city — facts persist in a local file on your Mac, never uploaded anywhere."
+            />
+          </div>
         </section>
 
         {/* how it works */}
@@ -187,9 +213,10 @@ export default async function Home() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 text-sm leading-relaxed text-white/70">
             <h3 className="mb-3 text-base font-semibold text-white">Privacy &amp; cost</h3>
             <ul className="space-y-2.5">
-              <li>• Audio + transcripts are sent to OpenAI for processing. Their default policy is not to train on API data.</li>
+              <li>• Voice commands: audio + transcripts are sent to OpenAI for processing. Their default policy is not to train on API data.</li>
               <li>• Your API key (<code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs">~/.majoor/config.json</code>) and persistent memory (<code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs">~/.majoor/memory.json</code>) live locally with <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs">0600</code> permissions.</li>
               <li>• Text-to-speech is the built-in macOS <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs">say</code> — free, instant, no third-party vendor.</li>
+              <li>• The notch features (music, clipboard, notes, timers, calendar, teleprompter, keep awake) run entirely on your Mac and need no API key. Voice pacing in the teleprompter checks mic level on-device only.</li>
               <li>• Light personal use: roughly <strong>$0.05–$0.15 / day</strong> in OpenAI credit. STT is the bulk.</li>
             </ul>
           </div>
@@ -278,4 +305,15 @@ const EXAMPLES: [string, string][] = [
   ["Toggle dark mode", "Theme flips"],
   ["Lock my mac", "Screen locks"],
   ["Thanks Majoor", "Anytime."],
+];
+
+const NOTCH_FEATURES: [string, string][] = [
+  ["Now playing", "Spotify and Apple Music with artwork, a seekable progress bar and play / pause / next / previous."],
+  ["Keep awake", "Stop your Mac sleeping for 15 min to indefinitely, keep the screen on, or stay awake while an app runs."],
+  ["Clipboard history", "Your last 30 copies, with pinning and click-to-paste. Skips password managers and concealed copies."],
+  ["Quick notes", "A searchable scratchpad that lives in the notch, stored locally in ~/.majoor/notes.json."],
+  ["Timer & Pomodoro", "Countdowns and focus cycles with a chime and a green flash on the pill when time is up."],
+  ["Next meeting", "Your next Calendar event with a one-click Join button for Zoom, Meet and Teams links."],
+  ["Teleprompter", "Any note scrolls right under the camera. Countdown, speed and font controls, [stage directions], and optional voice pacing."],
+  ["Recording mode", "One switch hides the notch from screen shares and recordings, shows your script, and times the take."],
 ];

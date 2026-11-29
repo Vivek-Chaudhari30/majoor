@@ -1,6 +1,6 @@
 # Majoor — Context for Claude
 
-Voice-first macOS menu-bar assistant. Loop:
+Notch-island utilities + voice-first macOS menu-bar assistant. The notch (`Notch/`) hosts Now playing, Keep awake, Clipboard, Notes, Timer, Next meeting, Teleprompter and Recording mode (`Features/`). Voice loop:
 
     Hold Ctrl+Option → record audio → Whisper (STT) → gpt-4o-mini tool call → execute (open app / URL) → say reply → idle
 
@@ -54,9 +54,13 @@ App is **not** sandboxed in v1 so `Process` can run `/usr/bin/open` and `/usr/bi
 
 Modifier-only shortcuts (Ctrl+Option alone with no letter key) are detected reliably with `CGEvent.tapCreate` listening for `flagsChanged`. AppKit's `NSEvent.addGlobalMonitorForEvents(.flagsChanged)` works but is flakier and requires the same Accessibility permission.
 
-## Floating orb
+## Notch island
 
-`UI/OrbPanel.swift` is a borderless, non-activating `NSPanel` (`.nonactivatingPanel` style mask, `level = .floating`, `hidesOnDeactivate = false`, `canHide = false`). Hosts `OrbView` (SwiftUI). Show on listening, hide on idle.
+`Notch/NotchPanel.swift` is a borderless, non-activating `NSPanel` (`.nonactivatingPanel`, floating level, `hidesOnDeactivate = false`, `canHide = false`) that follows the display under the cursor. Hosts `NotchView` (SwiftUI): idle pill with `OrbView`, expands on hover into Home / Clipboard / Notes / Prompter tabs.
+
+## Releasing
+
+Bump `MARKETING_VERSION` in `project.yml`, `xcodegen`, build Release universal (`ARCHS="arm64 x86_64"`), package `dist/Majoor-vX.Y.Z.dmg` + `.zip`, attach both to a GitHub release. The site's download button prefers the `.dmg` asset of the latest release.
 
 ## Failure modes — always return to idle
 
