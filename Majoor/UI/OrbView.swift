@@ -107,7 +107,7 @@ private struct RecessedPillBackground: View {
 
 // MARK: - Iconic dot (radial gradient + specular highlight + glow halo)
 
-private struct IconicDot: View {
+struct IconicDot: View {
     let phase: AppState.Phase
 
     @State private var pulseScale: CGFloat = 1.0

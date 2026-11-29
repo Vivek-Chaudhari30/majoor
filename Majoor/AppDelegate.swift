@@ -5,7 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private let hotkey = HotkeyMonitor()
     private let recorder = AudioRecorder()
-    private var orb: OrbPanel!
+    private var notchPanel: NotchPanel!
     private var onboardingWindow: OnboardingWindow?
 
     /// In-memory conversation buffer (Phase C / MASTER_PLAN §6). Last 6 turns
@@ -54,6 +54,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(NSMenuItem.separator())
         menu.addItem(withTitle: "Hold ⌃⌥ to talk", action: nil, keyEquivalent: "")
         menu.addItem(NSMenuItem.separator())
+        let awakeItem = NSMenuItem(title: "Keep Awake",
+                                   action: #selector(toggleKeepAwake(_:)),
+                                   keyEquivalent: "")
+        awakeItem.target = self
+        awakeItem.identifier = NSUserInterfaceItemIdentifier("keepAwake")
+        menu.addItem(awakeItem)
+        menu.addItem(NSMenuItem.separator())
         let onboardingItem = NSMenuItem(title: "Show Onboarding…",
                                         action: #selector(showOnboarding),
                                         keyEquivalent: "")
@@ -78,10 +85,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                      keyEquivalent: "q")
         statusItem.menu = menu
 
-        orb = OrbPanel()
-        // Always-visible Dynamic-Island-style pill (Phase B). Idle pill stays
-        // up; phase changes drive the orb's size + color from inside SwiftUI.
-        orb.show()
+        // The notch island: always-visible pill that expands on hover into
+        // now playing, next meeting, timer, keep awake, clipboard and notes.
+        NowPlayingController.shared.start()
+        ClipboardController.shared.start()
+        CalendarController.shared.start()
+        _ = KeepAwakeController.shared
+        _ = NotesStore.shared
+        notchPanel = NotchPanel()
+        notchPanel.show()
 
         AudioRecorder.requestPermission { granted in
             if !granted {
@@ -250,6 +262,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         hotkey.stop()
         _ = recorder.stop()
+        notchPanel?.stop()
+        MainActor.assumeIsolated {
+            KeepAwakeController.shared.shutdown()
+            NotesStore.shared.flush()
+        }
     }
 
     // MARK: - Launch at Login
@@ -281,8 +298,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    @MainActor @objc private func toggleKeepAwake(_ sender: NSMenuItem) {
+        KeepAwakeController.shared.toggle()
+    }
+
     // Refresh the toggle's checkmark every time the menu opens.
     func menuWillOpen(_ menu: NSMenu) {
+        if let awake = menu.items.first(where: { $0.identifier?.rawValue == "keepAwake" }) {
+            awake.state = MainActor.assumeIsolated { KeepAwakeController.shared.isActive } ? .on : .off
+        }
         guard let item = menu.items.first(where: { $0.identifier?.rawValue == "launchAtLogin" }) else { return }
         let status = SMAppService.mainApp.status
         switch status {

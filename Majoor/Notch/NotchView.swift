@@ -1,0 +1,197 @@
+import SwiftUI
+
+/// The notch island. Collapsed: a black band that hugs the hardware notch with
+/// a "wing" on each side (now playing on the left; keep-awake / timer / next
+/// meeting on the right; voice status overrides both). Expanded: tabs for
+/// Home, Clipboard and Notes.
+struct NotchView: View {
+    @ObservedObject private var notch = NotchState.shared
+    @ObservedObject private var app = AppState.shared
+    @ObservedObject private var player = NowPlayingController.shared
+    @ObservedObject private var timer = TimerController.shared
+    @ObservedObject private var awake = KeepAwakeController.shared
+    @ObservedObject private var calendar = CalendarController.shared
+
+    private let expandedWidth: CGFloat = 660
+
+    var body: some View {
+        VStack(spacing: 0) {
+            island
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                    NotchState.shared.islandSize = size
+                }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .preferredColorScheme(.dark)
+    }
+
+    // MARK: - Island
+
+    private var island: some View {
+        VStack(spacing: 0) {
+            topBand
+                .frame(height: notch.notchHeight)
+            if notch.isExpanded {
+                expandedContent
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+                    .padding(.bottom, 16)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            }
+        }
+        .frame(width: notch.isExpanded ? expandedWidth : nil)
+        .background(
+            UnevenRoundedRectangle(
+                bottomLeadingRadius: notch.isExpanded ? 24 : 12,
+                bottomTrailingRadius: notch.isExpanded ? 24 : 12,
+                style: .continuous
+            )
+            .fill(Color.black)
+        )
+        .overlay(
+            UnevenRoundedRectangle(
+                bottomLeadingRadius: notch.isExpanded ? 24 : 12,
+                bottomTrailingRadius: notch.isExpanded ? 24 : 12,
+                style: .continuous
+            )
+            .strokeBorder(Color(red: 0.35, green: 0.85, blue: 0.55),
+                          lineWidth: timer.justFinished ? 2 : 0)
+        )
+        .shadow(color: .black.opacity(notch.isExpanded ? 0.45 : 0), radius: 18, y: 8)
+        .animation(.spring(response: 0.35, dampingFraction: 0.82), value: notch.isExpanded)
+        .animation(.spring(response: 0.32, dampingFraction: 0.8), value: app.phase)
+        .animation(.easeInOut(duration: 0.25), value: timer.justFinished)
+    }
+
+    // MARK: - Top band (collapsed wings / expanded header)
+
+    private var voiceActive: Bool { app.phase != .idle }
+
+    private var topBand: some View {
+        HStack(spacing: 0) {
+            leftWing
+                .frame(minWidth: wingMinWidth, alignment: .leading)
+            Color.clear.frame(width: notch.notchWidth)
+            rightWing
+                .frame(minWidth: wingMinWidth, alignment: .trailing)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    private var wingMinWidth: CGFloat { notch.notchWidth > 0 ? 36 : 20 }
+
+    @ViewBuilder
+    private var leftWing: some View {
+        if notch.isExpanded {
+            tabBar
+        } else if voiceActive {
+            IconicDot(phase: app.phase).frame(width: 16, height: 16)
+        } else if player.track != nil {
+            NowPlayingCompactView()
+        } else {
+            IconicDot(phase: .idle).frame(width: 12, height: 12)
+        }
+    }
+
+    @ViewBuilder
+    private var rightWing: some View {
+        if notch.isExpanded {
+            Text(voiceActive ? voiceLabel : "Majoor")
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.45))
+                .lineLimit(1)
+        } else if voiceActive {
+            Text(voiceLabel)
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.95))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: 220, alignment: .trailing)
+        } else {
+            HStack(spacing: 10) {
+                if timer.isActive {
+                    TimerCompactView()
+                } else if meetingIsSoon {
+                    NextMeetingCompactView()
+                }
+                if awake.isActive {
+                    KeepAwakeCompactView()
+                }
+            }
+        }
+    }
+
+    private var meetingIsSoon: Bool {
+        guard let next = calendar.next else { return false }
+        return next.isNow || next.start.timeIntervalSinceNow < 60 * 60
+    }
+
+    private var voiceLabel: String {
+        switch app.phase {
+        case .idle: return ""
+        case .listening: return "Listening…"
+        case .transcribing: return "Transcribing…"
+        case .thinking: return "Thinking…"
+        case .executing: return "Doing it…"
+        case .speaking:
+            let r = app.lastReply.trimmingCharacters(in: .whitespacesAndNewlines)
+            return r.isEmpty ? "Speaking…" : r
+        }
+    }
+
+    // MARK: - Expanded
+
+    private var tabBar: some View {
+        HStack(spacing: 4) {
+            ForEach(NotchState.Tab.allCases) { tab in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) { notch.tab = tab }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: tab.symbol).font(.system(size: 10, weight: .semibold))
+                        Text(tab.rawValue).font(.system(size: 11, weight: .semibold, design: .rounded))
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .foregroundStyle(notch.tab == tab ? Color.black : Color.white.opacity(0.7))
+                    .background(Capsule().fill(notch.tab == tab ? Color.white.opacity(0.9) : Color.white.opacity(0.08)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var expandedContent: some View {
+        switch notch.tab {
+        case .home:
+            HStack(alignment: .top, spacing: 12) {
+                VStack(spacing: 12) {
+                    card { NowPlayingExpandedView() }
+                    card { NextMeetingExpandedView() }
+                }
+                .frame(width: 308)
+                VStack(spacing: 12) {
+                    card { TimerExpandedView() }
+                    card { KeepAwakeExpandedView() }
+                }
+                .frame(width: 308)
+            }
+        case .clipboard:
+            card { ClipboardExpandedView().frame(maxWidth: .infinity) }
+        case .notes:
+            card { NotesExpandedView().frame(maxWidth: .infinity) }
+        }
+    }
+
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white.opacity(0.06))
+            )
+    }
+}

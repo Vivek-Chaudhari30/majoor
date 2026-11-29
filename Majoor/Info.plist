@@ -26,6 +26,12 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Majoor listens to your voice while you hold Ctrl+Option so it can interpret your command.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Majoor shows and controls the song playing in Spotify or Music from the notch.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Majoor shows your next meeting in the notch with a one-click Join button.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Majoor shows your next meeting in the notch with a one-click Join button.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Majoor. All rights reserved.</string>
 </dict>
