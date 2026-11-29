@@ -13,6 +13,14 @@ enum Speaker {
         guard !trimmed.isEmpty else { return }
 
         stop()
+
+        // Recording mode: never speak into a take. Leave the reply on the pill
+        // for a moment instead of saying it out loud.
+        if RecordingModeController.shared.isOn {
+            Log.info("Recording mode: reply shown, not spoken.")
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            return
+        }
         Log.info("Speaking: \(trimmed)")
 
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in

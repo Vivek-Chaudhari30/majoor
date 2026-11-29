@@ -60,6 +60,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         awakeItem.target = self
         awakeItem.identifier = NSUserInterfaceItemIdentifier("keepAwake")
         menu.addItem(awakeItem)
+        let recordingItem = NSMenuItem(title: "Recording Mode",
+                                       action: #selector(toggleRecordingMode(_:)),
+                                       keyEquivalent: "")
+        recordingItem.target = self
+        recordingItem.identifier = NSUserInterfaceItemIdentifier("recordingMode")
+        menu.addItem(recordingItem)
         menu.addItem(NSMenuItem.separator())
         let onboardingItem = NSMenuItem(title: "Show Onboarding…",
                                         action: #selector(showOnboarding),
@@ -94,6 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = NotesStore.shared
         notchPanel = NotchPanel()
         notchPanel.show()
+        #if DEBUG
+        DebugCommands.install(panel: notchPanel)
+        #endif
 
         AudioRecorder.requestPermission { granted in
             if !granted {
@@ -265,6 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notchPanel?.stop()
         MainActor.assumeIsolated {
             KeepAwakeController.shared.shutdown()
+            PrompterController.shared.stop()
             NotesStore.shared.flush()
         }
     }
@@ -302,10 +312,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         KeepAwakeController.shared.toggle()
     }
 
+    @MainActor @objc private func toggleRecordingMode(_ sender: NSMenuItem) {
+        RecordingModeController.shared.toggle()
+    }
+
     // Refresh the toggle's checkmark every time the menu opens.
     func menuWillOpen(_ menu: NSMenu) {
         if let awake = menu.items.first(where: { $0.identifier?.rawValue == "keepAwake" }) {
             awake.state = MainActor.assumeIsolated { KeepAwakeController.shared.isActive } ? .on : .off
+        }
+        if let rec = menu.items.first(where: { $0.identifier?.rawValue == "recordingMode" }) {
+            rec.state = MainActor.assumeIsolated { RecordingModeController.shared.isOn } ? .on : .off
         }
         guard let item = menu.items.first(where: { $0.identifier?.rawValue == "launchAtLogin" }) else { return }
         let status = SMAppService.mainApp.status

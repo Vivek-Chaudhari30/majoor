@@ -9,6 +9,7 @@ final class NotchState: ObservableObject {
         case home = "Home"
         case clipboard = "Clipboard"
         case notes = "Notes"
+        case prompter = "Prompter"
         var id: String { rawValue }
 
         var symbol: String {
@@ -16,6 +17,7 @@ final class NotchState: ObservableObject {
             case .home: return "square.grid.2x2"
             case .clipboard: return "doc.on.clipboard"
             case .notes: return "note.text"
+            case .prompter: return "text.alignleft"
             }
         }
     }

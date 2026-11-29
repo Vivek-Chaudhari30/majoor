@@ -1,0 +1,95 @@
+#if DEBUG
+import AppKit
+
+/// Debug-only remote control, used for automated testing. Post a distributed
+/// notification named `com.majoor.debug.command` whose object is a command
+/// string, e.g. "prompter.start", "recording.toggle", "state".
+/// Compiled out of Release builds.
+@MainActor
+enum DebugCommands {
+    private static weak var panel: NSPanel?
+    private static var observer: NSObjectProtocol?
+
+    static func install(panel: NSPanel) {
+        self.panel = panel
+        observer = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.majoor.debug.command"),
+            object: nil, queue: .main
+        ) { note in
+            let command = note.object as? String ?? ""
+            MainActor.assumeIsolated { run(command) }
+        }
+        Log.info("DEBUG: test commands enabled.")
+    }
+
+    private static func run(_ raw: String) {
+        let parts = raw.split(separator: ":", maxSplits: 1).map(String.init)
+        let cmd = parts.first ?? ""
+        let arg = parts.count > 1 ? parts[1] : ""
+        Log.info("DEBUG cmd: \(cmd)")
+        let prompter = PrompterController.shared
+        let rec = RecordingModeController.shared
+
+        switch cmd {
+        case "note.create":
+            let note = NotesStore.shared.create(text: arg.replacingOccurrences(of: "\\n", with: "\n"))
+            NotesStore.shared.flush()
+            Log.info("DEBUG note created: \(note.id)")
+        case "prompter.start":
+            if let id = NotesStore.shared.notes.first?.id { prompter.start(noteID: id) }
+        case "prompter.load":
+            if let id = NotesStore.shared.notes.first?.id { prompter.load(noteID: id) }
+        case "prompter.stop": prompter.stop()
+        case "prompter.toggle": prompter.togglePlay()
+        case "prompter.faster": prompter.faster()
+        case "prompter.bigger": prompter.bigger()
+        case "prompter.back": prompter.jumpBack()
+        case "prompter.voice": prompter.voicePaced = (arg == "on")
+        case "recording.toggle": rec.toggle()
+        case "recording.newtake": rec.newTake()
+        case "recording.hide": rec.hideFromCapture = (arg == "on")
+        case "keepawake.start": KeepAwakeController.shared.start(duration: Double(arg) ?? 60)
+        case "keepawake.stop": KeepAwakeController.shared.stop()
+        case "timer.start": TimerController.shared.start(minutes: Double(arg) ?? 1)
+        case "timer.cancel": TimerController.shared.cancel()
+        case "notch.expand": NotchState.shared.isExpanded = true
+        case "notch.collapse": NotchState.shared.isExpanded = false
+        case "tab": if let t = NotchState.Tab(rawValue: arg) { NotchState.shared.tab = t }
+        case "speak": Task { await Speaker.speak(arg) }
+        case "state": break
+        default: Log.warn("DEBUG unknown command: \(raw)")
+        }
+        // Let SwiftUI lay out before reporting.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            MainActor.assumeIsolated { logState() }
+        }
+    }
+
+    private static func logState() {
+        let n = NotchState.shared
+        let p = PrompterController.shared
+        let r = RecordingModeController.shared
+        let a = KeepAwakeController.shared
+        let t = TimerController.shared
+        let c = CalendarController.shared
+        let sharing: String
+        switch panel?.sharingType {
+        case .some(.none): sharing = "none"
+        case .some(.readOnly): sharing = "readOnly"
+        case .some(.readWrite): sharing = "readWrite"
+        default: sharing = "?"
+        }
+        let lines = [
+            "notch expanded=\(n.isExpanded) tab=\(n.tab.rawValue) island=\(Int(n.islandSize.width))x\(Int(n.islandSize.height)) notchW=\(Int(n.notchWidth)) notchH=\(Int(n.notchHeight))",
+            "prompter active=\(p.isActive) playing=\(p.isPlaying) countdown=\(p.countdown.map(String.init) ?? "-") offset=\(Int(p.offset)) contentH=\(Int(p.contentHeight)) segments=\(p.segments.count) directions=\(p.segments.filter(\.isDirection).count) voice=\(p.voicePaced) speaking=\(p.isSpeaking) mic=\(Int(p.micLevel))dB floor=\(Int(p.noiseFloor))dB speed=\(Int(p.speed)) size=\(Int(p.fontSize)) end=\(p.reachedEnd)",
+            "recording on=\(r.isOn) take=\(r.takeNumber) elapsed=\(r.elapsedText) hide=\(r.hideFromCapture) panelSharing=\(sharing)",
+            "awake active=\(a.isActive) remaining=\(a.remainingText)",
+            "timer active=\(t.isActive) running=\(t.isRunning) remaining=\(t.remainingText) justFinished=\(t.justFinished)",
+            "music track=\(NowPlayingController.shared.track.map { "\($0.source) playing=\($0.isPlaying) art=\($0.artwork != nil)" } ?? "none")",
+            "calendar access=\(c.access) next=\(c.next != nil)",
+            "clips=\(ClipboardController.shared.items.count) notes=\(NotesStore.shared.notes.count)",
+        ]
+        for line in lines { Log.info("STATE " + line) }
+    }
+}
+#endif

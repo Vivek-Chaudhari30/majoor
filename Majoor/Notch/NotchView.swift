@@ -11,6 +11,8 @@ struct NotchView: View {
     @ObservedObject private var timer = TimerController.shared
     @ObservedObject private var awake = KeepAwakeController.shared
     @ObservedObject private var calendar = CalendarController.shared
+    @ObservedObject private var prompter = PrompterController.shared
+    @ObservedObject private var recording = RecordingModeController.shared
 
     private let expandedWidth: CGFloat = 660
 
@@ -38,9 +40,14 @@ struct NotchView: View {
                     .padding(.top, 6)
                     .padding(.bottom, 16)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            } else if prompter.isActive {
+                PrompterView()
+                    .padding(.top, 4)
+                    .padding(.bottom, 10)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             }
         }
-        .frame(width: notch.isExpanded ? expandedWidth : nil)
+        .frame(width: notch.isExpanded ? expandedWidth : (prompter.isActive ? PrompterView.width + 20 : nil))
         .background(
             UnevenRoundedRectangle(
                 bottomLeadingRadius: notch.isExpanded ? 24 : 12,
@@ -62,6 +69,7 @@ struct NotchView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: notch.isExpanded)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: app.phase)
         .animation(.easeInOut(duration: 0.25), value: timer.justFinished)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
     }
 
     // MARK: - Top band (collapsed wings / expanded header)
@@ -97,10 +105,7 @@ struct NotchView: View {
     @ViewBuilder
     private var rightWing: some View {
         if notch.isExpanded {
-            Text(voiceActive ? voiceLabel : "Majoor")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.45))
-                .lineLimit(1)
+            RecordingToggleButton()
         } else if voiceActive {
             Text(voiceLabel)
                 .font(.system(size: 11, weight: .medium, design: .rounded))
@@ -110,6 +115,7 @@ struct NotchView: View {
                 .frame(maxWidth: 220, alignment: .trailing)
         } else {
             HStack(spacing: 10) {
+                RecordingCompactView()
                 if timer.isActive {
                     TimerCompactView()
                 } else if meetingIsSoon {
@@ -182,6 +188,8 @@ struct NotchView: View {
             card { ClipboardExpandedView().frame(maxWidth: .infinity) }
         case .notes:
             card { NotesExpandedView().frame(maxWidth: .infinity) }
+        case .prompter:
+            card { PrompterSetupView() }
         }
     }
 

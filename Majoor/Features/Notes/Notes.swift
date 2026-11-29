@@ -232,6 +232,14 @@ struct NotesExpandedView: View {
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .lineLimit(1)
                 Spacer()
+                Button {
+                    store.flush()
+                    PrompterController.shared.start(noteID: id)
+                } label: {
+                    Image(systemName: "play.rectangle").font(.system(size: 11))
+                }
+                .buttonStyle(.plain)
+                .help("Play as a script in the prompter")
                 Button { store.togglePin(id) } label: {
                     Image(systemName: (note?.pinned ?? false) ? "pin.fill" : "pin").font(.system(size: 11))
                 }

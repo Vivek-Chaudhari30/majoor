@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 /// Borderless, non-activating panel pinned to the top center of the screen the
@@ -15,6 +16,7 @@ final class NotchPanel: NSPanel {
     private var targetApp: NSRunningApplication?
     private var clickMonitor: Any?
     private var keyMonitor: Any?
+    private var cancellables = Set<AnyCancellable>()
 
     init() {
         super.init(
@@ -37,10 +39,19 @@ final class NotchPanel: NSPanel {
         let host = NSHostingView(rootView: NotchView())
         host.frame = NSRect(origin: .zero, size: Self.panelSize)
         contentView = host
+
+        // Recording mode: hide the notch from Zoom, Meet, QuickTime, etc.
+        let rec = RecordingModeController.shared
+        rec.$isOn.combineLatest(rec.$hideFromCapture)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isOn, hide in
+                self?.sharingType = (isOn && hide) ? .none : .readOnly
+            }
+            .store(in: &cancellables)
     }
 
     /// Key only while expanded, so text fields (Notes, search) can take typing.
-    override var canBecomeKey: Bool { NotchState.shared.isExpanded }
+    override var canBecomeKey: Bool { NotchState.shared.isExpanded || PrompterController.shared.isActive }
     override var canBecomeMain: Bool { false }
 
     func show() {
@@ -102,6 +113,19 @@ final class NotchPanel: NSPanel {
                 self?.collapse(returnFocus: true)
                 return nil
             }
+            // Prompter shortcuts (only when the notch has keyboard focus and
+            // no text field is being edited): space, ↑/↓ speed, ←/→ size.
+            let prompter = PrompterController.shared
+            if prompter.isActive, !NotchState.shared.isExpanded, !(self?.firstResponder is NSTextView) {
+                switch event.keyCode {
+                case 49: prompter.togglePlay(); return nil      // space
+                case 126: prompter.faster(); return nil         // ↑
+                case 125: prompter.slower(); return nil         // ↓
+                case 124: prompter.bigger(); return nil         // →
+                case 123: prompter.smaller(); return nil        // ←
+                default: break
+                }
+            }
             return event
         }
     }
@@ -113,6 +137,8 @@ final class NotchPanel: NSPanel {
         // expanded card, so moving down into it never counts as leaving.
         if state.isExpanded {
             size = CGSize(width: max(size.width, 660), height: max(size.height, state.notchHeight + 120))
+        } else if PrompterController.shared.isActive {
+            size = CGSize(width: max(size.width, PrompterView.width), height: max(size.height, state.notchHeight + 150))
         } else if size.width < 10 || size.height < 10 {
             size = CGSize(width: max(state.notchWidth, 180), height: state.notchHeight)
         }
@@ -131,6 +157,16 @@ final class NotchPanel: NSPanel {
     private func tick() {
         let state = NotchState.shared
         let mouse = NSEvent.mouseLocation
+
+        // While the prompter is up it stays put under the camera: no hover
+        // expansion, no screen hopping; it just takes clicks on its controls.
+        if PrompterController.shared.isActive && !state.isExpanded {
+            let inside = islandRect(margin: 4).contains(mouse)
+            if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
+            hoverSince = nil
+            outsideSince = nil
+            return
+        }
 
         if !state.isExpanded,
            let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }),
