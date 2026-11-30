@@ -1,23 +1,43 @@
 # Majoor
 
-> Your notch, put to work. A notch island for macOS with music, keep-awake, clipboard history, notes, timers, your next meeting and a teleprompter — plus a push-to-talk voice assistant on **Ctrl + Option**.
+> Your notch, put to work. A notch island for macOS with music, keep-awake, clipboard history, notes, timers, your next meeting, live system stats and a teleprompter — plus a push-to-talk voice assistant on **Ctrl + Option**.
 
 **🌐 Website · [majoor.vercel.app](https://majoor.vercel.app)**  ·  **📦 Latest release · [v1.3.0 — Notch island](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)**
 
-Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Clipboard**, **Notes** and **Prompter** tabs, following whichever display your cursor is on. Hold Ctrl+Option and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
+Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Clipboard** and **Stats** tabs on the left of the notch and **Notes**, **Prompter** and **Record** on the right, following whichever display your cursor is on. Hold Ctrl+Option and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
 
 ## The notch island
+
+<p align="center">
+  <img src="docs/images/home.png" width="660" alt="Home tab: now playing, next meeting, timer and Keep Awake">
+</p>
+<p align="center">
+  <img src="docs/images/stats.png" width="660" alt="Stats tab: live CPU, memory, GPU, network, disk and battery">
+</p>
+<p align="center">
+  <img src="docs/images/prompter.png" width="660" alt="Prompter tab: scripts, speed, size, font, voice pacing and recording mode">
+</p>
+
+**Closed notch** with the optional CPU / RAM readout, and the header while **recording mode** is on:
+
+<p align="center">
+  <img src="docs/images/pill.png" width="454" alt="Closed notch showing now playing and CPU / RAM">
+  <br><br>
+  <img src="docs/images/recording.png" width="660" alt="Header with recording mode on: Take 1 timer and new-take button">
+</p>
+
 
 | Feature | What it does |
 |---|---|
 | **Now playing** | Spotify and Apple Music: artwork, seekable progress, play / pause / next / previous. |
-| **Keep awake** | IOKit power assertions with durations, keep-screen-on, and stay-awake-while-an-app-runs. Also in the menu-bar menu. |
+| **Keep awake** | IOKit power assertions with durations, keep-screen-on, and stay-awake-while-an-app-runs. **Stay awake with lid closed** (asks for your admin password once) keeps the Mac running with the lid shut; normal lid sleep comes back when Keep Awake stops, Majoor quits, or the battery drops to 10%. Also in the menu-bar menu. |
 | **Clipboard history** | Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
 | **Quick notes** | Searchable scratchpad stored in `~/.majoor/notes.json`. |
 | **Timer & Pomodoro** | Countdowns and focus cycles with a chime and a green flash on the pill. |
 | **Next meeting** | Next Calendar event with a one-click **Join** button. |
+| **System stats** | A **Stats** tab with live CPU (total, per core, core types), memory used with App / Wired / Compressed split and the same pressure warning Activity Monitor uses, GPU utilization, network up / down, disk space and read / write speed, and battery charge, health and cycles. An **Always show CPU and RAM** switch puts a small readout on the closed notch. Sampling only runs while the tab is open or the switch is on. |
 | **Teleprompter** | Play any note as scrolling text right under the camera. 3-2-1 countdown, speed / size / font controls, jump back, restart, keyboard shortcuts, music controls in the strip. Text in `[brackets]` is a stage direction (orange italics). Optional **voice pacing** scrolls only while you talk, using an on-device mic level check — nothing is sent anywhere. Start it from the Prompter tab or the play button in the Notes editor. |
-| **Recording mode** | One switch (notch header, Prompter tab, or menu bar) that hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill, and shows Majoor's replies on the pill instead of speaking them. |
+| **Recording mode** | The **Record** button (notch header, Prompter tab, or menu bar). It doesn't record anything itself: it gets Majoor out of the way while you record in QuickTime, OBS, Loom or Zoom. It hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill (**↺** starts a new take and rewinds the script), and shows Majoor's replies on the pill instead of speaking them. |
 
 None of the notch features need an API key or send data off your Mac.
 
@@ -107,6 +127,7 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
 - **Accessibility** — for the `CGEventTap` global hotkey. Without this, Ctrl+Option silently does nothing.
 - **Automation (Apple Events)** — to read and control Spotify / Music for Now playing.
 - **Calendar** — to show your next meeting.
+- **Admin password** (once) — only if you turn on *Stay awake with lid closed*.
 
 Both are TCC-tracked by code signing identity. Stable personal team → permissions persist across rebuilds.
 
@@ -116,7 +137,7 @@ Both are TCC-tracked by code signing identity. Stable personal team → permissi
 - Transcripts + chat history are sent to OpenAI for routing. OpenAI's API policy is "do not train on your data by default."
 - The persistent memory file `~/.majoor/memory.json` is **owner-only** (`chmod 600`) and never leaves your machine.
 - API key lives in `~/.majoor/config.json` (also `0600`), never in source, gitignored.
-- Notes (`~/.majoor/notes.json`), clipboard history, calendar data and teleprompter voice pacing stay on your Mac.
+- Notes (`~/.majoor/notes.json`), clipboard history, calendar data, system stats and teleprompter voice pacing stay on your Mac.
 
 ## Cost
 
@@ -145,15 +166,18 @@ Majoor/
 │   ├── Calendar/NextMeeting.swift     ← next event + Join button (EventKit)
 │   ├── Clipboard/Clipboard.swift      ← clipboard history, pinning, paste-back
 │   ├── KeepAwake/KeepAwake.swift      ← IOKit power assertions
+│   ├── KeepAwake/LidSleep.swift       ← lid-closed mode (pmset disablesleep, auto-restore)
 │   ├── Notes/Notes.swift              ← scratchpad (~/.majoor/notes.json)
 │   ├── NowPlaying/NowPlaying.swift    ← Spotify / Music via AppleScript
 │   ├── Prompter/Prompter.swift        ← teleprompter + on-device voice pacing
 │   ├── Recording/RecordingMode.swift  ← hide-from-capture, take timer, silent replies
+│   ├── SystemStats/SystemStats.swift  ← CPU / memory / GPU / network / disk / battery sampler
+│   ├── SystemStats/SystemStatsView.swift ← Stats tab + closed-notch CPU / RAM readout
 │   └── Timer/NotchTimer.swift         ← timer + Pomodoro
 ├── Notch/
 │   ├── NotchPanel.swift       ← borderless non-activating NSPanel, follows the active display
 │   ├── NotchState.swift       ← hover/expanded state + tabs
-│   └── NotchView.swift        ← the island: pill, Home / Clipboard / Notes / Prompter tabs
+│   └── NotchView.swift        ← the island: pill, Home / Clipboard / Stats and Notes / Prompter / Record
 ├── Onboarding/                ← first-launch window: permissions + API key
 ├── Hotkey/
 │   └── HotkeyMonitor.swift    ← CGEventTap (flagsChanged) on Ctrl+Option
@@ -172,6 +196,7 @@ evals/                         ← Python harness (reads SystemPrompt.txt + Tool
 MASTER_PLAN.md                 ← researched architecture + UX direction
 FEATURES.md                    ← tiered roadmap of upcoming tools
 ROADMAP.md                     ← earlier planning doc (superseded by MASTER_PLAN)
+docs/images/                   ← README screenshots
 site/                          ← majoor.vercel.app (Next.js), download button points at the latest release
 CLAUDE.md                      ← quick context for future Claude sessions
 project.yml                    ← xcodegen source-of-truth for the .xcodeproj

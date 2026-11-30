@@ -8,6 +8,8 @@ import AppKit
 @MainActor
 enum DebugCommands {
     private static weak var panel: NSPanel?
+    /// Keeps the island open without hovering (for screenshots).
+    static var holdOpen = false
     private static var observer: NSObjectProtocol?
 
     static func install(panel: NSPanel) {
@@ -55,6 +57,8 @@ enum DebugCommands {
         case "notch.expand": NotchState.shared.isExpanded = true
         case "notch.collapse": NotchState.shared.isExpanded = false
         case "tab": if let t = NotchState.Tab(rawValue: arg) { NotchState.shared.tab = t }
+        case "notch.hold": holdOpen = (arg == "on")
+        case "stats.pill": SystemStatsController.shared.showInNotch = (arg == "on")
         case "speak": Task { await Speaker.speak(arg) }
         case "state": break
         default: Log.warn("DEBUG unknown command: \(raw)")
