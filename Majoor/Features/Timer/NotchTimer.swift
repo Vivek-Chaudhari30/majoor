@@ -216,7 +216,7 @@ struct TimerExpandedView: View {
                 idleBody
             }
         }
-        .frame(width: 300)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
     }
 

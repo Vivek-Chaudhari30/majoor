@@ -208,7 +208,7 @@ struct NextMeetingExpandedView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(width: 320)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var permissionRow: some View {

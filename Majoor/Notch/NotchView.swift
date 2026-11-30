@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The notch island. Collapsed: a black band that hugs the hardware notch with
-/// a "wing" on each side (now playing on the left; keep-awake / timer / next
-/// meeting on the right; voice status overrides both). Expanded: tabs for
+/// a "wing" on each side (now playing on the left; recording / timer /
+/// keep-awake on the right; voice status overrides both). The next meeting
+/// only appears in the expanded Home tab. Expanded: tabs for
 /// Home, Clipboard and Notes.
 struct NotchView: View {
     @ObservedObject private var notch = NotchState.shared
@@ -10,7 +11,6 @@ struct NotchView: View {
     @ObservedObject private var player = NowPlayingController.shared
     @ObservedObject private var timer = TimerController.shared
     @ObservedObject private var awake = KeepAwakeController.shared
-    @ObservedObject private var calendar = CalendarController.shared
     @ObservedObject private var prompter = PrompterController.shared
     @ObservedObject private var recording = RecordingModeController.shared
 
@@ -78,13 +78,23 @@ struct NotchView: View {
 
     private var topBand: some View {
         HStack(spacing: 0) {
-            leftWing
-                .frame(minWidth: wingMinWidth, alignment: .leading)
-            Color.clear.frame(width: notch.notchWidth)
-            rightWing
-                .frame(minWidth: wingMinWidth, alignment: .trailing)
+            if notch.isExpanded {
+                // Equal fixed wings keep the notch gap centred and pin the
+                // tabs to the island's left edge.
+                leftWing
+                    .frame(width: leftWingWidth, alignment: .leading)
+                Color.clear.frame(width: notch.notchWidth)
+                rightWing
+                    .frame(width: leftWingWidth, alignment: .trailing)
+            } else {
+                leftWing
+                    .frame(minWidth: wingMinWidth, alignment: .leading)
+                Color.clear.frame(width: notch.notchWidth)
+                rightWing
+                    .frame(minWidth: wingMinWidth, alignment: .trailing)
+            }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, notch.isExpanded ? 16 : 12)
     }
 
     private var wingMinWidth: CGFloat { notch.notchWidth > 0 ? 36 : 20 }
@@ -92,7 +102,7 @@ struct NotchView: View {
     @ViewBuilder
     private var leftWing: some View {
         if notch.isExpanded {
-            tabBar
+            scrollableTabBar
         } else if voiceActive {
             IconicDot(phase: app.phase).frame(width: 16, height: 16)
         } else if player.track != nil {
@@ -118,19 +128,12 @@ struct NotchView: View {
                 RecordingCompactView()
                 if timer.isActive {
                     TimerCompactView()
-                } else if meetingIsSoon {
-                    NextMeetingCompactView()
                 }
                 if awake.isActive {
                     KeepAwakeCompactView()
                 }
             }
         }
-    }
-
-    private var meetingIsSoon: Bool {
-        guard let next = calendar.next else { return false }
-        return next.isNow || next.start.timeIntervalSinceNow < 60 * 60
     }
 
     private var voiceLabel: String {
@@ -148,6 +151,36 @@ struct NotchView: View {
 
     // MARK: - Expanded
 
+    /// Space to the left of the hardware notch in the expanded header.
+    private var leftWingWidth: CGFloat {
+        max(120, (expandedWidth - 32 - notch.notchWidth) / 2)
+    }
+
+    /// Tabs scroll sideways (trackpad swipe or Shift+wheel) once they no
+    /// longer fit beside the notch; a soft fade on the edges hints at more.
+    private var scrollableTabBar: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                tabBar.padding(.trailing, 12)
+            }
+            .frame(width: leftWingWidth, alignment: .leading)
+            .onAppear { proxy.scrollTo(notch.tab) }
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.92),
+                        .init(color: .clear, location: 1),
+                    ],
+                    startPoint: .leading, endPoint: .trailing
+                )
+            )
+            .onChange(of: notch.tab) { _, tab in
+                withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(tab) }
+            }
+        }
+    }
+
     private var tabBar: some View {
         HStack(spacing: 4) {
             ForEach(NotchState.Tab.allCases) { tab in
@@ -164,6 +197,7 @@ struct NotchView: View {
                     .background(Capsule().fill(notch.tab == tab ? Color.white.opacity(0.9) : Color.white.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
+                .id(tab)
             }
         }
     }

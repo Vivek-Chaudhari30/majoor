@@ -16,10 +16,24 @@ final class KeepAwakeController: ObservableObject {
             if isActive, oldValue != keepDisplayOn { createAssertion() }
         }
     }
+    /// User preference: also stay awake with the lid closed (needs admin).
+    @Published var lidClosedMode: Bool {
+        didSet {
+            guard oldValue != lidClosedMode else { return }
+            UserDefaults.standard.set(lidClosedMode, forKey: Self.lidKey)
+            syncLidSleep()
+        }
+    }
+    /// True while lid sleep is actually disabled system-wide.
+    @Published private(set) var lidSleepBlocked = false
+    /// True while the admin password prompt is up.
+    @Published private(set) var lidRequestPending = false
     @Published private(set) var whileAppBundleID: String?
     @Published private(set) var remainingText: String = ""
 
     private static let displayKey = "keepAwake.keepDisplayOn"
+    private static let lidKey = "keepAwake.lidClosedMode"
+    private var tickCount = 0
     private static let assertionName = "Majoor Keep Awake" as CFString
 
     private var assertionID: IOPMAssertionID = IOPMAssertionID(kIOPMNullAssertionID)
@@ -30,6 +44,8 @@ final class KeepAwakeController: ObservableObject {
 
     private init() {
         keepDisplayOn = UserDefaults.standard.bool(forKey: Self.displayKey)
+        lidClosedMode = UserDefaults.standard.bool(forKey: Self.lidKey)
+        Task { await LidSleep.recoverIfNeeded() }
         terminateObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didTerminateApplicationNotification,
             object: nil, queue: .main
@@ -62,6 +78,7 @@ final class KeepAwakeController: ObservableObject {
         startedAt = nil
         whileAppBundleID = nil
         remainingText = ""
+        syncLidSleep()
         Log.info("KeepAwake: stopped")
     }
 
@@ -70,6 +87,7 @@ final class KeepAwakeController: ObservableObject {
     }
 
     func shutdown() {
+        if lidSleepBlocked { LidSleep.disable() }
         releaseAssertion()
         ticker?.invalidate()
         ticker = nil
@@ -89,6 +107,45 @@ final class KeepAwakeController: ObservableObject {
         Log.info("KeepAwake: started (duration=\(duration.map { String(Int($0)) } ?? "indefinite"), app=\(bundleID ?? "-"))")
         startTicker()
         updateText()
+        syncLidSleep()
+    }
+
+    /// Brings the system lid-sleep setting in line with `isActive && lidClosedMode`.
+    private func syncLidSleep() {
+        let want = isActive && lidClosedMode
+        if want, !lidSleepBlocked, !lidRequestPending {
+            lidRequestPending = true
+            Task { @MainActor in
+                let ok = await LidSleep.enable()
+                lidRequestPending = false
+                if ok {
+                    lidSleepBlocked = true
+                    Log.info("KeepAwake: lid sleep disabled")
+                    // Stopped (or unticked) while the password prompt was up.
+                    if !(isActive && lidClosedMode) { syncLidSleep() }
+                } else {
+                    Log.warn("KeepAwake: lid-closed mode not enabled (cancelled or failed)")
+                    lidClosedMode = false
+                }
+            }
+        } else if !want, lidSleepBlocked {
+            LidSleep.disable()
+            lidSleepBlocked = false
+            Log.info("KeepAwake: lid sleep restored")
+        }
+    }
+
+    /// The root watcher may restore lid sleep on its own (low battery), so
+    /// re-check the real setting now and then.
+    private func checkLidSleepStillBlocked() {
+        guard lidSleepBlocked else { return }
+        Task { @MainActor in
+            if await !LidSleep.isSleepDisabled(), lidSleepBlocked {
+                lidSleepBlocked = false
+                lidClosedMode = false
+                Log.info("KeepAwake: lid sleep was restored by the watcher (low battery?)")
+            }
+        }
     }
 
     @discardableResult
@@ -136,6 +193,8 @@ final class KeepAwakeController: ObservableObject {
             stop()
             return
         }
+        tickCount += 1
+        if tickCount % 15 == 0 { checkLidSleepStillBlocked() }
         updateText()
     }
 
@@ -221,6 +280,18 @@ struct KeepAwakeExpandedView: View {
                 Spacer(minLength: 8)
                 appMenu
             }
+            Toggle(isOn: $controller.lidClosedMode) {
+                HStack(spacing: 4) {
+                    Text("Stay awake with lid closed")
+                        .font(.system(size: 12, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.85))
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.white.opacity(0.4))
+                }
+            }
+            .toggleStyle(.checkbox)
+            .help("Asks for your admin password once. Normal lid sleep comes back when Keep Awake stops, Majoor quits, or the battery drops to 10%.")
             Text(statusText)
                 .font(.system(size: 11, design: .rounded))
                 .foregroundStyle(.white.opacity(0.55))
@@ -296,6 +367,12 @@ struct KeepAwakeExpandedView: View {
 
     private var statusText: String {
         guard controller.isActive else { return "Off" }
+        if controller.lidRequestPending { return "Waiting for your password…" }
+        let base = baseStatusText
+        return controller.lidSleepBlocked ? "\(base) · lid can close" : base
+    }
+
+    private var baseStatusText: String {
         if controller.whileAppBundleID != nil {
             return "Until \(controller.watchedAppName ?? "app") quits"
         }
