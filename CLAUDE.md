@@ -67,7 +67,7 @@ Bump **both** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`
     scripts/release.sh notes.md                       # build + package into dist/
     scripts/release.sh notes.md --publish "vX.Y.Z — Title"   # …and create the GitHub release
 
-The script builds Release universal, packages `dist/Majoor-vX.Y.Z.dmg` + `.zip`, signs the zip and writes `dist/appcast.xml` with Sparkle's `generate_appcast`, and (with `--publish`) attaches all three to a GitHub release on the current commit (push it first). The site's download button prefers the `.dmg` asset of the latest release.
+The script builds Release universal, packages `dist/Majoor-vX.Y.Z.dmg` (styled install window via `scripts/dmg/make_dmg.sh`: art in `design/dmg/`, redraw with `python3 -I scripts/dmg/make_background.py`; first run asks to let Terminal control Finder) + `.zip`, signs the zip and writes `dist/appcast.xml` with Sparkle's `generate_appcast`, and (with `--publish`) attaches all three to a GitHub release on the current commit (push it first). The site's download button prefers the `.dmg` asset of the latest release.
 
 ## In-app updates (Sparkle)
 

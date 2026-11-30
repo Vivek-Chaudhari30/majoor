@@ -16,7 +16,7 @@
 #   <sparkle bin>/generate_keys --account majoor -x majoor-sparkle-key.txt
 #
 # Output (dist/):
-#   Majoor-vX.Y.Z.dmg   – manual download (website button)
+#   Majoor-vX.Y.Z.dmg   – manual download (website button), styled by scripts/dmg/
 #   Majoor-vX.Y.Z.zip   – the archive Sparkle installs
 #   appcast.xml         – update feed; attached to the release so
 #                         releases/latest/download/appcast.xml (SUFeedURL) finds it
@@ -50,10 +50,7 @@ lipo -archs "$APP/Contents/MacOS/Majoor"
 echo "==> Packaging"
 mkdir -p dist
 rm -f "dist/Majoor-$TAG.dmg" "dist/Majoor-$TAG.zip" dist/appcast.xml
-rm -rf build/dmgroot && mkdir -p build/dmgroot
-ditto "$APP" build/dmgroot/Majoor.app
-ln -s /Applications build/dmgroot/Applications
-hdiutil create -quiet -volname Majoor -srcfolder build/dmgroot -ov -format UDZO "dist/Majoor-$TAG.dmg"
+scripts/dmg/make_dmg.sh "$APP" "dist/Majoor-$TAG.dmg" >/dev/null
 ditto -c -k --keepParent "$APP" "dist/Majoor-$TAG.zip"
 
 echo "==> Signing update and generating appcast"
