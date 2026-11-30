@@ -13,6 +13,7 @@ struct NotchView: View {
     @ObservedObject private var awake = KeepAwakeController.shared
     @ObservedObject private var prompter = PrompterController.shared
     @ObservedObject private var recording = RecordingModeController.shared
+    @ObservedObject private var stats = SystemStatsController.shared
 
     private let expandedWidth: CGFloat = 660
 
@@ -115,7 +116,11 @@ struct NotchView: View {
     @ViewBuilder
     private var rightWing: some View {
         if notch.isExpanded {
-            RecordingToggleButton()
+            HStack(spacing: 4) {
+                ForEach(Self.rightTabs) { tabButton($0) }
+                RecordingToggleButton().padding(.leading, 4)
+            }
+            .fixedSize()
         } else if voiceActive {
             Text(voiceLabel)
                 .font(.system(size: 11, weight: .medium, design: .rounded))
@@ -125,6 +130,9 @@ struct NotchView: View {
                 .frame(maxWidth: 220, alignment: .trailing)
         } else {
             HStack(spacing: 10) {
+                if stats.showInNotch {
+                    SystemStatsCompactView()
+                }
                 RecordingCompactView()
                 if timer.isActive {
                     TimerCompactView()
@@ -157,49 +165,50 @@ struct NotchView: View {
     }
 
     /// Tabs scroll sideways (trackpad swipe or Shift+wheel) once they no
-    /// longer fit beside the notch; a soft fade on the edges hints at more.
+    /// longer fit beside the notch (e.g. on displays with a wide notch).
     private var scrollableTabBar: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                tabBar.padding(.trailing, 12)
+                tabBar
             }
             .frame(width: leftWingWidth, alignment: .leading)
-            .onAppear { proxy.scrollTo(notch.tab) }
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.92),
-                        .init(color: .clear, location: 1),
-                    ],
-                    startPoint: .leading, endPoint: .trailing
-                )
-            )
+            .onAppear {
+                if Self.leftTabs.contains(notch.tab) { proxy.scrollTo(notch.tab) }
+            }
             .onChange(of: notch.tab) { _, tab in
+                guard Self.leftTabs.contains(tab) else { return }
                 withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(tab) }
             }
         }
     }
 
+    /// Tabs that sit on the right of the notch, just before Record.
+    private static let rightTabs: [NotchState.Tab] = [.notes, .prompter]
+    private static var leftTabs: [NotchState.Tab] {
+        NotchState.Tab.allCases.filter { !rightTabs.contains($0) }
+    }
+
     private var tabBar: some View {
         HStack(spacing: 4) {
-            ForEach(NotchState.Tab.allCases) { tab in
-                Button {
-                    withAnimation(.easeInOut(duration: 0.18)) { notch.tab = tab }
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: tab.symbol).font(.system(size: 10, weight: .semibold))
-                        Text(tab.rawValue).font(.system(size: 11, weight: .semibold, design: .rounded))
-                    }
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .foregroundStyle(notch.tab == tab ? Color.black : Color.white.opacity(0.7))
-                    .background(Capsule().fill(notch.tab == tab ? Color.white.opacity(0.9) : Color.white.opacity(0.08)))
-                }
-                .buttonStyle(.plain)
-                .id(tab)
-            }
+            ForEach(Self.leftTabs) { tabButton($0) }
         }
+    }
+
+    private func tabButton(_ tab: NotchState.Tab) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.18)) { notch.tab = tab }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: tab.symbol).font(.system(size: 10, weight: .semibold))
+                Text(tab.rawValue).font(.system(size: 11, weight: .semibold, design: .rounded))
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .foregroundStyle(notch.tab == tab ? Color.black : Color.white.opacity(0.7))
+            .background(Capsule().fill(notch.tab == tab ? Color.white.opacity(0.9) : Color.white.opacity(0.08)))
+        }
+        .buttonStyle(.plain)
+        .id(tab)
     }
 
     @ViewBuilder
@@ -224,6 +233,8 @@ struct NotchView: View {
             card { NotesExpandedView().frame(maxWidth: .infinity) }
         case .prompter:
             card { PrompterSetupView() }
+        case .stats:
+            SystemStatsExpandedView()
         }
     }
 

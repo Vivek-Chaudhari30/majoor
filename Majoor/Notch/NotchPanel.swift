@@ -158,6 +158,10 @@ final class NotchPanel: NSPanel {
         let state = NotchState.shared
         let mouse = NSEvent.mouseLocation
 
+        #if DEBUG
+        if DebugCommands.holdOpen { return }
+        #endif
+
         // While the prompter is up it stays put under the camera: no hover
         // expansion, no screen hopping; it just takes clicks on its controls.
         if PrompterController.shared.isActive && !state.isExpanded {

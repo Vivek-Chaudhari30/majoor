@@ -101,7 +101,7 @@ export default async function Home() {
           </h1>
 
           <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-white/60 sm:text-lg">
-            Music, clipboard history, notes, timers, your next meeting and a teleprompter — all in the notch you
+            Music, clipboard history, notes, timers, your next meeting, live CPU and RAM, and a teleprompter — all in the notch you
             already stare at. Plus a voice assistant on <Kbd>⌃</Kbd>
             <Kbd>⌥</Kbd>.
           </p>
@@ -138,9 +138,9 @@ export default async function Home() {
           <SectionHeading
             eyebrow="The notch island"
             title="Hover the notch. Everything's there."
-            body="The pill expands into Home, Clipboard, Notes and Prompter tabs, and follows whichever display your cursor is on. No API key, nothing leaves your Mac."
+            body="The pill expands into Home, Clipboard and Stats on one side of the notch and Notes, Prompter and Record on the other, and follows whichever display your cursor is on. No API key, nothing leaves your Mac."
           />
-          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-3">
             {NOTCH_FEATURES.map((f) => (
               <div key={f.title} className="bg-[#0a0a10] p-6 transition-colors hover:bg-[#0e0e16]">
                 <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-cyan-300">
@@ -151,6 +151,28 @@ export default async function Home() {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* real screenshots */}
+        <section className="pt-20">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {SCREENS.map((sc) => (
+              <figure key={sc.src} className="flex flex-col gap-3">
+                <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] p-3 sm:p-4">
+                  <Image src={sc.src} alt={sc.alt} width={sc.w} height={sc.h} className="h-auto w-full" />
+                </div>
+                <figcaption className="px-1 text-[13.5px] text-white/55">
+                  <span className="font-medium text-white/85">{sc.title}.</span> {sc.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <figure className="mx-auto mt-8 flex max-w-xl flex-col items-center gap-3">
+            <Image src="/screens/pill.png" alt="Closed notch showing the song playing and CPU / RAM" width={908} height={64} className="h-auto w-full" />
+            <figcaption className="text-center text-[13.5px] text-white/55">
+              <span className="font-medium text-white/85">Always show CPU and RAM.</span> One switch puts a live readout on the closed notch.
+            </figcaption>
+          </figure>
         </section>
 
         {/* teleprompter spotlight */}
@@ -285,7 +307,7 @@ function NotchMockup() {
         <div className="relative mx-auto -mt-7 w-full max-w-[520px] rounded-b-[28px] bg-black px-4 pt-3 pb-4 text-left shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] sm:px-5">
           <div className="flex items-center justify-between">
             <div className="flex gap-1">
-              {["Home", "Clipboard", "Notes", "Prompter"].map((t, i) => (
+              {["Home", "Clipboard", "Stats", "Notes", "Prompter"].map((t, i) => (
                 <span
                   key={t}
                   className={`rounded-full px-2.5 py-1 text-[10.5px] ${i === 0 ? "bg-white/12 text-white" : "text-white/45"}`}
@@ -433,8 +455,14 @@ const NOTCH_FEATURES = [
   { title: "Quick notes", body: "A searchable scratchpad in the notch, saved locally on your Mac.", icon: ico("M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4") },
   { title: "Timer & Pomodoro", body: "Countdowns and focus cycles with a chime and a green flash on the pill.", icon: ico("M12 8v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM9 2h6") },
   { title: "Next meeting", body: "Your next Calendar event with a one-click Join for Zoom, Meet and Teams.", icon: ico("M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z") },
+  { title: "System stats", body: "Live CPU, memory pressure, GPU, network, disk and battery, plus an optional CPU / RAM readout on the closed notch.", icon: ico("M3 12h4l3-8 4 16 3-8h4") },
   { title: "Teleprompter", body: "Notes scroll right under the camera, with optional voice pacing.", icon: ico("M4 6h16M4 10h16M4 14h10M4 18h7") },
   { title: "Recording mode", body: "Hide the notch from captures, show your script, time the take.", icon: ico("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 6a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z") },
+];
+
+const SCREENS = [
+  { src: "/screens/home.png", w: 1320, h: 754, title: "Home", alt: "Home tab with now playing, next meeting, timer and Keep Awake", caption: "Now playing, your next meeting, timers and Keep Awake in one glance." },
+  { src: "/screens/stats.png", w: 1320, h: 850, title: "Stats", alt: "Stats tab with live CPU, memory, GPU, network, disk and battery", caption: "Live CPU per core, memory pressure, GPU, network, disk and battery health." },
 ];
 
 const EXAMPLES: [string, string][] = [
