@@ -62,7 +62,20 @@ Modifier-only shortcuts (Ctrl+Option alone with no letter key) are detected reli
 
 ## Releasing
 
-Bump `MARKETING_VERSION` in `project.yml`, `xcodegen`, build Release universal (`ARCHS="arm64 x86_64"`), package `dist/Majoor-vX.Y.Z.dmg` + `.zip`, attach both to a GitHub release. The site's download button prefers the `.dmg` asset of the latest release.
+Bump **both** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (Sparkle compares the build number, so it must go up every release), write release notes to a Markdown file, then:
+
+    scripts/release.sh notes.md                       # build + package into dist/
+    scripts/release.sh notes.md --publish "vX.Y.Z — Title"   # …and create the GitHub release
+
+The script builds Release universal, packages `dist/Majoor-vX.Y.Z.dmg` + `.zip`, signs the zip and writes `dist/appcast.xml` with Sparkle's `generate_appcast`, and (with `--publish`) attaches all three to a GitHub release on the current commit (push it first). The site's download button prefers the `.dmg` asset of the latest release.
+
+## In-app updates (Sparkle)
+
+`Core/Updater.swift` wraps Sparkle 2 (SPM package in `project.yml`). Info.plist: `SUFeedURL` = `releases/latest/download/appcast.xml` (so every release **must** attach `appcast.xml`), `SUPublicEDKey`, daily checks, `SUAutomaticallyUpdate` (download quietly, install on quit). When an update is downloaded the Home bar shows **Update now** (installs + relaunches); clicking the version label checks manually.
+
+- The EdDSA **private key** lives only in the release Mac's login Keychain (account `majoor`). Never commit it. Back it up with `generate_keys --account majoor -x <file>` (tools in `build/release/SourcePackages/artifacts/sparkle/Sparkle/bin/`). Losing it means existing installs can't verify new updates.
+- Sparkle also requires the update to be signed with the same Apple team (`27WFRH77ZP`).
+- Testing: `MAJOOR_FEED_URL=http://localhost:8765/appcast.xml` overrides the feed; serve a higher-build zip + appcast generated with `--download-url-prefix http://localhost:8765/`.
 
 ## Failure modes — always return to idle
 

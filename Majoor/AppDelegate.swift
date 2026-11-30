@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = KeepAwakeController.shared
         _ = NotesStore.shared
         AppActions.shared.showOnboarding = { [weak self] in self?.showOnboarding() }
+        Updater.shared.start()
         notchPanel = NotchPanel()
         notchPanel.show()
         #if DEBUG
