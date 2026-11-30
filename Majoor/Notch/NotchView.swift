@@ -14,6 +14,7 @@ struct NotchView: View {
     @ObservedObject private var prompter = PrompterController.shared
     @ObservedObject private var recording = RecordingModeController.shared
     @ObservedObject private var stats = SystemStatsController.shared
+    @ObservedObject private var todos = TodosStore.shared
 
     private let expandedWidth: CGFloat = 660
 
@@ -36,10 +37,23 @@ struct NotchView: View {
             topBand
                 .frame(height: notch.notchHeight)
             if notch.isExpanded {
+                if todos.alerting != nil {
+                    ReminderBannerView()
+                        .padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.white.opacity(0.06)))
+                        .padding(.top, 6)
+                        .transition(.opacity)
+                }
                 expandedContent
                     .padding(.horizontal, 16)
                     .padding(.top, 6)
                     .padding(.bottom, 16)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            } else if todos.alerting != nil {
+                ReminderBannerView()
+                    .padding(.top, 6)
+                    .padding(.bottom, 14)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             } else if prompter.isActive {
                 PrompterView()
@@ -48,7 +62,9 @@ struct NotchView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             }
         }
-        .frame(width: notch.isExpanded ? expandedWidth : (prompter.isActive ? PrompterView.width + 20 : nil))
+        .frame(width: collapsedPanelWidth)
+        // A reminder banner widens the island but never squeezes the wings.
+        .frame(minWidth: !notch.isExpanded && todos.alerting != nil ? ReminderBannerView.width + 20 : nil)
         .background(
             UnevenRoundedRectangle(
                 bottomLeadingRadius: notch.isExpanded ? 24 : 12,
@@ -71,6 +87,14 @@ struct NotchView: View {
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: app.phase)
         .animation(.easeInOut(duration: 0.25), value: timer.justFinished)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: todos.alerting?.id)
+    }
+
+    /// Fixed width when something hangs below the notch; nil = fit the wings.
+    private var collapsedPanelWidth: CGFloat? {
+        if notch.isExpanded { return expandedWidth }
+        if prompter.isActive { return PrompterView.width + 20 }
+        return nil
     }
 
     // MARK: - Top band (collapsed wings / expanded header)
@@ -116,11 +140,16 @@ struct NotchView: View {
     @ViewBuilder
     private var rightWing: some View {
         if notch.isExpanded {
-            HStack(spacing: 4) {
-                ForEach(Self.rightTabs) { tabButton($0) }
-                RecordingToggleButton().padding(.leading, 4)
+            // Scrolls sideways like the left tabs if it ever runs out of room.
+            ScrollView(.horizontal, showsIndicators: false) {
+                // Recording mode lives in the Prompter tab.
+                HStack(spacing: 4) {
+                    ForEach(Self.rightTabs) { tabButton($0) }
+                }
+                .frame(minWidth: leftWingWidth, alignment: .trailing)
             }
-            .fixedSize()
+            .defaultScrollAnchor(.trailing)
+            .frame(width: leftWingWidth)
         } else if voiceActive {
             Text(voiceLabel)
                 .font(.system(size: 11, weight: .medium, design: .rounded))
@@ -230,7 +259,14 @@ struct NotchView: View {
         case .clipboard:
             card { ClipboardExpandedView().frame(maxWidth: .infinity) }
         case .notes:
-            card { NotesExpandedView().frame(maxWidth: .infinity) }
+            // Both cards share the taller one's height.
+            HStack(alignment: .top, spacing: 12) {
+                card { TodosView().frame(maxHeight: .infinity, alignment: .top) }
+                    .frame(width: 308)
+                card { NotesExpandedView().frame(maxHeight: .infinity, alignment: .top) }
+                    .frame(width: 308)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         case .prompter:
             card { PrompterSetupView() }
         case .stats:

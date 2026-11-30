@@ -277,6 +277,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             KeepAwakeController.shared.shutdown()
             PrompterController.shared.stop()
             NotesStore.shared.flush()
+            TodosStore.shared.flush()
         }
     }
 

@@ -496,8 +496,14 @@ struct PrompterSetupView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             scriptList.frame(width: 290)
-            Rectangle().fill(Color.white.opacity(0.08)).frame(width: 1)
-            settings.frame(maxWidth: .infinity, alignment: .leading)
+            // Divider as an overlay: a bare Rectangle in an HStack is
+            // vertically greedy and stretched the card to the full panel.
+            settings
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 14)
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(Color.white.opacity(0.08)).frame(width: 1)
+                }
         }
         .onAppear { if selected == nil { selected = p.noteID ?? notes.notes.first?.id } }
     }
@@ -602,16 +608,36 @@ struct PrompterSetupView: View {
 
             Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
 
-            HStack {
-                Text("Recording mode").font(.system(size: 12, weight: .semibold, design: .rounded))
-                Spacer()
-                Toggle("", isOn: Binding(get: { rec.isOn }, set: { _ in
-                    if let id = selected, !p.hasScript { p.load(noteID: id) }
+            // Recording mode (was the Record button in the notch header).
+            HStack(spacing: 8) {
+                Button {
+                    if !rec.isOn, let id = selected, !p.hasScript { p.load(noteID: id) }
                     rec.toggle()
-                }))
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: rec.isOn ? "stop.fill" : "record.circle")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text(rec.isOn ? "Stop · take \(rec.takeNumber) · \(rec.elapsedText)" : "Record")
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 24)
+                    .foregroundStyle(.white)
+                    .background(Capsule().fill(rec.isOn ? Color.red.opacity(0.85) : Color.white.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+                .help("Recording mode: hides Majoor from screen sharing while you record in another app")
+                if rec.isOn {
+                    Button { rec.newTake() } label: {
+                        Label("New take", systemImage: "arrow.counterclockwise")
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .padding(.horizontal, 10)
+                            .frame(height: 24)
+                            .background(Capsule().fill(Color.white.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             Toggle("Hide the notch from screen sharing", isOn: $rec.hideFromCapture)
                 .toggleStyle(.checkbox)

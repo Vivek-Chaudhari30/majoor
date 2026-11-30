@@ -148,7 +148,7 @@ struct NotesExpandedView: View {
                 list
             }
         }
-        .frame(width: 320)
+        .frame(maxWidth: .infinity)
         .font(.system(size: 12, design: .rounded))
         .foregroundStyle(.white)
     }
@@ -201,6 +201,14 @@ struct NotesExpandedView: View {
                 .lineLimit(1)
             Spacer(minLength: 4)
             if hoveredID == note.id {
+                Button {
+                    store.flush()
+                    PrompterController.shared.start(noteID: note.id)
+                } label: {
+                    Image(systemName: "play.fill").font(.system(size: 9)).foregroundStyle(secondary)
+                }
+                .buttonStyle(.plain)
+                .help("Play in the prompter")
                 Button { store.delete(note.id) } label: {
                     Image(systemName: "trash").font(.system(size: 10)).foregroundStyle(secondary)
                 }

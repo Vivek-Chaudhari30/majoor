@@ -41,10 +41,26 @@ enum LidSleep {
         return ok
     }
 
-    /// Restores normal lid sleep. No password: the root watcher sees the file.
+    /// Asks the root watcher to restore normal lid sleep (no password).
+    /// This only works while the watcher is alive, so callers should check
+    /// `isSleepDisabled()` afterwards and fall back to `forceRestore()`.
     static func disable() {
         FileManager.default.createFile(atPath: stopFile, contents: nil)
+    }
+
+    /// The watcher has done its job: forget that Majoor changed the setting.
+    static func markRestored() {
         UserDefaults.standard.set(false, forKey: restoredByMajoorKey)
+        try? FileManager.default.removeItem(atPath: stopFile)
+    }
+
+    /// Turns lid sleep back on directly (asks for the admin password).
+    /// Used when the watcher is gone, e.g. after a restart or a crash.
+    static func forceRestore() async -> Bool {
+        let ok = await runAdmin("/usr/bin/pmset -a disablesleep 0",
+                                prompt: "Majoor needs your password to turn normal sleep back on when the lid closes.")
+        if ok { markRestored() }
+        return ok
     }
 
     /// True if lid sleep is currently disabled system-wide.
@@ -77,9 +93,7 @@ enum LidSleep {
             return
         }
         Log.warn("LidSleep: lid sleep was left disabled by a previous session, restoring")
-        let ok = await runAdmin("/usr/bin/pmset -a disablesleep 0",
-                                prompt: "Majoor left your Mac set to stay awake with the lid closed. Enter your password to turn normal sleep back on.")
-        if ok { UserDefaults.standard.set(false, forKey: restoredByMajoorKey) }
+        _ = await forceRestore()
     }
 
     private static func runAdmin(_ command: String, prompt: String) async -> Bool {

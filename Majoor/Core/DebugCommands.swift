@@ -52,6 +52,14 @@ enum DebugCommands {
         case "recording.hide": rec.hideFromCapture = (arg == "on")
         case "keepawake.start": KeepAwakeController.shared.start(duration: Double(arg) ?? 60)
         case "keepawake.stop": KeepAwakeController.shared.stop()
+        case "todo.add": TodosStore.shared.add(arg)
+        case "todo.remind": if let id = TodosStore.shared.open.first?.id { TodosStore.shared.remind(id, inMinutes: Double(arg) ?? 1) }
+        case "todo.fire": TodosStore.shared.debugFireFirst()
+        case "todo.done": TodosStore.shared.completeAlert()
+        case "todo.snooze": TodosStore.shared.snoozeAlert()
+        case "keepawake.askstop": NotificationCenter.default.post(name: .majoorDebugAskStopKeepAwake, object: nil)
+        case "keepawake.stopall": KeepAwakeController.shared.stopEverything()
+        case "keepawake.screen": KeepAwakeController.shared.keepDisplayOn = (arg == "on")
         case "timer.start": TimerController.shared.start(minutes: Double(arg) ?? 1)
         case "timer.cancel": TimerController.shared.cancel()
         case "notch.expand": NotchState.shared.isExpanded = true
@@ -87,11 +95,12 @@ enum DebugCommands {
             "notch expanded=\(n.isExpanded) tab=\(n.tab.rawValue) island=\(Int(n.islandSize.width))x\(Int(n.islandSize.height)) notchW=\(Int(n.notchWidth)) notchH=\(Int(n.notchHeight))",
             "prompter active=\(p.isActive) playing=\(p.isPlaying) countdown=\(p.countdown.map(String.init) ?? "-") offset=\(Int(p.offset)) contentH=\(Int(p.contentHeight)) segments=\(p.segments.count) directions=\(p.segments.filter(\.isDirection).count) voice=\(p.voicePaced) speaking=\(p.isSpeaking) mic=\(Int(p.micLevel))dB floor=\(Int(p.noiseFloor))dB speed=\(Int(p.speed)) size=\(Int(p.fontSize)) end=\(p.reachedEnd)",
             "recording on=\(r.isOn) take=\(r.takeNumber) elapsed=\(r.elapsedText) hide=\(r.hideFromCapture) panelSharing=\(sharing)",
-            "awake active=\(a.isActive) remaining=\(a.remainingText)",
+            "awake active=\(a.isActive) remaining=\(a.remainingText) lidMode=\(a.lidClosedMode) lidBlocked=\(a.lidSleepBlocked) lidStuck=\(a.lidSleepStuck) screenOn=\(a.keepDisplayOn)",
             "timer active=\(t.isActive) running=\(t.isRunning) remaining=\(t.remainingText) justFinished=\(t.justFinished)",
             "music track=\(NowPlayingController.shared.track.map { "\($0.source) playing=\($0.isPlaying) art=\($0.artwork != nil)" } ?? "none")",
             "calendar access=\(c.access) next=\(c.next != nil)",
             "clips=\(ClipboardController.shared.items.count) notes=\(NotesStore.shared.notes.count)",
+            "todos open=\(TodosStore.shared.open.count) done=\(TodosStore.shared.finished.count) alerting=\(TodosStore.shared.alerting?.title ?? "-") next=\(TodosStore.shared.nextReminder?.remindAt.map { String(Int($0.timeIntervalSinceNow)) + "s" } ?? "-")",
         ]
         for line in lines { Log.info("STATE " + line) }
     }

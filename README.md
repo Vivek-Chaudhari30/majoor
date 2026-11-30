@@ -4,7 +4,7 @@
 
 **🌐 Website · [majoor.vercel.app](https://majoor.vercel.app)**  ·  **📦 Latest release · [v1.3.0 — Notch island](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)**
 
-Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Clipboard** and **Stats** tabs on the left of the notch and **Notes**, **Prompter** and **Record** on the right, following whichever display your cursor is on. Hold Ctrl+Option and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
+Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Clipboard** and **Stats** tabs on the left of the notch and **Notes** (with your to-dos) and **Prompter** (teleprompter + recording mode) on the right, following whichever display your cursor is on. Hold Ctrl+Option and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
 
 ## The notch island
 
@@ -32,12 +32,13 @@ Majoor lives as a small pill under your notch. Hover it and it expands into **Ho
 | **Now playing** | Spotify and Apple Music: artwork, seekable progress, play / pause / next / previous. |
 | **Keep awake** | IOKit power assertions with durations, keep-screen-on, and stay-awake-while-an-app-runs. **Stay awake with lid closed** (asks for your admin password once) keeps the Mac running with the lid shut; normal lid sleep comes back when Keep Awake stops, Majoor quits, or the battery drops to 10%. Also in the menu-bar menu. |
 | **Clipboard history** | Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
-| **Quick notes** | Searchable scratchpad stored in `~/.majoor/notes.json`. |
+| **To-do & reminders** | A to-do list beside your notes: tick items off, double-click to rename, and pick **Remind me in** 15m / 30m / 1h / 2h / 4h / tomorrow 9 AM from the 🔔. When it's due, a banner drops out of the notch with **Done** and **Snooze 10m**, plus a macOS notification. Stored in `~/.majoor/todos.json`. |
+| **Quick notes** | Searchable scratchpad stored in `~/.majoor/notes.json`. Hover a note and press ▶ to play it in the teleprompter. |
 | **Timer & Pomodoro** | Countdowns and focus cycles with a chime and a green flash on the pill. |
 | **Next meeting** | Next Calendar event with a one-click **Join** button. |
 | **System stats** | A **Stats** tab with live CPU (total, per core, core types), memory used with App / Wired / Compressed split and the same pressure warning Activity Monitor uses, GPU utilization, network up / down, disk space and read / write speed, and battery charge, health and cycles. An **Always show CPU and RAM** switch puts a small readout on the closed notch. Sampling only runs while the tab is open or the switch is on. |
-| **Teleprompter** | Play any note as scrolling text right under the camera. 3-2-1 countdown, speed / size / font controls, jump back, restart, keyboard shortcuts, music controls in the strip. Text in `[brackets]` is a stage direction (orange italics). Optional **voice pacing** scrolls only while you talk, using an on-device mic level check — nothing is sent anywhere. Start it from the Prompter tab or the play button in the Notes editor. |
-| **Recording mode** | The **Record** button (notch header, Prompter tab, or menu bar). It doesn't record anything itself: it gets Majoor out of the way while you record in QuickTime, OBS, Loom or Zoom. It hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill (**↺** starts a new take and rewinds the script), and shows Majoor's replies on the pill instead of speaking them. |
+| **Teleprompter** | Play any note as scrolling text right under the camera. 3-2-1 countdown, speed / size / font controls, jump back, restart, keyboard shortcuts, music controls in the strip. Text in `[brackets]` is a stage direction (orange italics). Optional **voice pacing** scrolls only while you talk, using an on-device mic level check — nothing is sent anywhere. Start it from the Prompter tab, or with the ▶ on any note. |
+| **Recording mode** | The **Record** button in the Prompter tab (or the menu bar). It doesn't record anything itself: it gets Majoor out of the way while you record in QuickTime, OBS, Loom or Zoom. It hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill (**↺** starts a new take and rewinds the script), and shows Majoor's replies on the pill instead of speaking them. |
 
 None of the notch features need an API key or send data off your Mac.
 
@@ -168,6 +169,7 @@ Majoor/
 │   ├── KeepAwake/KeepAwake.swift      ← IOKit power assertions
 │   ├── KeepAwake/LidSleep.swift       ← lid-closed mode (pmset disablesleep, auto-restore)
 │   ├── Notes/Notes.swift              ← scratchpad (~/.majoor/notes.json)
+│   ├── Notes/Todos.swift              ← to-dos + reminders (~/.majoor/todos.json)
 │   ├── NowPlaying/NowPlaying.swift    ← Spotify / Music via AppleScript
 │   ├── Prompter/Prompter.swift        ← teleprompter + on-device voice pacing
 │   ├── Recording/RecordingMode.swift  ← hide-from-capture, take timer, silent replies
@@ -177,7 +179,7 @@ Majoor/
 ├── Notch/
 │   ├── NotchPanel.swift       ← borderless non-activating NSPanel, follows the active display
 │   ├── NotchState.swift       ← hover/expanded state + tabs
-│   └── NotchView.swift        ← the island: pill, Home / Clipboard / Stats and Notes / Prompter / Record
+│   └── NotchView.swift        ← the island: pill, Home / Clipboard / Stats and Notes / Prompter
 ├── Onboarding/                ← first-launch window: permissions + API key
 ├── Hotkey/
 │   └── HotkeyMonitor.swift    ← CGEventTap (flagsChanged) on Ctrl+Option

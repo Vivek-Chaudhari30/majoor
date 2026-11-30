@@ -164,7 +164,8 @@ final class NotchPanel: NSPanel {
 
         // While the prompter is up it stays put under the camera: no hover
         // expansion, no screen hopping; it just takes clicks on its controls.
-        if PrompterController.shared.isActive && !state.isExpanded {
+        // Same for a reminder banner: its buttons take clicks directly.
+        if (PrompterController.shared.isActive || TodosStore.shared.alerting != nil) && !state.isExpanded {
             let inside = islandRect(margin: 4).contains(mouse)
             if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
             hoverSince = nil
