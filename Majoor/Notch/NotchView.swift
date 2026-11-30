@@ -15,6 +15,7 @@ struct NotchView: View {
     @ObservedObject private var recording = RecordingModeController.shared
     @ObservedObject private var stats = SystemStatsController.shared
     @ObservedObject private var todos = TodosStore.shared
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     private let expandedWidth: CGFloat = 660
 
@@ -66,12 +67,16 @@ struct NotchView: View {
         // A reminder banner widens the island but never squeezes the wings.
         .frame(minWidth: !notch.isExpanded && todos.alerting != nil ? ReminderBannerView.width + 20 : nil)
         .background(
-            UnevenRoundedRectangle(
-                bottomLeadingRadius: notch.isExpanded ? 24 : 12,
-                bottomTrailingRadius: notch.isExpanded ? 24 : 12,
-                style: .continuous
-            )
-            .fill(Color.black)
+            // Opaque black always (it meets the hardware notch); when expanded a
+            // faint theme tint rises from the bottom edge on top of it.
+            ZStack {
+                islandShape.fill(Color.black)
+                if notch.isExpanded {
+                    islandShape.fill(LinearGradient(
+                        colors: [Color.clear, theme.tint.opacity(0.55)],
+                        startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom))
+                }
+            }
         )
         .overlay(
             UnevenRoundedRectangle(
@@ -88,6 +93,14 @@ struct NotchView: View {
         .animation(.easeInOut(duration: 0.25), value: timer.justFinished)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: todos.alerting?.id)
+    }
+
+    private var islandShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            bottomLeadingRadius: notch.isExpanded ? 24 : 12,
+            bottomTrailingRadius: notch.isExpanded ? 24 : 12,
+            style: .continuous
+        )
     }
 
     /// Fixed width when something hangs below the notch; nil = fit the wings.
@@ -129,12 +142,12 @@ struct NotchView: View {
         if notch.isExpanded {
             scrollableTabBar
         } else if voiceActive {
-            IconicDot(phase: app.phase).frame(width: 16, height: 16)
+            VoiceWaveform(phase: app.phase, level: app.micLevel)
+                .transition(.opacity.combined(with: .scale(scale: 0.6)))
         } else if player.track != nil {
             NowPlayingCompactView()
-        } else {
-            IconicDot(phase: .idle).frame(width: 12, height: 12)
         }
+        // Idle with nothing playing: the wing stays empty, like the plain notch.
     }
 
     @ViewBuilder
@@ -233,8 +246,8 @@ struct NotchView: View {
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
-            .foregroundStyle(notch.tab == tab ? Color.black : Color.white.opacity(0.7))
-            .background(Capsule().fill(notch.tab == tab ? Color.white.opacity(0.9) : Color.white.opacity(0.08)))
+            .foregroundStyle(notch.tab == tab ? theme.onAccent : Color.white.opacity(0.7))
+            .background(Capsule().fill(notch.tab == tab ? theme.accent : Color.white.opacity(0.08)))
         }
         .buttonStyle(.plain)
         .id(tab)
@@ -244,20 +257,31 @@ struct NotchView: View {
     private var expandedContent: some View {
         switch notch.tab {
         case .home:
-            HStack(alignment: .top, spacing: 12) {
-                VStack(spacing: 12) {
-                    card { NowPlayingExpandedView() }
-                    card { NextMeetingExpandedView() }
+            VStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(spacing: 12) {
+                        card { NowPlayingExpandedView() }
+                        card { NextMeetingExpandedView() }
+                    }
+                    .frame(width: 308)
+                    VStack(spacing: 12) {
+                        card { TimerExpandedView() }
+                        card { KeepAwakeExpandedView() }
+                    }
+                    .frame(width: 308)
                 }
-                .frame(width: 308)
-                VStack(spacing: 12) {
-                    card { TimerExpandedView() }
-                    card { KeepAwakeExpandedView() }
-                }
-                .frame(width: 308)
+                HomeActionsBar()
+                    .padding(.horizontal, 4)
             }
-        case .clipboard:
-            card { ClipboardExpandedView().frame(maxWidth: .infinity) }
+        case .history:
+            // Voice requests (⌃⌥) on the left, clipboard on the right.
+            HStack(alignment: .top, spacing: 12) {
+                card { VoiceHistoryView().frame(maxHeight: .infinity, alignment: .top) }
+                    .frame(width: 308)
+                card { ClipboardExpandedView().frame(maxHeight: .infinity, alignment: .top) }
+                    .frame(width: 308)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         case .notes:
             // Both cards share the taller one's height.
             HStack(alignment: .top, spacing: 12) {

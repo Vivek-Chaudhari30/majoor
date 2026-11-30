@@ -47,6 +47,21 @@ enum DebugCommands {
         case "prompter.bigger": prompter.bigger()
         case "prompter.back": prompter.jumpBack()
         case "prompter.voice": prompter.voicePaced = (arg == "on")
+        case "voice.phase":
+            AppState.shared.phase = AppState.Phase(rawValue: arg) ?? .idle
+        case "voice.level":
+            AppState.shared.micLevel = Float(arg) ?? 0
+        case "voice.sample":
+            let h = VoiceHistoryStore.shared
+            h.record(.init(created: Date().addingTimeInterval(-7200), transcript: nil,
+                           reply: "Couldn't hear you.", failed: true))
+            h.record(.init(created: Date().addingTimeInterval(-600),
+                           transcript: "What's the capital of France?", reply: "Paris."))
+            h.record(.init(transcript: "Open Safari and search for SwiftUI waveform",
+                           reply: "Done — Safari is open with your search.",
+                           actions: [.init(summary: "Opened Safari", ok: true),
+                                     .init(summary: "Opened https://www.google.com/search?q=SwiftUI+waveform", ok: true)]))
+        case "voice.clear": VoiceHistoryStore.shared.clear()
         case "recording.toggle": rec.toggle()
         case "recording.newtake": rec.newTake()
         case "recording.hide": rec.hideFromCapture = (arg == "on")
@@ -66,6 +81,8 @@ enum DebugCommands {
         case "notch.collapse": NotchState.shared.isExpanded = false
         case "tab": if let t = NotchState.Tab(rawValue: arg) { NotchState.shared.tab = t }
         case "notch.hold": holdOpen = (arg == "on")
+        case "theme": if let t = NotchTheme(rawValue: arg) { UserDefaults.standard.set(t.rawValue, forKey: NotchTheme.storageKey) }
+        case "onboarding.show": AppActions.shared.showOnboarding()
         case "stats.pill": SystemStatsController.shared.showInNotch = (arg == "on")
         case "speak": Task { await Speaker.speak(arg) }
         case "state": break

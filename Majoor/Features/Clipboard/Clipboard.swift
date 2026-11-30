@@ -270,6 +270,21 @@ struct ClipboardExpandedView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 5) {
+                Image(systemName: "doc.on.clipboard")
+                    .font(.system(size: 10, weight: .semibold))
+                Text("Clipboard")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                Spacer()
+                if !controller.items.isEmpty {
+                    Button("Clear") { controller.clearUnpinned() }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.55))
+                }
+            }
+            .foregroundStyle(Color.white.opacity(0.7))
+
             if controller.items.isEmpty {
                 Text("Copy something — it shows up here")
                     .font(.system(size: 12, design: .rounded))
@@ -283,18 +298,9 @@ struct ClipboardExpandedView: View {
                         }
                     }
                 }
-                .frame(maxHeight: 170)
-
-                HStack {
-                    Spacer()
-                    Button("Clear") { controller.clearUnpinned() }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.55))
-                }
+                .frame(maxHeight: 190)
             }
         }
-        .frame(width: 320)
     }
 }
 

@@ -87,7 +87,8 @@ final class OpenAIClient {
               history: [Turn] = [],
               memoryInjection: String = "",
               model: String = "gpt-4o-mini",
-              maxIterations: Int = 3) async throws -> String {
+              maxIterations: Int = 3) async throws -> ChatResult {
+        var actions: [ChatResult.Action] = []
 
         var messages: [[String: Any]] = [
             ["role": "system", "content": SystemPrompt.text]
@@ -128,9 +129,9 @@ final class OpenAIClient {
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 if content.isEmpty {
                     Log.warn("Model returned no text and no tools on iteration \(iteration + 1).")
-                    return "Sorry, I didn't get that."
+                    return ChatResult(reply: "Sorry, I didn't get that.", actions: actions)
                 }
-                return content
+                return ChatResult(reply: content, actions: actions)
             }
 
             // 3) Execute each tool, append a tool result message per call.
@@ -138,6 +139,7 @@ final class OpenAIClient {
                 Log.info("Tool: \(call.name)  args: \(call.arguments)")
                 let result = ToolExecutor.execute(call)
                 Log.info("Result: \(result.summary) (ok=\(result.ok))")
+                actions.append(.init(summary: result.summary, ok: result.ok))
                 messages.append([
                     "role": "tool",
                     "tool_call_id": call.id,
@@ -148,7 +150,7 @@ final class OpenAIClient {
         }
 
         Log.warn("Agent loop hit iteration cap (\(maxIterations)).")
-        return "Sorry, I got stuck."
+        return ChatResult(reply: "Sorry, I got stuck.", actions: actions)
     }
 
     // MARK: - HTTP helper

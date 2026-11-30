@@ -1,8 +1,6 @@
 import AppKit
-import ServiceManagement
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private var statusItem: NSStatusItem!
+final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotkey = HotkeyMonitor()
     private let recorder = AudioRecorder()
     private var notchPanel: NotchPanel!
@@ -39,66 +37,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "waveform.circle",
-                                accessibilityDescription: "Majoor")
-            image?.isTemplate = true
-            button.image = image
-            button.toolTip = "Majoor — hold ⌃⌥ to talk"
-        }
-
-        let menu = NSMenu()
-        menu.delegate = self
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        menu.addItem(withTitle: "Majoor v\(version)", action: nil, keyEquivalent: "")
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(withTitle: "Hold ⌃⌥ to talk", action: nil, keyEquivalent: "")
-        menu.addItem(NSMenuItem.separator())
-        let awakeItem = NSMenuItem(title: "Keep Awake",
-                                   action: #selector(toggleKeepAwake(_:)),
-                                   keyEquivalent: "")
-        awakeItem.target = self
-        awakeItem.identifier = NSUserInterfaceItemIdentifier("keepAwake")
-        menu.addItem(awakeItem)
-        let recordingItem = NSMenuItem(title: "Recording Mode",
-                                       action: #selector(toggleRecordingMode(_:)),
-                                       keyEquivalent: "")
-        recordingItem.target = self
-        recordingItem.identifier = NSUserInterfaceItemIdentifier("recordingMode")
-        menu.addItem(recordingItem)
-        menu.addItem(NSMenuItem.separator())
-        let onboardingItem = NSMenuItem(title: "Show Onboarding…",
-                                        action: #selector(showOnboarding),
-                                        keyEquivalent: "")
-        onboardingItem.target = self
-        menu.addItem(onboardingItem)
-        menu.addItem(NSMenuItem.separator())
-
-        let launchItem = NSMenuItem(title: "Launch at Login",
-                                    action: #selector(toggleLaunchAtLogin(_:)),
-                                    keyEquivalent: "")
-        launchItem.target = self
-        launchItem.identifier = NSUserInterfaceItemIdentifier("launchAtLogin")
-        menu.addItem(launchItem)
-        let settingsItem = NSMenuItem(title: "Open Login Items Settings…",
-                                      action: #selector(openLoginItemsSettings),
-                                      keyEquivalent: "")
-        settingsItem.target = self
-        menu.addItem(settingsItem)
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(withTitle: "Quit Majoor",
-                     action: #selector(NSApplication.terminate(_:)),
-                     keyEquivalent: "q")
-        statusItem.menu = menu
+        // No menu-bar icon: everything it offered (Recording Mode, Launch at
+        // Login, Login Items, Onboarding, Quit) lives in the notch's Home tab,
+        // and Keep Awake has its own Home card.
 
         // The notch island: always-visible pill that expands on hover into
-        // now playing, next meeting, timer, keep awake, clipboard and notes.
+        // now playing, next meeting, timer, keep awake, history (voice + clipboard) and notes.
         NowPlayingController.shared.start()
         ClipboardController.shared.start()
         CalendarController.shared.start()
         _ = KeepAwakeController.shared
         _ = NotesStore.shared
+        AppActions.shared.showOnboarding = { [weak self] in self?.showOnboarding() }
         notchPanel = NotchPanel()
         notchPanel.show()
         #if DEBUG
@@ -180,6 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let openAI else {
             Log.warn("Skipping pipeline — no API key.")
             Task { @MainActor in
+                VoiceHistoryStore.shared.record(.init(transcript: nil, reply: "API key is missing.", failed: true))
                 await self.speakAndIdle("API key is missing.")
             }
             return
@@ -195,12 +146,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 transcript = try await openAI.transcribe(fileURL: url)
             } catch {
                 Log.error("Whisper failed: \(error.localizedDescription)")
-                await MainActor.run { Task { await self.speakAndIdle("Couldn't hear you.") } }
+                await MainActor.run {
+                    VoiceHistoryStore.shared.record(.init(transcript: nil, reply: "Couldn't hear you.", failed: true))
+                    Task { await self.speakAndIdle("Couldn't hear you.") }
+                }
                 return
             }
             guard !transcript.isEmpty else {
                 Log.warn("Transcript was empty.")
-                await MainActor.run { Task { await self.speakAndIdle("I didn't catch that.") } }
+                await MainActor.run {
+                    VoiceHistoryStore.shared.record(.init(transcript: nil, reply: "I didn't catch that.", failed: true))
+                    Task { await self.speakAndIdle("I didn't catch that.") }
+                }
                 return
             }
             Log.info("Transcript: \(transcript)")
@@ -222,18 +179,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
             // 3) Agent loop — handles tool selection AND execution AND final reply.
             await MainActor.run { AppState.shared.phase = .thinking }
-            let spoken: String
+            let result: ChatResult
             do {
-                spoken = try await openAI.chat(
+                result = try await openAI.chat(
                     transcript: transcript,
                     history: history,
                     memoryInjection: memoryInjection
                 )
             } catch {
                 Log.error("Brain failed: \(error.localizedDescription)")
-                await MainActor.run { Task { await self.speakAndIdle("Something went wrong.") } }
+                await MainActor.run {
+                    VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: "Something went wrong.", failed: true))
+                    Task { await self.speakAndIdle("Something went wrong.") }
+                }
                 return
             }
+            let spoken = result.reply
 
             // 4) Append this turn to the buffer (cap at maxBufferTurns).
             await MainActor.run {
@@ -247,6 +208,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Log.info("Spoken: \(spoken)")
             await MainActor.run {
                 AppState.shared.lastReply = spoken
+                VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: spoken, actions: result.actions))
                 Task { await self.speakAndIdle(spoken) }
             }
         }
@@ -278,61 +240,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             PrompterController.shared.stop()
             NotesStore.shared.flush()
             TodosStore.shared.flush()
-        }
-    }
-
-    // MARK: - Launch at Login
-
-    @objc private func toggleLaunchAtLogin(_ sender: NSMenuItem) {
-        let service = SMAppService.mainApp
-        do {
-            switch service.status {
-            case .enabled:
-                try service.unregister()
-                Log.info("Launch-at-login: unregistered.")
-            case .notRegistered, .notFound:
-                try service.register()
-                Log.info("Launch-at-login: registered.")
-            case .requiresApproval:
-                Log.warn("Launch-at-login requires approval. Opening Login Items settings…")
-                openLoginItemsSettings()
-            @unknown default:
-                break
-            }
-        } catch {
-            Log.error("Launch-at-login toggle failed: \(error.localizedDescription)")
-        }
-    }
-
-    @objc private func openLoginItemsSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    @MainActor @objc private func toggleKeepAwake(_ sender: NSMenuItem) {
-        KeepAwakeController.shared.toggle()
-    }
-
-    @MainActor @objc private func toggleRecordingMode(_ sender: NSMenuItem) {
-        RecordingModeController.shared.toggle()
-    }
-
-    // Refresh the toggle's checkmark every time the menu opens.
-    func menuWillOpen(_ menu: NSMenu) {
-        if let awake = menu.items.first(where: { $0.identifier?.rawValue == "keepAwake" }) {
-            awake.state = MainActor.assumeIsolated { KeepAwakeController.shared.isActive } ? .on : .off
-        }
-        if let rec = menu.items.first(where: { $0.identifier?.rawValue == "recordingMode" }) {
-            rec.state = MainActor.assumeIsolated { RecordingModeController.shared.isOn } ? .on : .off
-        }
-        guard let item = menu.items.first(where: { $0.identifier?.rawValue == "launchAtLogin" }) else { return }
-        let status = SMAppService.mainApp.status
-        switch status {
-        case .enabled:           item.state = .on;  item.title = "Launch at Login"
-        case .requiresApproval:  item.state = .mixed; item.title = "Launch at Login (needs approval)"
-        case .notRegistered, .notFound: item.state = .off; item.title = "Launch at Login"
-        @unknown default:        item.state = .off; item.title = "Launch at Login"
         }
     }
 }
