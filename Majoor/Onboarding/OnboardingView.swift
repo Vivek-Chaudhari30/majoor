@@ -40,6 +40,7 @@ struct OnboardingView: View {
 // MARK: - Progress dots
 
 private struct ProgressDots: View {
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     let currentStep: Int
     let totalSteps: Int
 
@@ -47,7 +48,7 @@ private struct ProgressDots: View {
         HStack(spacing: 6) {
             ForEach(0..<totalSteps, id: \.self) { i in
                 Capsule()
-                    .fill(i == currentStep ? Color.accentColor : Color.white.opacity(0.22))
+                    .fill(i == currentStep ? theme.accent : Color.white.opacity(0.22))
                     .frame(width: i == currentStep ? 22 : 6, height: 6)
                     .animation(.easeInOut(duration: 0.2), value: currentStep)
             }
@@ -58,16 +59,21 @@ private struct ProgressDots: View {
 // MARK: - Background
 
 private struct BackgroundGradient: View {
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+
     var body: some View {
         ZStack {
             LinearGradient(colors: [Color(white: 0.08), Color(white: 0.02)],
                            startPoint: .top, endPoint: .bottom)
-            // Subtle blue glow behind the content
-            RadialGradient(colors: [Color.blue.opacity(0.18), Color.clear],
+            // Theme tint pooling at the bottom, glow behind the content.
+            LinearGradient(colors: [Color.clear, theme.tint.opacity(0.7)],
+                           startPoint: .center, endPoint: .bottom)
+            RadialGradient(colors: [theme.glow.opacity(theme == .graphite ? 0.10 : 0.20), Color.clear],
                            center: .init(x: 0.5, y: 0.38),
                            startRadius: 30, endRadius: 280)
         }
         .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.3), value: theme)
     }
 }
 
@@ -77,9 +83,9 @@ private struct WelcomeStep: View {
     @EnvironmentObject var state: OnboardingState
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 14) {
             Image(nsImage: NSApp.applicationIconImage ?? NSImage())
-                .resizable().scaledToFit().frame(width: 96, height: 96)
+                .resizable().scaledToFit().frame(width: 80, height: 80)
                 .shadow(color: .black.opacity(0.4), radius: 12, y: 4)
 
             Text("Majoor")
@@ -91,6 +97,14 @@ private struct WelcomeStep: View {
                 .foregroundStyle(.white.opacity(0.72))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+
+            VStack(spacing: 10) {
+                Text("Pick your notch color")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.5))
+                ThemeSwatchPicker(size: 22, showsLabel: true)
+            }
+            .padding(.top, 4)
 
             Spacer(minLength: 4)
 
@@ -202,6 +216,7 @@ private struct AccessibilityStep: View {
 
 private struct APIKeyStep: View {
     @EnvironmentObject var state: OnboardingState
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     var onSaved: () -> Void
 
     @State private var saving = false
@@ -247,7 +262,7 @@ private struct APIKeyStep: View {
                         }
                     }
                     .buttonStyle(.link)
-                    .foregroundStyle(.blue.opacity(0.9))
+                    .foregroundStyle(theme.accent)
                     Spacer()
                 }
 
@@ -323,6 +338,7 @@ private struct APIKeyStep: View {
 
 private struct DemoStep: View {
     @EnvironmentObject var state: OnboardingState
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     var onDone: () -> Void
 
     var body: some View {
@@ -330,7 +346,7 @@ private struct DemoStep: View {
             Image(systemName: state.hotkeyFiredOnce ? "checkmark.circle.fill" : "waveform.circle")
                 .font(.system(size: 52, weight: .regular))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(state.hotkeyFiredOnce ? Color.green : Color.cyan)
+                .foregroundStyle(state.hotkeyFiredOnce ? Color.green : theme.accent)
                 .padding(.top, 10)
 
             Text("Try Majoor")
@@ -379,6 +395,7 @@ private struct DemoStep: View {
 // MARK: - Shared layout helpers
 
 private struct StepLayout<Trailing: View>: View {
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     let icon: String
     let title: String
     let blurb: String                          // renamed from `body` to avoid View.body collision
@@ -398,7 +415,7 @@ private struct StepLayout<Trailing: View>: View {
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.blue.opacity(0.22)))
+                    .background(Circle().fill(theme.accent.opacity(0.22)))
                 Text(title)
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
@@ -418,7 +435,7 @@ private struct StepLayout<Trailing: View>: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(AccentButtonStyle())
                 .disabled(actionDisabled)
             }
 
@@ -489,7 +506,30 @@ private struct PrimaryButton: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(AccentButtonStyle())
         .keyboardShortcut(.return, modifiers: [])
+    }
+}
+
+/// Filled button in the current theme's accent.
+private struct AccentButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        AccentButtonBody(configuration: configuration)
+    }
+
+    private struct AccentButtonBody: View {
+        let configuration: ButtonStyle.Configuration
+        @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            configuration.label
+                .foregroundStyle(theme.onAccent)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(theme.accent))
+                .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+                .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .animation(.easeInOut(duration: 0.2), value: theme)
+        }
     }
 }

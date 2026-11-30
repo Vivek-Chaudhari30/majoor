@@ -14,6 +14,8 @@ final class AppState: ObservableObject {
 
     @Published var phase: Phase = .idle
     @Published var lastReply: String = ""
+    /// Live mic input level while listening, 0…1. Drives the notch waveform.
+    @Published var micLevel: Float = 0
 
     static let shared = AppState()
     private init() {}

@@ -1,13 +1,13 @@
 # Majoor — Context for Claude
 
-Notch-island utilities + voice-first macOS menu-bar assistant. The notch (`Notch/`) hosts Now playing, Keep awake, Clipboard, Notes, Timer, Next meeting, Teleprompter and Recording mode (`Features/`). Voice loop:
+Notch-island utilities + voice-first macOS assistant. The notch (`Notch/`) hosts Now playing, Keep awake, History (voice requests + clipboard), Notes, Timer, Next meeting, Teleprompter and Recording mode (`Features/`). Voice loop:
 
     Hold Ctrl+Option → record audio → Whisper (STT) → gpt-4o-mini tool call → execute (open app / URL) → say reply → idle
 
 ## Stack
 
 - Swift + SwiftUI + AppKit, macOS 14+
-- Menu-bar app via `NSStatusItem`. `LSUIElement = YES`, no dock icon.
+- Notch-only app: no menu-bar icon, no dock icon (`LSUIElement = YES`). All controls live in the notch.
 - xcodegen-managed Xcode project. `project.yml` is the source of truth — never hand-edit `Majoor.xcodeproj`. Re-run `xcodegen` after structural changes.
 - OpenAI: Whisper (`/v1/audio/transcriptions`) + `gpt-4o-mini` (`/v1/chat/completions`). NO other paid services.
 - TTS: `/usr/bin/say` via `Process` for v1. Single swappable function in `Speech/Speaker.swift`.
@@ -24,7 +24,7 @@ HotkeyMonitor (CGEventTap, Ctrl+Option)
   → AppState.idle
 ```
 
-`AppState` is an `ObservableObject` enum: `idle / listening / transcribing / thinking / executing / speaking`. The orb UI binds to it.
+`AppState` is an `ObservableObject` enum: `idle / listening / transcribing / thinking / executing / speaking`. The notch's `VoiceWaveform` binds to it (plus `micLevel`, the live mic level while listening). There is no orb — the notch is the only UI.
 
 ## Tools (v1 only)
 
@@ -56,11 +56,26 @@ Modifier-only shortcuts (Ctrl+Option alone with no letter key) are detected reli
 
 ## Notch island
 
-`Notch/NotchPanel.swift` is a borderless, non-activating `NSPanel` (`.nonactivatingPanel`, floating level, `hidesOnDeactivate = false`, `canHide = false`) that follows the display under the cursor. Hosts `NotchView` (SwiftUI): idle pill with `OrbView`, expands on hover into Home / Clipboard / Notes / Prompter tabs.
+`Notch/NotchPanel.swift` is a borderless, non-activating `NSPanel` (`.nonactivatingPanel`, floating level, `hidesOnDeactivate = false`, `canHide = false`) that follows the display under the cursor. Hosts `NotchView` (SwiftUI): collapsed wings (now playing / voice waveform on the left; timer, recording, keep-awake on the right; empty when idle), expands on hover into Home / History / Stats / Notes / Prompter tabs. Home's bottom row (`HomeActionsBar`) holds the app controls (Recording, Launch at Login, Login Items, Onboarding, Quit) via `Core/AppActions.swift`, plus the theme swatches.
+
+**Themes** (`Core/Theme.swift`): `NotchTheme` = Graphite (default) / Coral / Sky, stored in `@AppStorage("notchTheme")`. A theme only changes accents (selected tab, active chips, listening waveform, onboarding buttons) and a faint tint on the expanded panel. The collapsed notch always stays opaque black, and status colours (recording red, timer-done green, warnings) never follow the theme. Every ⌃⌥ request is logged to `~/.majoor/voice-history.json` (`Features/VoiceHistory/`).
 
 ## Releasing
 
-Bump `MARKETING_VERSION` in `project.yml`, `xcodegen`, build Release universal (`ARCHS="arm64 x86_64"`), package `dist/Majoor-vX.Y.Z.dmg` + `.zip`, attach both to a GitHub release. The site's download button prefers the `.dmg` asset of the latest release.
+Bump **both** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (Sparkle compares the build number, so it must go up every release), write release notes to a Markdown file, then:
+
+    scripts/release.sh notes.md                       # build + package into dist/
+    scripts/release.sh notes.md --publish "vX.Y.Z — Title"   # …and create the GitHub release
+
+The script builds Release universal, packages `dist/Majoor-vX.Y.Z.dmg` (styled install window via `scripts/dmg/make_dmg.sh`: art in `design/dmg/`, redraw with `python3 -I scripts/dmg/make_background.py`; first run asks to let Terminal control Finder) + `.zip`, signs the zip and writes `dist/appcast.xml` with Sparkle's `generate_appcast`, and (with `--publish`) attaches all three to a GitHub release on the current commit (push it first). The site's download button prefers the `.dmg` asset of the latest release.
+
+## In-app updates (Sparkle)
+
+`Core/Updater.swift` wraps Sparkle 2 (SPM package in `project.yml`). Info.plist: `SUFeedURL` = `releases/latest/download/appcast.xml` (so every release **must** attach `appcast.xml`), `SUPublicEDKey`, daily checks, `SUAutomaticallyUpdate` (download quietly, install on quit). When an update is downloaded the Home bar shows **Update now** (installs + relaunches); clicking the version label checks manually.
+
+- The EdDSA **private key** lives only in the release Mac's login Keychain (account `majoor`). Never commit it. Back it up with `generate_keys --account majoor -x <file>` (tools in `build/release/SourcePackages/artifacts/sparkle/Sparkle/bin/`). Losing it means existing installs can't verify new updates.
+- Sparkle also requires the update to be signed with the same Apple team (`27WFRH77ZP`).
+- Testing: `MAJOOR_FEED_URL=http://localhost:8765/appcast.xml` overrides the feed; serve a higher-build zip + appcast generated with `--download-url-prefix http://localhost:8765/`.
 
 ## Failure modes — always return to idle
 

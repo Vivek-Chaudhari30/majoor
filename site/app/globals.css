@@ -1,17 +1,37 @@
 @import "tailwindcss";
 
-/* The site is dark-only by design (it mirrors the black notch). Everything
-   lives in Tailwind's base layer so utility classes always win. */
+/* Light and dark themes. The <html> element gets `.dark` from an inline
+   script in layout.tsx (saved choice, else the system setting). The notch and
+   prompter mockups stay black in both themes, like the real notch. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-bg: var(--background);
+  --color-fg: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-accent: var(--accent);
 }
 
 @layer base {
   :root {
+    color-scheme: light;
+    --background: #f7f8fb;
+    --foreground: #0b0c12;
+    --surface: #ffffff;
+    --surface-hover: #f2f5fa;
+    --accent: #0284c7;
+  }
+
+  :root.dark {
     color-scheme: dark;
     --background: #06060a;
     --foreground: #f5f5f7;
+    --surface: #0a0a10;
+    --surface-hover: #0e0e16;
+    --accent: #67e8f9;
   }
 
   html,

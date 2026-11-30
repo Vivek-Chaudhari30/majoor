@@ -32,6 +32,16 @@ struct ToolCall {
     let arguments: [String: Any]
 }
 
+/// Final spoken reply of one agent run plus the tools it executed.
+struct ChatResult: Sendable {
+    struct Action: Sendable, Codable, Equatable {
+        let summary: String   // e.g. "Opened Safari"
+        let ok: Bool
+    }
+    let reply: String
+    let actions: [Action]
+}
+
 /// One previous round of conversation, used as in-memory context.
 struct Turn: Sendable {
     let userTranscript: String

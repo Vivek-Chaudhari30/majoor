@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before first paint: saved choice wins, else follow the system setting.
+// Server HTML ships with `dark` so no-JS visitors get the original look.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,8 +42,15 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#06060a] text-white selection:bg-cyan-400/30">
+      <head>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+        />
+      </head>
+      <body className="min-h-full bg-bg text-fg selection:bg-cyan-400/30">
         {children}
       </body>
     </html>

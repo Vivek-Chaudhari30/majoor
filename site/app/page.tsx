@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ThemeToggle } from "./theme-toggle";
 
 const GITHUB_REPO = "Vivek-Chaudhari30/my_majoor";
 
@@ -48,30 +49,31 @@ export default async function Home() {
       />
 
       {/* nav */}
-      <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#06060a]/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-fg/[0.06] bg-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
           <a href="#" className="flex items-center gap-2.5">
             <Image src="/icon.svg" alt="" width={24} height={24} />
             <span className="text-[15px] font-semibold tracking-tight">Majoor</span>
           </a>
-          <nav className="flex items-center gap-1 text-sm text-white/65">
-            <a href="#features" className="hidden rounded-md px-3 py-1.5 hover:text-white sm:block">
+          <nav className="flex items-center gap-1 text-sm text-fg/65">
+            <a href="#features" className="hidden rounded-md px-3 py-1.5 hover:text-fg sm:block">
               Features
             </a>
-            <a href="#install" className="hidden rounded-md px-3 py-1.5 hover:text-white sm:block">
+            <a href="#install" className="hidden rounded-md px-3 py-1.5 hover:text-fg sm:block">
               Install
             </a>
             <a
               href={`https://github.com/${GITHUB_REPO}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md px-3 py-1.5 hover:text-white"
+              className="rounded-md px-3 py-1.5 hover:text-fg"
             >
               GitHub
             </a>
+            <ThemeToggle />
             <a
               href={downloadUrl}
-              className="ml-1 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-black hover:bg-white/90"
+              className="ml-1 rounded-full bg-fg px-3.5 py-1.5 text-[13px] font-medium text-bg hover:bg-fg/90"
             >
               Download
             </a>
@@ -86,21 +88,21 @@ export default async function Home() {
             href={release?.html_url ?? `https://github.com/${GITHUB_REPO}/releases`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/70 hover:bg-white/[0.07]"
+            className="mb-8 inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/[0.04] px-3 py-1 text-xs text-fg/70 hover:bg-fg/[0.07]"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
             {version}{" "}— teleprompter &amp; recording mode
-            <span className="text-white/40">→</span>
+            <span className="text-fg/40">→</span>
           </a>
 
           <h1 className="max-w-3xl text-[44px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-7xl">
             Your notch,{" "}
-            <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 dark:from-cyan-300 dark:via-sky-400 dark:to-blue-500 bg-clip-text text-transparent">
               put to work.
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-white/60 sm:text-lg">
+          <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-fg/60 sm:text-lg">
             Music, clipboard history, notes, timers, your next meeting, live CPU and RAM, and a teleprompter — all in the notch you
             already stare at. Plus a voice assistant on <Kbd>⌃</Kbd>
             <Kbd>⌥</Kbd>.
@@ -118,14 +120,14 @@ export default async function Home() {
               href={`https://github.com/${GITHUB_REPO}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/12 px-6 text-[15px] font-medium text-white/85 hover:bg-white/[0.05]"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-fg/12 px-6 text-[15px] font-medium text-fg/85 hover:bg-fg/[0.05]"
             >
               <GitHubIcon />
               Star on GitHub
             </a>
           </div>
 
-          <p className="mt-4 text-xs text-white/40">
+          <p className="mt-4 text-xs text-fg/40">
             Free &amp; open source · macOS 14+ · Apple Silicon &amp; Intel
             {primary && ` · ${formatBytes(primary.size)} ${dmg ? "DMG" : "zip"}`}
           </p>
@@ -140,14 +142,14 @@ export default async function Home() {
             title="Hover the notch. Everything's there."
             body="The pill expands into Home, Clipboard and Stats on one side of the notch and Notes, Prompter and Record on the other, and follows whichever display your cursor is on. No API key, nothing leaves your Mac."
           />
-          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-fg/[0.08] bg-fg/[0.08] sm:grid-cols-2 lg:grid-cols-3">
             {NOTCH_FEATURES.map((f) => (
-              <div key={f.title} className="bg-[#0a0a10] p-6 transition-colors hover:bg-[#0e0e16]">
-                <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-cyan-300">
+              <div key={f.title} className="bg-surface p-6 transition-colors hover:bg-surface-hover">
+                <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl border border-fg/10 bg-fg/[0.04] text-accent">
                   {f.icon}
                 </div>
                 <h3 className="text-[15px] font-semibold">{f.title}</h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/55">{f.body}</p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-fg/55">{f.body}</p>
               </div>
             ))}
           </div>
@@ -158,37 +160,37 @@ export default async function Home() {
           <div className="grid gap-6 lg:grid-cols-2">
             {SCREENS.map((sc) => (
               <figure key={sc.src} className="flex flex-col gap-3">
-                <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] p-3 sm:p-4">
+                <div className="overflow-hidden rounded-3xl border border-fg/[0.08] bg-fg/[0.02] p-3 sm:p-4">
                   <Image src={sc.src} alt={sc.alt} width={sc.w} height={sc.h} className="h-auto w-full" />
                 </div>
-                <figcaption className="px-1 text-[13.5px] text-white/55">
-                  <span className="font-medium text-white/85">{sc.title}.</span> {sc.caption}
+                <figcaption className="px-1 text-[13.5px] text-fg/55">
+                  <span className="font-medium text-fg/85">{sc.title}.</span> {sc.caption}
                 </figcaption>
               </figure>
             ))}
           </div>
           <figure className="mx-auto mt-8 flex max-w-xl flex-col items-center gap-3">
             <Image src="/screens/pill.png" alt="Closed notch showing the song playing and CPU / RAM" width={908} height={64} className="h-auto w-full" />
-            <figcaption className="text-center text-[13.5px] text-white/55">
-              <span className="font-medium text-white/85">Always show CPU and RAM.</span> One switch puts a live readout on the closed notch.
+            <figcaption className="text-center text-[13.5px] text-fg/55">
+              <span className="font-medium text-fg/85">Always show CPU and RAM.</span> One switch puts a live readout on the closed notch.
             </figcaption>
           </figure>
         </section>
 
         {/* teleprompter spotlight */}
         <section className="pt-28">
-          <div className="grid items-center gap-10 rounded-3xl border border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-transparent p-6 sm:p-10 lg:grid-cols-2">
+          <div className="grid items-center gap-10 rounded-3xl border border-fg/[0.08] bg-gradient-to-b from-fg/[0.04] to-transparent p-6 sm:p-10 lg:grid-cols-2">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-cyan-300/80">For creators</p>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent/80">For creators</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
                 A teleprompter right under your camera.
               </h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-white/60">
+              <p className="mt-4 text-[15px] leading-relaxed text-fg/60">
                 Play any note as scrolling text in the notch, so your eyes stay on the lens. Turn on voice pacing and
                 it only scrolls while you talk. Recording mode hides the notch from screen shares and recordings and
                 times your take.
               </p>
-              <ul className="mt-6 space-y-2 text-[14px] text-white/70">
+              <ul className="mt-6 space-y-2 text-[14px] text-fg/70">
                 {[
                   "3-2-1 countdown, speed, size and font controls",
                   "[Stage directions] in orange italics",
@@ -213,17 +215,17 @@ export default async function Home() {
             title="Hold ⌃⌥ and just say it."
             body="Push-to-talk, no wake word, no always-on mic. Majoor opens what you asked for, answers your question, or remembers what you told it."
           />
-          <div className="mx-auto mt-12 max-w-3xl overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
-            <ul className="divide-y divide-white/[0.06] text-[14px]">
+          <div className="mx-auto mt-12 max-w-3xl overflow-hidden rounded-2xl border border-fg/[0.08] bg-fg/[0.02]">
+            <ul className="divide-y divide-fg/[0.06] text-[14px]">
               {EXAMPLES.map(([said, did]) => (
                 <li key={said} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-white/90">“{said}”</span>
-                  <span className="font-mono text-[12.5px] text-white/45">{did}</span>
+                  <span className="text-fg/90">“{said}”</span>
+                  <span className="font-mono text-[12.5px] text-fg/45">{did}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <p className="mt-4 text-center text-xs text-white/40">
+          <p className="mt-4 text-center text-xs text-fg/40">
             Voice uses your own OpenAI key · roughly $0.05–$0.15 a day at light use
           </p>
         </section>
@@ -237,10 +239,10 @@ export default async function Home() {
               ["Open once", "Right-click Majoor → Open → confirm. It's signed but not notarized yet."],
               ["Grant access", "Onboarding walks you through Microphone and Accessibility. Add a key for voice."],
             ].map(([t, b], i) => (
-              <li key={t} className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6">
-                <span className="font-mono text-xs text-cyan-300">0{i + 1}</span>
+              <li key={t} className="rounded-2xl border border-fg/[0.08] bg-fg/[0.02] p-6">
+                <span className="font-mono text-xs text-accent">0{i + 1}</span>
                 <h3 className="mt-2 text-[15px] font-semibold">{t}</h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/55">{b}</p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-fg/55">{b}</p>
               </li>
             ))}
           </ol>
@@ -252,36 +254,36 @@ export default async function Home() {
           <h2 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">Give your notch a job.</h2>
           <a
             href={downloadUrl}
-            className="mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-white px-7 text-[15px] font-semibold text-black hover:bg-white/90"
+            className="mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-fg px-7 text-[15px] font-semibold text-bg hover:bg-fg/90"
           >
             <AppleIcon />
             Download {version}
           </a>
           {dmg && zip && (
-            <a href={zip.browser_download_url} className="mt-3 text-xs text-white/40 underline-offset-2 hover:text-white/70 hover:underline">
+            <a href={zip.browser_download_url} className="mt-3 text-xs text-fg/40 underline-offset-2 hover:text-fg/70 hover:underline">
               or get the .zip
             </a>
           )}
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.06]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-white/45 sm:flex-row sm:px-6">
+      <footer className="border-t border-fg/[0.06]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-fg/45 sm:flex-row sm:px-6">
           <span>
             Built by{" "}
-            <a href="https://github.com/Vivek-Chaudhari30" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-cyan-300">
+            <a href="https://github.com/Vivek-Chaudhari30" target="_blank" rel="noopener noreferrer" className="text-fg/70 hover:text-accent">
               Vivek Chaudhari
             </a>{" "}
             · MIT
           </span>
           <div className="flex gap-5">
-            <a href={`https://github.com/${GITHUB_REPO}/releases`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+            <a href={`https://github.com/${GITHUB_REPO}/releases`} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
               Releases
             </a>
-            <a href={`https://github.com/${GITHUB_REPO}#privacy`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+            <a href={`https://github.com/${GITHUB_REPO}#privacy`} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
               Privacy
             </a>
-            <a href={`https://github.com/${GITHUB_REPO}`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+            <a href={`https://github.com/${GITHUB_REPO}`} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
               Source
             </a>
           </div>
@@ -357,7 +359,7 @@ function NotchMockup() {
         </div>
       </div>
       {/* fade into page */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#06060a]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
     </div>
   );
 }
@@ -391,9 +393,9 @@ function PrompterMockup() {
 function SectionHeading({ eyebrow, title, body }: { eyebrow: string; title: string; body?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-cyan-300/80">{eyebrow}</p>
+      <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent/80">{eyebrow}</p>
       <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-      {body && <p className="mt-4 text-[15px] leading-relaxed text-white/55">{body}</p>}
+      {body && <p className="mt-4 text-[15px] leading-relaxed text-fg/55">{body}</p>}
     </div>
   );
 }
@@ -410,7 +412,7 @@ function Chip({ children, on }: { children: React.ReactNode; on?: boolean }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="mx-0.5 inline-flex h-[1.5em] min-w-[1.5em] items-center justify-center rounded-md border border-white/15 bg-white/[0.07] px-1.5 font-mono text-[0.8em] text-white/90">
+    <kbd className="mx-0.5 inline-flex h-[1.5em] min-w-[1.5em] items-center justify-center rounded-md border border-fg/15 bg-fg/[0.07] px-1.5 font-mono text-[0.8em] text-fg/90">
       {children}
     </kbd>
   );
@@ -418,7 +420,7 @@ function Kbd({ children }: { children: React.ReactNode }) {
 
 function Check() {
   return (
-    <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" fill="currentColor" aria-hidden>
+    <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0 text-accent" fill="currentColor" aria-hidden>
       <path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" />
     </svg>
   );

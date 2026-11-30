@@ -366,6 +366,8 @@ struct SystemStatsCompactView: View {
         }
         .font(.system(size: 10.5, weight: .medium, design: .monospaced))
         .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
     }
 
     private func item(_ label: String, _ value: String) -> some View {

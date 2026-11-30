@@ -6,6 +6,8 @@ final class AudioRecorder: NSObject {
     private(set) var currentURL: URL?
     private var timer: Timer?
     private var maxPower: Float = -160.0
+    /// Smoothed level for the waveform: fast attack, slower release.
+    private var smoothedLevel: Float = 0
     private static let vadThreshold: Float = -40.0 // Threshold for discarding quiet audio
 
     static func requestPermission(_ callback: @escaping (Bool) -> Void) {
@@ -34,14 +36,20 @@ final class AudioRecorder: NSObject {
         self.recorder = recorder
         self.currentURL = url
         self.maxPower = -160.0
+        self.smoothedLevel = 0
         
-        self.timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+        self.timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
             guard let self = self, let recorder = self.recorder else { return }
             recorder.updateMeters()
             let power = recorder.averagePower(forChannel: 0)
             if power > self.maxPower {
                 self.maxPower = power
             }
+            let raw = Self.normalizedLevel(power)
+            let k: Float = raw > self.smoothedLevel ? 0.6 : 0.25
+            self.smoothedLevel += (raw - self.smoothedLevel) * k
+            let level = self.smoothedLevel
+            Task { @MainActor in AppState.shared.micLevel = level }
         }
         
         Log.info("Recording started → \(url.path)")
@@ -52,6 +60,7 @@ final class AudioRecorder: NSObject {
     func stop() -> URL? {
         self.timer?.invalidate()
         self.timer = nil
+        Task { @MainActor in AppState.shared.micLevel = 0 }
         
         guard let recorder else { return nil }
         
@@ -68,6 +77,13 @@ final class AudioRecorder: NSObject {
         }
         
         return url
+    }
+
+    /// Maps averagePower (dBFS, ~-160…0) to 0…1. Speech sits around -35…-10 dB.
+    private static func normalizedLevel(_ db: Float) -> Float {
+        let floor: Float = -50
+        guard db > floor else { return 0 }
+        return min(1, (db - floor) / -floor)
     }
 
     private func makeTempURL() -> URL {
