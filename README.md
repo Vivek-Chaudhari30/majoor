@@ -39,9 +39,19 @@ Majoor lives as a small pill under your notch. Hover it and it expands into **Ho
 | **Next meeting** | Next Calendar event with a one-click **Join** button. |
 | **System stats** | A **Stats** tab with live CPU (total, per core, core types), memory used with App / Wired / Compressed split and the same pressure warning Activity Monitor uses, GPU utilization, network up / down, disk space and read / write speed, and battery charge, health and cycles. An **Always show CPU and RAM** switch puts a small readout on the closed notch. Sampling only runs while the tab is open or the switch is on. |
 | **Teleprompter** | Play any note as scrolling text right under the camera. 3-2-1 countdown, speed / size / font controls, jump back, restart, keyboard shortcuts, music controls in the strip. Text in `[brackets]` is a stage direction (orange italics). Optional **voice pacing** scrolls only while you talk, using an on-device mic level check — nothing is sent anywhere. Start it from the Prompter tab, or with the ▶ on any note. |
+| **Coding agents** | An **Agents** tab for Claude Code and Codex sessions: working, needs you, done. Claude Code permission prompts and questions drop down from the notch: **Allow** (⏎), **Always allow**, **Deny** (esc) with an optional reason, or pick an answer / type your own. Claude's own prompt stays up at the same time, so you can answer in either place. 5-hour and weekly **usage limits** with reset countdowns. No alerts for the session whose app is already in front. Details below. |
 | **Recording mode** | The **Record** button in the Prompter tab . It doesn't record anything itself: it gets Majoor out of the way while you record in QuickTime, OBS, Loom or Zoom. It hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill (**↺** starts a new take and rewinds the script), and shows Majoor's replies on the pill instead of speaking them. |
 
 None of the notch features need an API key or send data off your Mac.
+
+### Claude Code & Codex
+
+Open the **Agents** tab and click **Claude Code** / **Codex** (twice, to confirm). Majoor adds its hooks to `~/.claude/settings.json` / `~/.codex/hooks.json`, next to yours, and saves a `.majoor-backup` first. **Disconnect** removes only Majoor's entries.
+
+- **Answer from the notch** (on by default, Claude Code). A permission prompt or `AskUserQuestion` drops down under the notch. Click once into it and **Return** allows, **Esc** denies. **Always allow** adds the rule Claude itself suggests (for example `Bash(npm test:*)` for this project), or allows that tool for the rest of the session. **Reason…** sends Claude a note with the denial.
+- **No waiting.** Hooks talk to Majoor over a local Unix socket (`~/.majoor/agent.sock`, owner-only). A click reaches Claude in about 6 ms. Claude's own prompt is on screen the whole time; answering it there clears the card. If Majoor isn't running, the hook exits at once. `claude -p` runs (nothing else can answer them) wait at most 30 s for the notch, with a countdown.
+- **Usage limits.** Codex limits are read from `~/.codex/sessions`. For Claude Code, click **Show Claude Code usage limits**: Majoor sets a statusline that hands it the 5-hour / weekly numbers and then runs your own statusline unchanged (Pro/Max plans; appears after the first reply). No Keychain access, no extra network calls.
+- **Quiet when you're looking.** If the agent's app (terminal, editor, Claude app) is frontmost, there's no badge, sound or drop-down; switching to it hides the drop-down too.
 
 ## Voice
 
@@ -165,6 +175,12 @@ Majoor/
 │   ├── Log.swift              ← os.Logger wrapper
 │   └── MemoryStore.swift      ← persistent facts (~/.majoor/memory.json)
 ├── Features/
+│   ├── AgentAlerts/AgentAlerts.swift  ← Claude Code / Codex sessions, requests, answers
+│   ├── AgentAlerts/AgentBridge.swift  ← ~/.majoor/agent.sock server the hooks talk to
+│   ├── AgentAlerts/AgentHookInstaller.swift ← hooks, hook script, statusline usage meter
+│   ├── AgentAlerts/AgentRequestCard.swift   ← Allow / Deny / question card + notch drop-down
+│   ├── AgentAlerts/AgentUsage.swift   ← 5-hour / weekly limits (statusline JSON, Codex logs)
+│   ├── AgentAlerts/AgentAlertsView.swift    ← Agents tab, Home card, wing badge
 │   ├── Calendar/NextMeeting.swift     ← next event + Join button (EventKit)
 │   ├── Clipboard/Clipboard.swift      ← clipboard history, pinning, paste-back
 │   ├── VoiceHistory/VoiceHistory.swift ← log of every ⌃⌥ request + History tab list
