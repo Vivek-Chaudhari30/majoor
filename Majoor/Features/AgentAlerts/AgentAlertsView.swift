@@ -207,6 +207,7 @@ struct AgentsTabView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
+            AgentUsageRow()
             if let error = controller.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))

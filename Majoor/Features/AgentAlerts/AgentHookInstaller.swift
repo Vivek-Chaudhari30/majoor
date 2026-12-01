@@ -150,12 +150,75 @@ enum AgentHookInstaller {
     }
 
     static func uninstall(_ s: AgentAlertsController.Source) throws {
+        if s == .claude { try uninstallUsageMeter() }
         let url = configURL(s).resolvingSymlinksInPath()
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         var root = try readConfig(url)
         guard let hooks = root["hooks"] as? [String: Any] else { return }
         let cleaned = removingOurs(from: hooks)
         if cleaned.isEmpty { root.removeValue(forKey: "hooks") } else { root["hooks"] = cleaned }
+        try writeConfig(root, to: url)
+    }
+
+    // MARK: - Usage meter (Claude Code statusline)
+
+    /// Your own statusLine, saved while Majoor's is in place, and the command
+    /// Majoor's runs after forwarding the usage JSON.
+    static var savedStatusLineURL: URL { home.appendingPathComponent(".majoor/claude-statusline.json") }
+    static var savedStatusCommandURL: URL { home.appendingPathComponent(".majoor/claude-statusline") }
+
+    static var usageMeterInstalled: Bool {
+        guard let root = try? readConfig(configURL(.claude).resolvingSymlinksInPath()),
+              let line = root["statusLine"] as? [String: Any] else { return false }
+        return ((line["command"] as? String) ?? "").contains(marker)
+    }
+
+    /// Points Claude Code's statusLine at `agent-hook claude statusline`,
+    /// which forwards the rate-limit JSON to Majoor and then runs your own
+    /// statusline command (saved aside) with the same input, so your
+    /// statusline looks exactly as before.
+    static func installUsageMeter() throws {
+        guard isAvailable(.claude) else { throw InstallError.notFound(AgentAlertsController.Source.claude.name) }
+        try writeScript()
+        let url = configURL(.claude).resolvingSymlinksInPath()
+        var root = try readConfig(url)
+        let current = root["statusLine"] as? [String: Any]
+        if let current, ((current["command"] as? String) ?? "").contains(marker) { return }
+        let fm = FileManager.default
+        try? fm.removeItem(at: savedStatusLineURL)
+        try? fm.removeItem(at: savedStatusCommandURL)
+        if let current {
+            let data = try JSONSerialization.data(withJSONObject: current, options: [.prettyPrinted, .sortedKeys])
+            try data.write(to: savedStatusLineURL, options: .atomic)
+            if let cmd = current["command"] as? String, !cmd.isEmpty {
+                try (cmd + "\n").write(to: savedStatusCommandURL, atomically: true, encoding: .utf8)
+            }
+        }
+        var line: [String: Any] = ["type": "command", "command": command(.claude, "statusline")]
+        if let padding = current?["padding"] { line["padding"] = padding }
+        if let refresh = current?["refreshInterval"] { line["refreshInterval"] = refresh }
+        root["statusLine"] = line
+        try writeConfig(root, to: url)
+    }
+
+    /// Puts your own statusLine back (or none, if you had none).
+    static func uninstallUsageMeter() throws {
+        let url = configURL(.claude).resolvingSymlinksInPath()
+        let fm = FileManager.default
+        defer {
+            try? fm.removeItem(at: savedStatusLineURL)
+            try? fm.removeItem(at: savedStatusCommandURL)
+        }
+        guard fm.fileExists(atPath: url.path) else { return }
+        var root = try readConfig(url)
+        guard let line = root["statusLine"] as? [String: Any],
+              ((line["command"] as? String) ?? "").contains(marker) else { return }
+        if let data = try? Data(contentsOf: savedStatusLineURL),
+           let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            root["statusLine"] = saved
+        } else {
+            root.removeValue(forKey: "statusLine")
+        }
         try writeConfig(root, to: url)
     }
 
@@ -230,6 +293,17 @@ enum AgentHookInstaller {
         # Remove it from the notch: Agents tab → Disconnect.
         m="${MAJOOR_DIR:-$HOME/.majoor}"
         sock="$m/agent.sock"
+        if [ "$2" = statusline ]; then
+          # Usage meter: hand Majoor the rate limits (never waiting on it), then
+          # draw your own statusline from the same JSON, if you had one.
+          payload=$(cat)
+          if [ -S "$sock" ] && [ -O "$sock" ]; then
+            printf '{"v":\(scriptVersion),"source":"claude","event":"statusline","pid":0,"payload":%s}\\n' "${payload:-null}" \\
+              | /usr/bin/nc -U -w 1 "$sock" >/dev/null 2>&1 &
+          fi
+          [ -s "$m/claude-statusline" ] && printf '%s' "$payload" | /bin/sh "$m/claude-statusline"
+          exit 0
+        fi
         if [ ! -S "$sock" ] || [ ! -O "$sock" ]; then cat >/dev/null; exit 0; fi
         payload=$(cat)
         [ -n "$payload" ] || payload=null

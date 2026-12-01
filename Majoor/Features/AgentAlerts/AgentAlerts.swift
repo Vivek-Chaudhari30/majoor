@@ -229,6 +229,7 @@ final class AgentAlertsController: ObservableObject {
         }
         if bridge.start() { self.bridge = bridge } else { lastError = "Couldn't open \(Self.socketURL.path)" }
 
+        AgentUsageController.shared.start()
         refreshConnections()
         if connected.values.contains(true) {
             // Keep the installed script in step with this version of Majoor…
@@ -522,6 +523,11 @@ final class AgentAlertsController: ObservableObject {
     private func receive(_ obj: [String: Any], connection: AgentBridge.Connection) {
         let source = (obj["source"] as? String).flatMap(Source.init(rawValue:))
         let payload = obj["payload"] as? [String: Any] ?? [:]
+        if obj["event"] as? String == "statusline" {
+            connection.reply(nil)
+            AgentUsageController.shared.ingestClaudeStatusline(payload)
+            return
+        }
         let answerable = source == .claude && obj["event"] as? String == "permission"
             && answerFromNotch && payload["session_id"] is String
         guard answerable else {
@@ -609,6 +615,7 @@ final class AgentAlertsController: ObservableObject {
             s.state = .needsYou(.attention)
             s.detail = message
         case "stop":
+            if src == .codex { AgentUsageController.shared.refreshCodex() }
             s.state = .done
             s.detail = Self.firstLine(nonEmpty(payload["last_assistant_message"]) ?? "")
             settleAll(inSession: id)
