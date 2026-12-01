@@ -119,6 +119,7 @@ enum DebugCommands {
         case "tts.engine": UserDefaults.standard.set(arg, forKey: Speaker.engineKey)   // openai | system
         case "tts.voice": UserDefaults.standard.set(arg, forKey: Speaker.voiceKey)
         case "tts.clearcache": TTSCache.clear()
+        case "tts.choose": Speaker.choose(openAIVoice: arg == "mac" ? nil : arg)   // what the Recents voice picker does
         case "tool":
             // tool:timer {"action":"start","minutes":25,"label":null}
             // Runs one voice tool directly (no model) and logs its result.

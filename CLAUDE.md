@@ -1,6 +1,6 @@
 # Majoor — Context for Claude
 
-Notch-island utilities + voice-first macOS assistant. The notch (`Notch/`) hosts Now playing, Keep awake, History (voice requests + clipboard), Notes, Timer, Next meeting, Teleprompter and Recording mode (`Features/`). Voice loop:
+Notch-island utilities + voice-first macOS assistant. The notch (`Notch/`) hosts Now playing, Keep awake, Recents (voice requests + clipboard), Notes, Timer, Next meeting, Teleprompter and Recording mode (`Features/`). Voice loop:
 
     Hold Ctrl+Option → record audio → Whisper (STT) → gpt-4o-mini tool call → execute (open app / URL) → say reply → idle
 
@@ -10,7 +10,7 @@ Notch-island utilities + voice-first macOS assistant. The notch (`Notch/`) hosts
 - Notch-only app: no menu-bar icon, no dock icon (`LSUIElement = YES`). All controls live in the notch.
 - xcodegen-managed Xcode project. `project.yml` is the source of truth — never hand-edit `Majoor.xcodeproj`. Re-run `xcodegen` after structural changes.
 - OpenAI: `gpt-4o-mini-transcribe` (`/v1/audio/transcriptions`) + `gpt-4o-mini` (`/v1/chat/completions`) + `gpt-4o-mini-tts` (`/v1/audio/speech`). NO other paid services.
-- TTS: `Speech/Speaker.swift`, single entry `Speaker.speak`. OpenAI `gpt-4o-mini-tts` (voice `marin`, tone set by `instructions`), MP3 played with `AVAudioPlayer`. Short replies are cached in `~/Library/Caches/Majoor/tts/` (sha256 of model|voice|instructions|text, max 400 files), so repeats are free and instant. No key / offline / error → best installed macOS voice via `AVSpeechSynthesizer` (Premium > Enhanced > default, no novelty voices). UserDefaults: `ttsEngine` = openai|system, `ttsVoice`. Debug commands: `tts.engine:`, `tts.voice:`, `tts.clearcache`.
+- TTS: `Speech/Speaker.swift`, single entry `Speaker.speak`. OpenAI `gpt-4o-mini-tts` (voice `marin`, tone set by `instructions`), MP3 played with `AVAudioPlayer`. Short replies are cached in `~/Library/Caches/Majoor/tts/` (sha256 of model|voice|instructions|text, max 400 files), so repeats are free and instant. No key / offline / error → best installed macOS voice via `AVSpeechSynthesizer` (Premium > Enhanced > default, no novelty voices). UserDefaults: `ttsEngine` = openai|system, `ttsVoice`. Voice picker: chip in the Recents tab's Voice card header (`VoicePicker` in `Features/VoiceHistory/VoiceHistory.swift`): 13 OpenAI voices (Marin, Cedar first) + "Mac voice" (offline); choosing one calls `Speaker.choose` and plays a cached sample. Debug commands: `tts.engine:`, `tts.voice:`, `tts.choose:<voice|mac>` (same as the picker), `tts.clearcache`.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ Modifier-only shortcuts (Ctrl+Option alone with no letter key) are detected reli
 
 ## Notch island
 
-`Notch/NotchPanel.swift` is a borderless, non-activating `NSPanel` (`.nonactivatingPanel`, floating level, `hidesOnDeactivate = false`, `canHide = false`) that follows the display under the cursor. Hosts `NotchView` (SwiftUI): collapsed wings (now playing / voice waveform on the left; timer, recording, keep-awake on the right; empty when idle), expands on hover into Home / Shelf / History / Stats / Agents / Notes / Prompter tabs. Home's bottom row (`HomeActionsBar`) holds the app controls (Recording, Launch at Login, Login Items, Onboarding, Quit) via `Core/AppActions.swift`, plus the theme swatches.
+`Notch/NotchPanel.swift` is a borderless, non-activating `NSPanel` (`.nonactivatingPanel`, floating level, `hidesOnDeactivate = false`, `canHide = false`) that follows the display under the cursor. Hosts `NotchView` (SwiftUI): collapsed wings (now playing / voice waveform on the left; timer, recording, keep-awake on the right; empty when idle), expands on hover into Home / Shelf / Recents / Stats / Agents / Notes / Prompter tabs. Home's bottom row (`HomeActionsBar`) holds the app controls (Recording, Launch at Login, Login Items, Onboarding, Quit) via `Core/AppActions.swift`, plus the theme swatches.
 
 **Themes** (`Core/Theme.swift`): `NotchTheme` = Graphite (default) / Coral / Sky, stored in `@AppStorage("notchTheme")`. A theme only changes accents (selected tab, active chips, listening waveform, onboarding buttons) and a faint tint on the expanded panel. The collapsed notch always stays opaque black, and status colours (recording red, timer-done green, warnings) never follow the theme. Every ⌃⌥ request is logged to `~/.majoor/voice-history.json` (`Features/VoiceHistory/`).
 

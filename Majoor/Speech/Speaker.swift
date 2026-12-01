@@ -17,6 +17,27 @@ enum Speaker {
     static let voiceKey = "ttsVoice"
     static let defaultVoice = "marin"
 
+    /// OpenAI voices for gpt-4o-mini-tts. Marin and Cedar are OpenAI's
+    /// highest-quality voices, so they lead the list.
+    static let openAIVoices: [(id: String, label: String)] = [
+        ("marin", "Marin"), ("cedar", "Cedar"), ("coral", "Coral"), ("nova", "Nova"),
+        ("sage", "Sage"), ("shimmer", "Shimmer"), ("alloy", "Alloy"), ("ash", "Ash"),
+        ("ballad", "Ballad"), ("echo", "Echo"), ("fable", "Fable"), ("onyx", "Onyx"),
+        ("verse", "Verse")
+    ]
+    static let previewLine = "Hi, I'm Majoor. This is how I'll sound."
+
+    /// Pick an OpenAI voice (nil = the offline Mac voice) and play a sample.
+    static func choose(openAIVoice: String?) {
+        if let v = openAIVoice {
+            UserDefaults.standard.set("openai", forKey: engineKey)
+            UserDefaults.standard.set(v, forKey: voiceKey)
+        } else {
+            UserDefaults.standard.set("system", forKey: engineKey)
+        }
+        Task { await speak(previewLine) }
+    }
+
     private static let model = "gpt-4o-mini-tts"
     private static let instructions = """
     You are Majoor, a friendly Mac assistant. Speak naturally and warmly, like a \

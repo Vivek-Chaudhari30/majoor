@@ -307,7 +307,7 @@ struct NotchView: View {
                 HomeActionsBar()
                     .padding(.horizontal, 4)
             }
-        case .history:
+        case .recents:
             // Voice requests (⌃⌥) on the left, clipboard on the right.
             HStack(alignment: .top, spacing: 12) {
                 card { VoiceHistoryView().frame(maxHeight: .infinity, alignment: .top) }

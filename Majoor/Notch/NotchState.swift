@@ -8,7 +8,7 @@ final class NotchState: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
         case home = "Home"
         case shelf = "Shelf"
-        case history = "History"
+        case recents = "Recents"
         case agents = "Agents"
         case notes = "Notes"
         case prompter = "Prompter"
@@ -19,7 +19,7 @@ final class NotchState: ObservableObject {
             switch self {
             case .home: return "square.grid.2x2"
             case .shelf: return "tray.full"
-            case .history: return "clock.arrow.circlepath"
+            case .recents: return "clock.arrow.circlepath"
             case .agents: return "sparkles"
             case .notes: return "note.text"
             case .prompter: return "text.alignleft"

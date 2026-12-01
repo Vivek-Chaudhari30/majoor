@@ -111,6 +111,7 @@ struct VoiceHistoryView: View {
                     .font(.system(size: 10, weight: .semibold))
                 Text("Voice")
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
+                VoicePicker()
                 Spacer()
                 if !store.entries.isEmpty {
                     Button("Clear") { store.clear() }
@@ -222,5 +223,59 @@ private struct VoiceRow: View {
         let f = DateFormatter()
         f.dateFormat = "MMM d, h:mm a"
         return f.string(from: date)
+    }
+}
+
+// MARK: - Voice picker
+
+/// Chip in the Voice card header: shows the current speaking voice and lets
+/// you switch. Choosing a voice plays a short sample (cached after the first).
+struct VoicePicker: View {
+    @AppStorage(Speaker.engineKey) private var engine = "openai"
+    @AppStorage(Speaker.voiceKey) private var voice = Speaker.defaultVoice
+
+    private var usingOpenAI: Bool { engine == "openai" }
+    private var currentLabel: String {
+        guard usingOpenAI else { return "Mac voice" }
+        return Speaker.openAIVoices.first { $0.id == voice }?.label ?? voice.capitalized
+    }
+
+    var body: some View {
+        Menu {
+            Section("Natural (OpenAI)") {
+                ForEach(Speaker.openAIVoices, id: \.id) { v in
+                    Button {
+                        Speaker.choose(openAIVoice: v.id)
+                    } label: {
+                        if usingOpenAI && voice == v.id { Label(v.label, systemImage: "checkmark") } else { Text(v.label) }
+                    }
+                }
+            }
+            Section("Offline") {
+                Button {
+                    Speaker.choose(openAIVoice: nil)
+                } label: {
+                    if !usingOpenAI { Label("Mac voice", systemImage: "checkmark") } else { Text("Mac voice") }
+                }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.system(size: 8, weight: .semibold))
+                Text(currentLabel)
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 7, weight: .bold))
+            }
+            .foregroundStyle(Color.white.opacity(0.75))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.white.opacity(0.08)))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Choose Majoor's speaking voice")
     }
 }
