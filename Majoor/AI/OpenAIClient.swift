@@ -74,6 +74,39 @@ final class OpenAIClient {
         return resp.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    // MARK: - Text to speech
+
+    /// POST text to /v1/audio/speech and return the MP3 bytes.
+    /// `instructions` steers tone/pace (gpt-4o-mini-tts only).
+    func speech(text: String,
+                voice: String,
+                instructions: String,
+                model: String = "gpt-4o-mini-tts",
+                timeout: TimeInterval = 8) async throws -> Data {
+        let endpoint = URL(string: "https://api.openai.com/v1/audio/speech")!
+        var req = URLRequest(url: endpoint)
+        req.httpMethod = "POST"
+        req.timeoutInterval = timeout
+        req.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: [
+            "model": model,
+            "voice": voice,
+            "input": text,
+            "instructions": instructions,
+            "response_format": "mp3"
+        ])
+
+        let (data, response) = try await session.data(for: req)
+        guard let http = response as? HTTPURLResponse else { throw OpenAIError.noHTTPResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            let bodyStr = String(data: data, encoding: .utf8) ?? "<no body>"
+            throw OpenAIError.http(http.statusCode, bodyStr)
+        }
+        guard data.count > 128 else { throw OpenAIError.tooShort }
+        return data
+    }
+
     // MARK: - Agent loop (OpenAI's canonical 5-step pattern)
 
     /// Run the full chat-with-tools agent loop and return the final spoken text.

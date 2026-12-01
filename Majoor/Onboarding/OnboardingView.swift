@@ -94,9 +94,12 @@ private struct WelcomeStep: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Image(nsImage: NSApp.applicationIconImage ?? NSImage())
-                .resizable().scaledToFit().frame(width: 80, height: 80)
-                .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.15), radius: 12, y: 4)
+            // Bundled copy of the Eclipse icon. NSApp.applicationIconImage can
+            // come back stale from macOS's icon cache after an icon change.
+            Image("MajoorLogo")
+                .resizable().interpolation(.high).scaledToFit().frame(width: 96, height: 96)
+                .shadow(color: Color(red: 0.45, green: 0.40, blue: 0.95).opacity(scheme == .dark ? 0.35 : 0.18), radius: 16, y: 6)
+                .accessibilityLabel("Majoor icon")
 
             Text("Majoor")
                 .font(.system(size: 30, weight: .bold, design: .rounded))

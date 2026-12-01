@@ -9,8 +9,8 @@ Notch-island utilities + voice-first macOS assistant. The notch (`Notch/`) hosts
 - Swift + SwiftUI + AppKit, macOS 14+
 - Notch-only app: no menu-bar icon, no dock icon (`LSUIElement = YES`). All controls live in the notch.
 - xcodegen-managed Xcode project. `project.yml` is the source of truth — never hand-edit `Majoor.xcodeproj`. Re-run `xcodegen` after structural changes.
-- OpenAI: Whisper (`/v1/audio/transcriptions`) + `gpt-4o-mini` (`/v1/chat/completions`). NO other paid services.
-- TTS: `/usr/bin/say` via `Process` for v1. Single swappable function in `Speech/Speaker.swift`.
+- OpenAI: `gpt-4o-mini-transcribe` (`/v1/audio/transcriptions`) + `gpt-4o-mini` (`/v1/chat/completions`) + `gpt-4o-mini-tts` (`/v1/audio/speech`). NO other paid services.
+- TTS: `Speech/Speaker.swift`, single entry `Speaker.speak`. OpenAI `gpt-4o-mini-tts` (voice `marin`, tone set by `instructions`), MP3 played with `AVAudioPlayer`. Short replies are cached in `~/Library/Caches/Majoor/tts/` (sha256 of model|voice|instructions|text, max 400 files), so repeats are free and instant. No key / offline / error → best installed macOS voice via `AVSpeechSynthesizer` (Premium > Enhanced > default, no novelty voices). UserDefaults: `ttsEngine` = openai|system, `ttsVoice`. Debug commands: `tts.engine:`, `tts.voice:`, `tts.clearcache`.
 
 ## Architecture
 
@@ -20,7 +20,7 @@ HotkeyMonitor (CGEventTap, Ctrl+Option)
   → OpenAIClient.transcribe
   → Brain.process (chat + tools)
   → ToolExecutor (Process: /usr/bin/open ...)
-  → Speaker.speak
+  → Speaker.speak (OpenAI TTS, cached; system voice fallback)
   → AppState.idle
 ```
 
@@ -109,4 +109,4 @@ open Majoor.xcodeproj
 
 ## Future (NOT v1)
 
-Screenshots, screen reading, mouse control, calendar, email, Slack, GitHub, terminal exec, file ops, workflows, local SQLite memory, OpenAI TTS, Cloudflare Worker proxy.
+Screenshots, screen reading, mouse control, calendar, email, Slack, GitHub, terminal exec, file ops, workflows, local SQLite memory, Cloudflare Worker proxy.

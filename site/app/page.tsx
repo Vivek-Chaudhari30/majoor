@@ -52,7 +52,7 @@ export default async function Home() {
         <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <a href="#" className="flex items-center gap-2.5">
-              <Image src="/icon.svg" alt="Majoor app icon: a black notch with a glowing blue dot" width={34} height={34} className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
+              <Image src="/icon.svg" alt="Majoor app icon: a black notch pill glowing cyan to violet" width={34} height={34} className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
               <span className="text-[19px] font-bold tracking-tight">Majoor</span>
             </a>
             <a
@@ -281,7 +281,7 @@ export default async function Home() {
         {/* final cta */}
         <section className="flex flex-col items-center px-4 pb-20 pt-32 text-center sm:pt-40">
           <Reveal className="flex flex-col items-center">
-            <Image src="/icon.svg" alt="Majoor app icon: a black notch with a glowing blue dot" width={88} height={88} className="float rounded-[22px] shadow-[0_24px_40px_-16px_rgba(0,0,0,0.45)]" />
+            <Image src="/icon.svg" alt="Majoor app icon: a black notch pill glowing cyan to violet" width={88} height={88} className="float rounded-[22px] shadow-[0_24px_40px_-16px_rgba(0,0,0,0.45)]" />
             <h2 className="mt-8 text-[40px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[64px]">Give your notch a job.</h2>
             <a href={downloadUrl} className="btn-ink mt-9 inline-flex h-[52px] items-center gap-2.5 rounded-2xl px-6 text-[16px] font-semibold">
               <AppleIcon className="h-[18px] w-[18px]" />

@@ -89,6 +89,9 @@ enum DebugCommands {
             if let s = c.sessions.first(where: { $0.pending != nil }) { c.answer(s, allow: arg == "allow") }
         case "stats.pill": SystemStatsController.shared.showInNotch = (arg == "on")
         case "speak": Task { await Speaker.speak(arg) }
+        case "tts.engine": UserDefaults.standard.set(arg, forKey: Speaker.engineKey)   // openai | system
+        case "tts.voice": UserDefaults.standard.set(arg, forKey: Speaker.voiceKey)
+        case "tts.clearcache": TTSCache.clear()
         case "state": break
         default: Log.warn("DEBUG unknown command: \(raw)")
         }
