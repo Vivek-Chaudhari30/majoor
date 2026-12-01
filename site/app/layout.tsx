@@ -19,19 +19,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Majoor — Your notch, put to work",
+  title: "Majoor: the super notch for your Mac",
   description:
-    "A notch island for macOS: now playing, keep awake, clipboard history, notes, timers, next meeting, a teleprompter under the camera and recording mode — plus a push-to-talk voice assistant. Free and open source.",
+    "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do. Majoor is the super notch for your Mac: free and open source.",
   metadataBase: new URL("https://majoor.vercel.app"),
   openGraph: {
-    title: "Majoor",
-    description: "A notch island and voice assistant for macOS.",
+    title: "Majoor: the super notch for your Mac",
+    description: "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Majoor",
-    description: "A notch island and voice assistant for macOS.",
+    title: "Majoor: the super notch for your Mac",
+    description: "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do.",
   },
 };
 

@@ -87,13 +87,12 @@ export default async function Home() {
         {/* hero */}
         <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-14 text-center sm:px-6 sm:pt-20">
           <h1 className="rise text-[52px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-[84px] lg:text-[104px]">
-            Your notch.
+            The <span className="marker">super notch</span>
             <br />
-            Put to <span className="marker">work.</span>
+            for your Mac.
           </h1>
           <p className="rise mt-7 max-w-xl text-pretty text-[17px] font-medium leading-relaxed text-fg/55 sm:text-[19px]" style={{ animationDelay: "0.12s" }}>
-            Music, clipboard, notes, timers, your next meeting and a teleprompter, living in the notch you already stare at. Plus a voice
-            assistant on ⌃⌥.
+            Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do.
           </p>
 
           <div className="rise mt-9 flex flex-col items-center gap-3 sm:flex-row" style={{ animationDelay: "0.22s" }}>
