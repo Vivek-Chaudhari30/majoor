@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import Quartz
 import SwiftUI
 
 /// Borderless, non-activating panel pinned to the top center of the screen the
@@ -22,6 +23,11 @@ final class NotchPanel: NSPanel {
     private var clickMonitor: Any?
     private var keyMonitor: Any?
     private var cancellables = Set<AnyCancellable>()
+    /// Drag pasteboard change count when the left button went down. A change
+    /// while it's held means something is being dragged (files, text, ...).
+    private var dragBaseline: Int?
+    /// A drag from another app reached the notch's drop zone.
+    private var externalDrag = false
 
     init() {
         super.init(
@@ -43,7 +49,8 @@ final class NotchPanel: NSPanel {
 
         let host = NSHostingView(rootView: NotchView())
         host.frame = NSRect(origin: .zero, size: Self.panelSize)
-        contentView = host
+        // The drop view only gets drags while the panel takes mouse events.
+        contentView = NotchDropView(host: host)
 
         // Recording mode: hide the notch from Zoom, Meet, QuickTime, etc.
         let rec = RecordingModeController.shared
@@ -58,6 +65,11 @@ final class NotchPanel: NSPanel {
     /// Key only while expanded, so text fields (Notes, search) can take typing.
     override var canBecomeKey: Bool { NotchState.shared.isExpanded || PrompterController.shared.isActive }
     override var canBecomeMain: Bool { false }
+
+    // Quick Look: the panel is key while the shelf is in use.
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) { ShelfQuickLook.shared.attach(panel) }
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {}
 
     func show() {
         let mouse = NSEvent.mouseLocation
@@ -118,8 +130,28 @@ final class NotchPanel: NSPanel {
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if event.keyCode == 53, NotchState.shared.isExpanded { // Escape
-                self?.collapse(returnFocus: true)
+                if !ShelfStore.shared.selection.isEmpty, NotchState.shared.tab == .shelf {
+                    ShelfStore.shared.selection = []
+                } else {
+                    self?.collapse(returnFocus: true)
+                }
                 return nil
+            }
+            // Shelf shortcuts: space = Quick Look, ⌫ = remove, ⌘A / ⌘C.
+            if NotchState.shared.isExpanded, NotchState.shared.tab == .shelf, !(self?.firstResponder is NSTextView) {
+                let shelf = ShelfStore.shared
+                let cmd = event.modifierFlags.contains(.command)
+                switch (event.keyCode, cmd) {
+                case (49, false) where !shelf.selection.isEmpty:
+                    ShelfQuickLook.shared.toggle(shelf.items(shelf.selection)); return nil
+                case (51, _) where !shelf.selection.isEmpty, (117, _) where !shelf.selection.isEmpty:
+                    shelf.remove(shelf.selection); return nil
+                case (0, true):
+                    shelf.selection = Set(shelf.items.map(\.id)); return nil
+                case (8, true) where !shelf.selection.isEmpty:
+                    shelf.copyToPasteboard(shelf.items(shelf.selection)); return nil
+                default: break
+                }
             }
             // Prompter shortcuts (only when the notch has keyboard focus and
             // no text field is being edited): space, ↑/↓ speed, ←/→ size.
@@ -187,13 +219,17 @@ final class NotchPanel: NSPanel {
             place(on: screen)
         }
 
+        trackExternalDrag(mouse: mouse)
+
         let inside = islandRect(margin: state.isExpanded ? 14 : 2).contains(mouse)
         let settling = state.isExpanded && (expandedAt.map { Date().timeIntervalSince($0) < clickGrace } ?? false)
         let takesClicks = inside && !settling
         if ignoresMouseEvents == takesClicks { ignoresMouseEvents = !takesClicks }
 
         if state.isExpanded {
-            if inside || isEditingText {
+            // Stay open while dragging out of the shelf or previewing from it.
+            let shelfBusy = ShelfStore.shared.isDraggingOut || ShelfQuickLook.shared.isVisible
+            if inside || isEditingText || shelfBusy || externalDrag && dropZone.contains(mouse) {
                 outsideSince = nil
             } else if let since = outsideSince {
                 if Date().timeIntervalSince(since) > 0.4 { collapse(returnFocus: true) }
@@ -211,6 +247,46 @@ final class NotchPanel: NSPanel {
                 hoverSince = nil
             }
         }
+    }
+
+    // MARK: - Drag and drop onto the notch
+
+    /// Generous area around the island where a drag opens the shelf.
+    private var dropZone: NSRect {
+        let r = islandRect(margin: 0)
+        if NotchState.shared.isExpanded { return r.insetBy(dx: -14, dy: -14).offsetBy(dx: 0, dy: 14) }
+        let width = max(r.width, 300) + 60
+        let height = r.height + 90
+        return NSRect(x: r.midX - width / 2, y: r.maxY - height, width: width, height: height + 2)
+    }
+
+    /// Notices a drag coming in from another app and opens the shelf's drop
+    /// zone under it. Rides on the hover timer, and only reads the drag
+    /// pasteboard while the button is held near the notch.
+    private func trackExternalDrag(mouse: NSPoint) {
+        let shelf = ShelfStore.shared
+        guard NSEvent.pressedMouseButtons & 1 != 0 else {
+            if dragBaseline != nil || externalDrag {
+                dragBaseline = nil
+                externalDrag = false
+                shelf.dropActive = false
+                shelf.dropTargeted = false
+            }
+            return
+        }
+        if dragBaseline == nil { dragBaseline = NSPasteboard(name: .drag).changeCount }
+        guard !shelf.isDraggingOut, let base = dragBaseline, dropZone.contains(mouse) else { return }
+        if !externalDrag {
+            guard NSPasteboard(name: .drag).changeCount != base else { return }
+            externalDrag = true
+            shelf.dropActive = true
+        }
+        if !NotchState.shared.isExpanded {
+            NotchState.shared.tab = .shelf
+            expand()
+            expandedAt = nil       // no click grace: the drop must land now
+        }
+        if ignoresMouseEvents { ignoresMouseEvents = false }
     }
 
     private func expand() {

@@ -178,6 +178,7 @@ struct NotchView: View {
                     AgentAlertCompactView()
                         .transition(.opacity.combined(with: .scale(scale: 0.6)))
                 }
+                ShelfCompactView()
                 if stats.showInNotch {
                     SystemStatsCompactView()
                 }
@@ -311,6 +312,8 @@ struct NotchView: View {
                     .frame(width: 308)
             }
             .fixedSize(horizontal: false, vertical: true)
+        case .shelf:
+            ShelfTabView()
         case .agents:
             AgentsTabView()
         case .prompter:

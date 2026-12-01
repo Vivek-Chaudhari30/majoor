@@ -92,6 +92,15 @@ enum DebugCommands {
         case "tts.engine": UserDefaults.standard.set(arg, forKey: Speaker.engineKey)   // openai | system
         case "tts.voice": UserDefaults.standard.set(arg, forKey: Speaker.voiceKey)
         case "tts.clearcache": TTSCache.clear()
+        case "shelf.add": ShelfStore.shared.debugAdd(path: arg)
+        case "shelf.text": ShelfStore.shared.debugAddText(arg)
+        case "shelf.expiry": ShelfStore.shared.debugSetExpiry(seconds: Double(arg) ?? 0)   // seconds; 0 = back to the setting
+        case "shelf.age": ShelfStore.shared.debugAge(seconds: Double(arg) ?? 0)          // pretend items are older
+        case "shelf.cap": ShelfStore.shared.debugSetCap(bytes: Int64(arg) ?? 0)          // bytes; 0 = default 1 GB
+        case "shelf.selectall": ShelfStore.shared.debugSelectAll()
+        case "shelf.quicklook": ShelfQuickLook.shared.toggle(ShelfStore.shared.items(ShelfStore.shared.selection))
+        case "shelf.airdrop": ShelfStore.shared.airDrop(ShelfStore.shared.items(ShelfStore.shared.selection))
+        case "shelf.clear": ShelfStore.shared.clear()
         case "state": break
         default: Log.warn("DEBUG unknown command: \(raw)")
         }
@@ -126,7 +135,7 @@ enum DebugCommands {
             "clips=\(ClipboardController.shared.items.count) notes=\(NotesStore.shared.notes.count)",
             "todos open=\(TodosStore.shared.open.count) done=\(TodosStore.shared.finished.count) alerting=\(TodosStore.shared.alerting?.title ?? "-") next=\(TodosStore.shared.nextReminder?.remindAt.map { String(Int($0.timeIntervalSinceNow)) + "s" } ?? "-")",
         ]
-        for line in lines { Log.info("STATE " + line) }
+        for line in lines + [ShelfStore.shared.debugSummary] { Log.info("STATE " + line) }
     }
 }
 #endif
