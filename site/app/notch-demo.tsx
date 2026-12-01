@@ -156,14 +156,28 @@ export function NotchDemo() {
     if (autoplay) a.play().catch(() => {});
   }, []);
 
-  // auto-advance at the end of a song
+  // Auto-advance at the end of a song, but stop after the last one so the
+  // demo never keeps playing on its own.
   useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    const onEnded = () => loadTrack(trackIdx + 1, true);
+    const onEnded = () => loadTrack(trackIdx + 1, trackIdx + 1 < TRACKS.length);
     a.addEventListener("ended", onEnded);
     return () => a.removeEventListener("ended", onEnded);
   }, [trackIdx, loadTrack]);
+
+  // Never play in a background tab.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.hidden) audioRef.current?.pause();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, []);
 
   const togglePlay = useCallback(() => {
     const a = audioRef.current;
