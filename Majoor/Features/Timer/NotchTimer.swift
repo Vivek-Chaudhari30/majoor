@@ -17,6 +17,8 @@ final class TimerController: ObservableObject {
     @Published private(set) var total: TimeInterval = 0
     @Published private(set) var pomodoroRound: Int = 1
     @Published private(set) var justFinished: Bool = false
+    /// Optional name for a countdown ("pasta"), set by the voice assistant.
+    @Published private(set) var label: String?
 
     private var endDate: Date?
     private var ticker: Timer?
@@ -37,8 +39,10 @@ final class TimerController: ObservableObject {
 
     // MARK: Public API
 
-    func start(minutes: Double) {
+    func start(minutes: Double, label: String? = nil) {
         guard minutes > 0 else { return }
+        let trimmed = label?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.label = (trimmed?.isEmpty ?? true) ? nil : trimmed
         kind = .countdown
         pomodoroRound = 1
         begin(duration: minutes * 60)
@@ -47,6 +51,7 @@ final class TimerController: ObservableObject {
 
     func startPomodoro(focus: Double = 25, rest: Double = 5) {
         guard focus > 0, rest > 0 else { return }
+        label = nil
         pomodoroFocusMinutes = focus
         pomodoroRestMinutes = rest
         pomodoroRound = 1
@@ -78,6 +83,7 @@ final class TimerController: ObservableObject {
         remaining = 0
         total = 0
         kind = .countdown
+        label = nil
         pomodoroRound = 1
         Log.info("Timer cancelled")
     }
@@ -243,7 +249,7 @@ struct TimerExpandedView: View {
 
     private var label: String {
         switch timer.kind {
-        case .countdown: return "Timer"
+        case .countdown: return timer.label.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Timer"
         case .pomodoroFocus: return "Focus · round \(timer.pomodoroRound)"
         case .pomodoroBreak: return "Break"
         }
