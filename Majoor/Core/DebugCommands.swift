@@ -92,6 +92,35 @@ enum DebugCommands {
         case "tts.engine": UserDefaults.standard.set(arg, forKey: Speaker.engineKey)   // openai | system
         case "tts.voice": UserDefaults.standard.set(arg, forKey: Speaker.voiceKey)
         case "tts.clearcache": TTSCache.clear()
+        case "tool":
+            // tool:timer {"action":"start","minutes":25,"label":null}
+            // Runs one voice tool directly (no model) and logs its result.
+            let pieces = arg.split(separator: " ", maxSplits: 1).map(String.init)
+            let name = pieces.first ?? ""
+            let json = pieces.count > 1 ? pieces[1] : "{}"
+            let args = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any]
+            guard let args else { Log.warn("DEBUG tool: bad JSON args: \(json)"); break }
+            Task {
+                let r = await ToolExecutor.execute(ToolCall(id: "debug", name: name, arguments: args))
+                Log.info("TOOL \(name) ok=\(r.ok) summary=\(r.summary)")
+            }
+        case "ask":
+            // ask:set a timer for 5 minutes — the voice pipeline from the
+            // transcript on (model → tools → spoken reply), no mic needed.
+            guard let key = Config.openAIKey else { Log.warn("DEBUG ask: no OpenAI key"); break }
+            Task {
+                do {
+                    let r = try await OpenAIClient(apiKey: key).chat(transcript: arg)
+                    Log.info("ASK reply=\(r.reply) actions=\(r.actions.map { "\($0.ok ? "ok" : "FAIL"): \($0.summary)" })")
+                    AppState.shared.lastReply = r.reply
+                    AppState.shared.phase = .speaking
+                    await Speaker.speak(r.reply)
+                    AppState.shared.phase = .idle
+                    AppState.shared.lastReply = ""
+                } catch {
+                    Log.error("ASK failed: \(error.localizedDescription)")
+                }
+            }
         case "state": break
         default: Log.warn("DEBUG unknown command: \(raw)")
         }
@@ -120,10 +149,10 @@ enum DebugCommands {
             "prompter active=\(p.isActive) playing=\(p.isPlaying) countdown=\(p.countdown.map(String.init) ?? "-") offset=\(Int(p.offset)) contentH=\(Int(p.contentHeight)) segments=\(p.segments.count) directions=\(p.segments.filter(\.isDirection).count) voice=\(p.voicePaced) speaking=\(p.isSpeaking) mic=\(Int(p.micLevel))dB floor=\(Int(p.noiseFloor))dB speed=\(Int(p.speed)) size=\(Int(p.fontSize)) end=\(p.reachedEnd)",
             "recording on=\(r.isOn) take=\(r.takeNumber) elapsed=\(r.elapsedText) hide=\(r.hideFromCapture) panelSharing=\(sharing)",
             "awake active=\(a.isActive) remaining=\(a.remainingText) lidMode=\(a.lidClosedMode) lidBlocked=\(a.lidSleepBlocked) lidStuck=\(a.lidSleepStuck) screenOn=\(a.keepDisplayOn)",
-            "timer active=\(t.isActive) running=\(t.isRunning) remaining=\(t.remainingText) justFinished=\(t.justFinished)",
+            "timer active=\(t.isActive) running=\(t.isRunning) kind=\(t.kind) label=\(t.label ?? "-") remaining=\(t.remainingText) justFinished=\(t.justFinished)",
             "music track=\(NowPlayingController.shared.track.map { "\($0.source) playing=\($0.isPlaying) art=\($0.artwork != nil)" } ?? "none")",
-            "calendar access=\(c.access) next=\(c.next != nil)",
-            "clips=\(ClipboardController.shared.items.count) notes=\(NotesStore.shared.notes.count)",
+            "calendar access=\(c.access) next=\(c.next.map { "\($0.title) join=\($0.joinURL != nil)" } ?? "none")",
+            "clips=\(ClipboardController.shared.items.count) notes=\(NotesStore.shared.notes.count) agents=\(AgentAlertsController.shared.sessions.count)",
             "todos open=\(TodosStore.shared.open.count) done=\(TodosStore.shared.finished.count) alerting=\(TodosStore.shared.alerting?.title ?? "-") next=\(TodosStore.shared.nextReminder?.remindAt.map { String(Int($0.timeIntervalSinceNow)) + "s" } ?? "-")",
         ]
         for line in lines { Log.info("STATE " + line) }
