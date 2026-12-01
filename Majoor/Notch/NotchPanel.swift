@@ -266,11 +266,13 @@ final class NotchPanel: NSPanel {
             place(on: screen)
         }
 
-        trackExternalDrag(mouse: mouse)
+        let dropArmed = trackExternalDrag(mouse: mouse)
 
         let inside = islandRect(margin: state.isExpanded ? 14 : 2).contains(mouse)
         let settling = state.isExpanded && (expandedAt.map { Date().timeIntervalSince($0) < clickGrace } ?? false)
-        let takesClicks = inside && !settling
+        // While the button is held near the notch the panel listens for drags
+        // (the press already belongs to another app, so no click is taken).
+        let takesClicks = (inside && !settling) || dropArmed
         if ignoresMouseEvents == takesClicks { ignoresMouseEvents = !takesClicks }
 
         if state.isExpanded {
@@ -308,9 +310,14 @@ final class NotchPanel: NSPanel {
     }
 
     /// Notices a drag coming in from another app and opens the shelf's drop
-    /// zone under it. Rides on the hover timer, and only reads the drag
-    /// pasteboard while the button is held near the notch.
-    private func trackExternalDrag(mouse: NSPoint) {
+    /// zone under it. Rides on the hover timer. While the left button is held
+    /// near the notch the panel is "armed": it accepts mouse events, so a real
+    /// drag session entering it reaches `NotchDropView`, which calls
+    /// `openForDrop()`. As a fast path, a change of the shared drag pasteboard
+    /// opens it right away (Finder, most apps). Some drags (Safari links) use
+    /// their own pasteboard, which is why arming is needed. Returns whether
+    /// the panel is armed.
+    private func trackExternalDrag(mouse: NSPoint) -> Bool {
         let shelf = ShelfStore.shared
         guard NSEvent.pressedMouseButtons & 1 != 0 else {
             if dragBaseline != nil || externalDrag {
@@ -319,12 +326,21 @@ final class NotchPanel: NSPanel {
                 shelf.dropActive = false
                 shelf.dropTargeted = false
             }
-            return
+            return false
         }
         if dragBaseline == nil { dragBaseline = NSPasteboard(name: .drag).changeCount }
-        guard !shelf.isDraggingOut, let base = dragBaseline, dropZone.contains(mouse) else { return }
+        guard !shelf.isDraggingOut, let base = dragBaseline, dropZone.contains(mouse) else { return false }
+        if !externalDrag, NSPasteboard(name: .drag).changeCount != base {
+            openForDrop()
+        }
+        return true
+    }
+
+    /// Opens the shelf with its drop zone for a drag from another app.
+    func openForDrop() {
+        let shelf = ShelfStore.shared
+        guard !shelf.isDraggingOut else { return }
         if !externalDrag {
-            guard NSPasteboard(name: .drag).changeCount != base else { return }
             externalDrag = true
             shelf.dropActive = true
         }

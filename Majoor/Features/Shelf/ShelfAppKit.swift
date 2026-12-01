@@ -24,7 +24,12 @@ final class NotchDropView: NSView {
 
     private func islandContains(_ info: NSDraggingInfo) -> Bool {
         let p = convert(info.draggingLocation, from: nil)
-        let size = NotchState.shared.islandSize
+        let state = NotchState.shared
+        var size = state.islandSize
+        // Just expanded for this drag: SwiftUI hasn't reported the new size yet.
+        if state.isExpanded, size.height < state.notchHeight + 60 {
+            size = CGSize(width: max(size.width, 660), height: state.notchHeight + 140)
+        }
         let rect = NSRect(x: bounds.midX - size.width / 2, y: bounds.maxY - size.height,
                           width: size.width, height: size.height).insetBy(dx: -8, dy: -8)
         return rect.contains(p)
@@ -34,6 +39,8 @@ final class NotchDropView: NSView {
         let store = ShelfStore.shared
         // Our own tiles being dragged back in: not a drop.
         guard !store.isDraggingOut, info.draggingSource as? ShelfTileNSView == nil else { return [] }
+        // A drag reached the armed panel before the notch noticed it.
+        if !NotchState.shared.isExpanded { (window as? NotchPanel)?.openForDrop() }
         let inside = NotchState.shared.isExpanded && islandContains(info)
         if store.dropTargeted != inside { store.dropTargeted = inside }
         if inside && NotchState.shared.tab != .shelf { NotchState.shared.tab = .shelf }
@@ -43,7 +50,8 @@ final class NotchDropView: NSView {
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { operation(for: sender) }
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { operation(for: sender) }
     override func draggingExited(_ sender: NSDraggingInfo?) { ShelfStore.shared.dropTargeted = false }
-    override func wantsPeriodicDraggingUpdates() -> Bool { false }
+    // Updates while the cursor rests, so the zone lights up once the island has grown.
+    override func wantsPeriodicDraggingUpdates() -> Bool { true }
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         guard operation(for: sender) == .copy else { return false }

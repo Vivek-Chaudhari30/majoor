@@ -83,9 +83,20 @@ private final class ScriptRunner: @unchecked Sendable {
         try
             set t to current track
         on error
+            -- Apple Music radio and other streams have no current track,
+            -- only a stream title ("Artist - Song" on most stations).
+            try
+                set s to current stream title
+                if s is missing value or s is "" then return "STOPPED"
+                return {s, "", "Radio", pstate, 0, 0}
+            end try
             return "STOPPED"
         end try
-        return {name of t, artist of t, album of t, pstate, player position, duration of t}
+        set d to 0
+        try
+            set d to duration of t
+        end try
+        return {name of t, artist of t, album of t, pstate, player position, d}
     end tell
     """
 
@@ -181,6 +192,11 @@ final class NowPlayingController: ObservableObject {
     private var musicArtMisses = Set<String>()
     private var currentArtKey: String?
 
+    /// Right after a seek the player can still report the old position for a
+    /// poll or two; hold the seek target until it catches up so the bar
+    /// doesn't snap back.
+    private var seekHold: (title: String, target: Double, at: Date)?
+
     private init() {}
 
     func start() {
@@ -242,6 +258,7 @@ final class NowPlayingController: ObservableObject {
             t.position = clamped
             positionSampledAt = Date()
             track = t
+            seekHold = (t.title, clamped, Date())
         }
         let literal = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), clamped)
         sendControl(app: app, command: "set player position to \(literal)")
@@ -311,11 +328,24 @@ final class NowPlayingController: ObservableObject {
             let key = snap.title + "|" + snap.album
             artKey = "music|" + key
             artwork = musicArtCache[key]
-            if artwork == nil, !musicArtMisses.contains(key) { fetchMusicArtwork(key) }
+            if artwork == nil, !musicArtMisses.contains(key) {
+                fetchMusicArtwork(key, artist: snap.artist, album: snap.album, title: snap.title)
+            }
         }
         // Keep previous artwork while the new one loads for the same track.
         if artwork == nil, artKey == currentArtKey { artwork = track?.artwork }
         currentArtKey = artKey
+
+        var position = snap.position
+        if let hold = seekHold {
+            let elapsed = Date().timeIntervalSince(hold.at)
+            let expected = hold.target + (snap.isPlaying ? elapsed : 0)
+            if hold.title != snap.title || elapsed > 2.5 || abs(snap.position - expected) < 1.5 {
+                seekHold = nil
+            } else {
+                position = expected
+            }
+        }
 
         let new = NowPlayingTrack(
             title: snap.title,
@@ -323,12 +353,48 @@ final class NowPlayingController: ObservableObject {
             album: snap.album,
             artwork: artwork,
             isPlaying: snap.isPlaying,
-            position: snap.position,
+            position: position,
             duration: snap.duration,
             source: snap.source
         )
         positionSampledAt = Date()
         if new != track { track = new }
+    }
+
+    /// Album art from the iTunes Search API (public, no key). Blocking: call
+    /// it off the main thread only.
+    nonisolated private static func catalogArtwork(artist: String, album: String, title: String) -> NSImage? {
+        let term = [artist, album.isEmpty || album == "Radio" ? title : album]
+            .filter { !$0.isEmpty }.joined(separator: " ")
+        guard !term.isEmpty else { return nil }
+        var comps = URLComponents(string: "https://itunes.apple.com/search")!
+        comps.queryItems = [
+            URLQueryItem(name: "term", value: term),
+            URLQueryItem(name: "media", value: "music"),
+            URLQueryItem(name: "entity", value: album.isEmpty || album == "Radio" ? "song" : "album"),
+            URLQueryItem(name: "limit", value: "1"),
+        ]
+        guard let url = comps.url,
+              let data = syncGet(url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let first = (json["results"] as? [[String: Any]])?.first,
+              let small = first["artworkUrl100"] as? String,
+              let artURL = URL(string: small.replacingOccurrences(of: "100x100bb", with: "600x600bb")),
+              let artData = syncGet(artURL) else { return nil }
+        return NSImage(data: artData)
+    }
+
+    nonisolated private static func syncGet(_ url: URL) -> Data? {
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 6
+        let sem = DispatchSemaphore(value: 0)
+        var result: Data?
+        URLSession.shared.dataTask(with: request) { data, response, _ in
+            if (response as? HTTPURLResponse)?.statusCode == 200 { result = data }
+            sem.signal()
+        }.resume()
+        _ = sem.wait(timeout: .now() + 8)
+        return result
     }
 
     private func fetchSpotifyArtwork(_ urlString: String) {
@@ -356,11 +422,14 @@ final class NowPlayingController: ObservableObject {
         }.resume()
     }
 
-    private func fetchMusicArtwork(_ key: String) {
+    private func fetchMusicArtwork(_ key: String, artist: String, album: String, title: String) {
         musicArtMisses.insert(key) // prevents refetch every poll; removed on success
         let runner = self.runner
         queue.async {
-            let image = runner.musicArtwork()
+            // Library tracks carry their artwork; streamed Apple Music tracks
+            // often don't expose it to AppleScript, so look it up in Apple's
+            // catalog instead.
+            let image = runner.musicArtwork() ?? Self.catalogArtwork(artist: artist, album: album, title: title)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     let c = NowPlayingController.shared
@@ -484,6 +553,8 @@ struct NowPlayingExpandedView: View {
     private func content(_ track: NowPlayingTrack) -> some View {
         HStack(alignment: .center, spacing: 12) {
             ArtworkView(image: track.artwork, size: 56, radius: 10)
+                .overlay(alignment: .bottomTrailing) { SourceBadge(source: track.source) }
+                .help(track.source == "Music" ? "Playing in Apple Music" : "Playing in Spotify")
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(track.title)
@@ -513,29 +584,103 @@ struct NowPlayingExpandedView: View {
     }
 
     private func progress(_ track: NowPlayingTrack, position: Double) -> some View {
-        let fraction = track.duration > 0 ? min(max(position / track.duration, 0), 1) : 0
-        return VStack(spacing: 3) {
+        SeekBar(position: position, duration: track.duration) { controller.seek(to: $0) }
+    }
+}
+
+// MARK: - Seek bar
+
+/// Drag (or click) anywhere on the bar to jump through the song. The bar
+/// thickens and shows a knob on hover; while dragging, the elapsed time follows
+/// the finger and the seek is sent once, on release.
+private struct SeekBar: View {
+    let position: Double
+    let duration: Double
+    let onSeek: (Double) -> Void
+
+    @State private var hovering = false
+    @State private var dragFraction: Double?
+
+    private var canSeek: Bool { duration > 0 }
+    private var liveFraction: Double {
+        dragFraction ?? (canSeek ? min(max(position / duration, 0), 1) : 0)
+    }
+
+    var body: some View {
+        let active = canSeek && (hovering || dragFraction != nil)
+        VStack(spacing: 3) {
             GeometryReader { geo in
+                let width = geo.size.width
+                let fillWidth = max(0, width * liveFraction)
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.18))
+                        .frame(height: active ? 5 : 3)
                     Capsule().fill(Color.white)
-                        .frame(width: max(0, geo.size.width * fraction))
+                        .frame(width: fillWidth, height: active ? 5 : 3)
+                    Circle().fill(Color.white)
+                        .frame(width: 11, height: 11)
+                        .shadow(color: .black.opacity(0.4), radius: 2)
+                        .offset(x: min(max(fillWidth - 5.5, -5.5), width - 5.5))
+                        .opacity(active ? 1 : 0)
+                        .scaleEffect(dragFraction != nil ? 1.15 : 1)
                 }
+                .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
-                .onTapGesture { location in
-                    guard track.duration > 0, geo.size.width > 0 else { return }
-                    controller.seek(to: Double(location.x / geo.size.width) * track.duration)
-                }
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            guard canSeek, width > 0 else { return }
+                            dragFraction = min(max(Double(value.location.x / width), 0), 1)
+                        }
+                        .onEnded { value in
+                            guard canSeek, width > 0 else { dragFraction = nil; return }
+                            let f = min(max(Double(value.location.x / width), 0), 1)
+                            onSeek(f * duration)
+                            dragFraction = nil
+                        }
+                )
+                .onHover { hovering = $0 }
+                .animation(.easeOut(duration: 0.12), value: active)
             }
-            .frame(height: 3)
+            .frame(height: 14)
 
             HStack {
-                Text(formatTime(position))
+                Text(formatTime(dragFraction.map { $0 * duration } ?? position))
                 Spacer()
-                Text(formatTime(track.duration))
+                Text(formatTime(duration))
             }
             .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
             .foregroundStyle(Color.white.opacity(0.55))
+            .padding(.top, -4)
+        }
+    }
+}
+
+// MARK: - Source badge
+
+/// The player's own app icon in the artwork's corner, so it's clear whether
+/// Apple Music or Spotify is playing.
+private struct SourceBadge: View {
+    let source: String
+
+    private static var icons: [String: NSImage] = [:]
+
+    private var icon: NSImage? {
+        if let cached = Self.icons[source] { return cached }
+        let bundleID = source == "Music" ? "com.apple.Music" : "com.spotify.client"
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return nil }
+        let image = NSWorkspace.shared.icon(forFile: url.path)
+        Self.icons[source] = image
+        return image
+    }
+
+    var body: some View {
+        if let icon {
+            Image(nsImage: icon)
+                .resizable().interpolation(.high)
+                .frame(width: 20, height: 20)
+                .shadow(color: .black.opacity(0.5), radius: 2)
+                .offset(x: 5, y: 5)
         }
     }
 }

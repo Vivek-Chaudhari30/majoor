@@ -83,6 +83,7 @@ enum DebugCommands {
         case "notch.hold": holdOpen = (arg == "on")
         case "theme": if let t = NotchTheme(rawValue: arg) { UserDefaults.standard.set(t.rawValue, forKey: NotchTheme.storageKey) }
         case "onboarding.show": AppActions.shared.showOnboarding()
+        case "nowplaying.seek": if let s = Double(arg) { NowPlayingController.shared.seek(to: s) }
         case "agents.answermode": AgentAlertsController.shared.answerFromNotch = (arg == "on")
         case "agents.answer":
             // allow | always | deny | deny=<reason> | answer=<text> (oldest request)
