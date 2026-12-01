@@ -50,7 +50,13 @@ final class BluetoothAlerts: NSObject {
             // Also called right away for devices that are already connected.
             connectNote = IOBluetoothDevice.register(forConnectNotifications: self,
                                                      selector: #selector(deviceConnected(_:device:)))
-            Log.info("Bluetooth alerts on")
+            // The connect callback doesn't reliably include devices that are
+            // already connected, so watch those for a disconnect directly.
+            for case let device as IOBluetoothDevice in IOBluetoothDevice.pairedDevices() ?? []
+            where device.isConnected() && Self.isAudio(device) {
+                watchDisconnect(device)
+            }
+            Log.info("Bluetooth alerts on (\(disconnectNotes.count) audio device(s) connected)")
         } else if !on, let note = connectNote {
             note.unregister()
             connectNote = nil
@@ -81,20 +87,30 @@ final class BluetoothAlerts: NSObject {
         }
     }
 
-    private func connected(_ device: IOBluetoothDevice) {
-        guard Self.isAudio(device), let address = device.addressString else { return }
+    private func watchDisconnect(_ device: IOBluetoothDevice) {
+        guard let address = device.addressString else { return }
         disconnectNotes[address]?.unregister()
         disconnectNotes[address] = device.register(forDisconnectNotification: self,
                                                    selector: #selector(deviceDisconnected(_:device:)))
+    }
+
+    private func connected(_ device: IOBluetoothDevice) {
+        Log.info("Bluetooth connect: \(device.nameOrAddress ?? "?") class=\(device.deviceClassMajor)")
+        guard Self.isAudio(device), let address = device.addressString else { return }
+        // One device can report several connects (one per profile): alert once.
+        let already = disconnectNotes[address] != nil
+        watchDisconnect(device)
         // Already connected when Majoor started: no alert.
-        guard Date().timeIntervalSince(registeredAt) > 3 else { return }
+        guard Date().timeIntervalSince(registeredAt) > 3, !already else { return }
         Self.post(name: device.nameOrAddress ?? "Bluetooth audio", address: address, connected: true,
                   battery: Self.batteryPercent(address: address))
     }
 
     private func disconnected(_ device: IOBluetoothDevice) {
-        guard let address = device.addressString else { return }
-        disconnectNotes.removeValue(forKey: address)?.unregister()
+        Log.info("Bluetooth disconnect: \(device.nameOrAddress ?? "?")")
+        guard let address = device.addressString,
+              let note = disconnectNotes.removeValue(forKey: address) else { return }
+        note.unregister()
         Self.post(name: device.nameOrAddress ?? "Bluetooth audio", address: address, connected: false, battery: nil)
     }
 
