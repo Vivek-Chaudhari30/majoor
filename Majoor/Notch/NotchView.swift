@@ -14,7 +14,7 @@ struct NotchView: View {
     @ObservedObject private var prompter = PrompterController.shared
     @ObservedObject private var recording = RecordingModeController.shared
     @ObservedObject private var stats = SystemStatsController.shared
-    @ObservedObject private var todos = TodosStore.shared
+    @ObservedObject private var alerts = NotchAlertCenter.shared
     @ObservedObject private var agents = AgentAlertsController.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
@@ -39,11 +39,10 @@ struct NotchView: View {
             topBand
                 .frame(height: notch.notchHeight)
             if notch.isExpanded {
-                if todos.alerting != nil {
-                    ReminderBannerView()
-                        .padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.06)))
+                if alerts.current != nil {
+                    // One line only: the expanded panel is a fixed box.
+                    NotchAlertStrip()
+                        .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .transition(.opacity)
                 } else if agents.bannerRequest != nil && notch.tab != .agents {
@@ -57,8 +56,8 @@ struct NotchView: View {
                     .padding(.top, 6)
                     .padding(.bottom, 16)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
-            } else if todos.alerting != nil {
-                ReminderBannerView()
+            } else if alerts.current != nil {
+                NotchAlertView()
                     .padding(.top, 6)
                     .padding(.bottom, 14)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
@@ -75,26 +74,16 @@ struct NotchView: View {
             }
         }
         .frame(width: collapsedPanelWidth)
-        // A reminder banner widens the island but never squeezes the wings.
+        // An alert widens the island but never squeezes the wings.
         .frame(minWidth: notch.isExpanded ? nil
-               : todos.alerting != nil ? ReminderBannerView.width + 20
+               : alerts.current != nil ? NotchAlertView.width + 20
                : agents.bannerRequest != nil ? AgentRequestBanner.width + 20 : nil)
         // Solid black only: no tint, no shadow, nothing drawn outside the island.
         .background(islandShape.fill(Color.black))
-        .overlay(
-            UnevenRoundedRectangle(
-                bottomLeadingRadius: notch.isExpanded ? 24 : 12,
-                bottomTrailingRadius: notch.isExpanded ? 24 : 12,
-                style: .continuous
-            )
-            .strokeBorder(Color(red: 0.35, green: 0.85, blue: 0.55),
-                          lineWidth: timer.justFinished ? 2 : 0)
-        )
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: notch.isExpanded)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: app.phase)
-        .animation(.easeInOut(duration: 0.25), value: timer.justFinished)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: todos.alerting?.id)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: alerts.current?.id)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: agents.alerts.map(\.id))
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: agents.bannerRequest?.id)
     }

@@ -24,8 +24,15 @@ final class TodosStore: ObservableObject {
     static let shared = TodosStore()
 
     @Published private(set) var items: [TodoItem] = []
-    /// The reminder currently shown under the notch, if any.
-    @Published private(set) var alerting: TodoItem?
+    /// The reminder currently shown under the notch, if any. Shown through
+    /// `NotchAlertCenter` (Snooze / Done, close = dismiss).
+    @Published private(set) var alerting: TodoItem? {
+        didSet {
+            guard oldValue?.id != alerting?.id else { return }
+            if let old = oldValue { NotchAlertCenter.shared.remove(id: Self.alertID(old.id)) }
+            if let item = alerting { NotchAlertCenter.shared.post(reminderAlert(item)) }
+        }
+    }
 
     private var queue: [UUID] = []
     private var saveTask: Task<Void, Never>?
@@ -153,6 +160,23 @@ final class TodosStore: ObservableObject {
 
     func dismissAlert() { showNextAlert() }
 
+    private static func alertID(_ id: UUID) -> String { "reminder:\(id.uuidString)" }
+
+    /// Same banner as before, on the shared alert system: stays until
+    /// handled, outside clicks don't dismiss it, sound "Glass".
+    private func reminderAlert(_ item: TodoItem) -> NotchAlert {
+        NotchAlert(
+            id: Self.alertID(item.id), kind: .reminder, priority: .critical,
+            symbol: "bell.fill", tint: NotchAlertTint.reminder,
+            eyebrow: "Reminder", title: item.title,
+            actions: [
+                .init(title: "Snooze \(Int(Self.snoozeMinutes))m") { TodosStore.shared.snoozeAlert() },
+                .init(title: "Done", style: .primary) { TodosStore.shared.completeAlert() },
+            ],
+            duration: nil, bounces: true,
+            onDismiss: { TodosStore.shared.dismissAlert() })
+    }
+
     #if DEBUG
     /// Fires the first open item's reminder now (for testing).
     func debugFireFirst() {
@@ -202,7 +226,6 @@ final class TodosStore: ObservableObject {
             queue.removeFirst()
             if let item = items.first(where: { $0.id == id && !$0.done }) {
                 alerting = item
-                NSSound(named: "Glass")?.play()
                 return
             }
         }
@@ -450,61 +473,5 @@ struct TodosView: View {
         guard let id = editingID else { return }
         store.rename(id, to: editText)
         editingID = nil
-    }
-}
-
-// MARK: - Reminder banner (drops out of the notch)
-
-struct ReminderBannerView: View {
-    @ObservedObject private var store = TodosStore.shared
-    static let width: CGFloat = 360
-
-    var body: some View {
-        if let item = store.alerting {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "bell.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(todoAccent)
-                        .symbolEffect(.bounce, options: .repeating.speed(0.5))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Reminder")
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.5))
-                        Text(item.title)
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(2)
-                    }
-                    Spacer(minLength: 0)
-                    Button { store.dismissAlert() } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.5))
-                    }
-                    .buttonStyle(.plain)
-                    .help("Dismiss")
-                }
-                HStack(spacing: 8) {
-                    bannerButton("Snooze \(Int(TodosStore.snoozeMinutes))m", filled: false) { store.snoozeAlert() }
-                    bannerButton("Done", filled: true) { store.completeAlert() }
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(width: Self.width)
-        }
-    }
-
-    private func bannerButton(_ label: String, filled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(filled ? Color.black : Color.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 26)
-                .background(Capsule().fill(filled ? todoAccent : Color.white.opacity(0.12)))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 }
