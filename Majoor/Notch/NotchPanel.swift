@@ -12,6 +12,11 @@ final class NotchPanel: NSPanel {
     private var tracker: Timer?
     private var hoverSince: Date?
     private var outsideSince: Date?
+    /// When the island last expanded. For a moment after that, clicks pass
+    /// through to the app underneath: a click that was aimed at that app
+    /// shouldn't land on a control that just slid under the cursor.
+    private var expandedAt: Date?
+    private let clickGrace: TimeInterval = 0.5
     private weak var currentScreen: NSScreen?
     private var targetApp: NSRunningApplication?
     private var clickMonitor: Any?
@@ -77,7 +82,10 @@ final class NotchPanel: NSPanel {
         if screen.safeAreaInsets.top > 0,
            let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             state.notchWidth = max(0, screen.frame.width - left.width - right.width)
-            state.notchHeight = screen.safeAreaInsets.top
+            // The menu bar is usually ~1pt taller than the hardware notch; match it
+            // so the island's bottom edge sits flush with the menu bar's, no grey sliver.
+            let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
+            state.notchHeight = max(screen.safeAreaInsets.top, menuBarHeight)
         } else {
             // No notch: the island is the whole thing, as tall as the menu bar.
             state.notchWidth = 0
@@ -180,7 +188,9 @@ final class NotchPanel: NSPanel {
         }
 
         let inside = islandRect(margin: state.isExpanded ? 14 : 2).contains(mouse)
-        if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
+        let settling = state.isExpanded && (expandedAt.map { Date().timeIntervalSince($0) < clickGrace } ?? false)
+        let takesClicks = inside && !settling
+        if ignoresMouseEvents == takesClicks { ignoresMouseEvents = !takesClicks }
 
         if state.isExpanded {
             if inside || isEditingText {
@@ -206,6 +216,8 @@ final class NotchPanel: NSPanel {
     private func expand() {
         hoverSince = nil
         outsideSince = nil
+        expandedAt = Date()
+        ignoresMouseEvents = true
         if let front = NSWorkspace.shared.frontmostApplication,
            front.bundleIdentifier != Bundle.main.bundleIdentifier {
             targetApp = front
