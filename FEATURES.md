@@ -110,6 +110,8 @@ Trigger phrases: "what do you know about me", "what have I told you".
 
 ### 1.7 Custom hotkey · Complexity: **S** · Value: ⭐⭐⭐⭐
 
+> **Done:** the notch's Assistant tab → Settings picks a modifier-only push-to-talk chord (presets or Record…), stored in UserDefaults `pushToTalk.shortcut`; the tap is never recreated. See CLAUDE.md → Push-to-talk hotkey.
+
 Ctrl+Option works for most people, but a non-trivial fraction already uses it for something else (window managers, IDE shortcuts). Let users pick their own.
 
 **Implementation:**
