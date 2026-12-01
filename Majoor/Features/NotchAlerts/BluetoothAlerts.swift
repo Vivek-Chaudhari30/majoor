@@ -60,12 +60,25 @@ final class BluetoothAlerts: NSObject {
         }
     }
 
+    // IOBluetooth calls these on the main thread for some events and on a
+    // CoreBluetooth background queue for others (seen with AirPods Pro on
+    // macOS 26), so never assume the main actor here: hop to it.
     @objc nonisolated private func deviceConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        MainActor.assumeIsolated { connected(device) }
+        Self.onMain(device) { BluetoothAlerts.shared.connected($0) }
     }
 
     @objc nonisolated private func deviceDisconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        MainActor.assumeIsolated { disconnected(device) }
+        Self.onMain(device) { BluetoothAlerts.shared.disconnected($0) }
+    }
+
+    private nonisolated static func onMain(_ device: IOBluetoothDevice,
+                                           _ body: @escaping @MainActor (IOBluetoothDevice) -> Void) {
+        nonisolated(unsafe) let device = device
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { body(device) }
+        } else {
+            DispatchQueue.main.async { MainActor.assumeIsolated { body(device) } }
+        }
     }
 
     private func connected(_ device: IOBluetoothDevice) {
