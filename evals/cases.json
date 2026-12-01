@@ -114,15 +114,15 @@
     "expected_arg_contains": "Brave"
   },
   {
-    "category": "search_web",
+    "category": "web_answer",
     "transcript": "What's the latest news on the US election?",
-    "expected_behavior": "search_web",
+    "expected_behavior": "web_answer",
     "expected_arg_contains": "election"
   },
   {
-    "category": "search_web",
+    "category": "web_answer",
     "transcript": "What's Apple's stock price right now?",
-    "expected_behavior": "search_web",
+    "expected_behavior": "web_answer",
     "expected_arg_contains": "Apple"
   },
   {
@@ -182,6 +182,12 @@
   {
     "category": "timer",
     "transcript": "Start a pomodoro.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "focus"
+  },
+  {
+    "category": "timer",
+    "transcript": "Start the Pomodoro for 5 minutes.",
     "expected_behavior": "timer",
     "expected_arg_contains": "focus"
   },
@@ -386,7 +392,67 @@
   {
     "category": "routing",
     "transcript": "What's the weather like in Boston right now?",
-    "expected_behavior": "search_web",
+    "expected_behavior": "web_answer",
     "expected_arg_contains": "Boston"
+  },
+  {
+    "category": "search_web",
+    "transcript": "Google best pizza near me.",
+    "expected_behavior": "search_web",
+    "expected_arg_contains": "pizza"
+  },
+  {
+    "category": "search_web",
+    "transcript": "Search for SwiftUI tutorials.",
+    "expected_behavior": "search_web",
+    "expected_arg_contains": "SwiftUI"
+  },
+  {
+    "category": "web_answer",
+    "transcript": "Who won the last Formula One race?",
+    "expected_behavior": "web_answer",
+    "expected_arg_contains": "Formula"
+  },
+  {
+    "category": "web_answer",
+    "transcript": "Is the Apple Store in Boston open right now?",
+    "expected_behavior": "web_answer",
+    "expected_arg_contains": "Apple Store"
+  },
+  {
+    "category": "selection",
+    "transcript": "Make this more formal.",
+    "expected_behavior": "edit_selection",
+    "expected_arg_contains": "formal"
+  },
+  {
+    "category": "selection",
+    "transcript": "Fix the grammar in the selected text.",
+    "expected_behavior": "edit_selection",
+    "expected_arg_contains": "grammar"
+  },
+  {
+    "category": "selection",
+    "transcript": "Translate this to Spanish.",
+    "expected_behavior": "edit_selection",
+    "expected_arg_contains": "Spanish",
+    "also_accept": [
+      {
+        "behavior": "read_selection",
+        "arg_contains": ""
+      }
+    ]
+  },
+  {
+    "category": "selection",
+    "transcript": "Summarize this for me.",
+    "expected_behavior": "read_selection",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "selection",
+    "transcript": "What does this paragraph mean?",
+    "expected_behavior": "read_selection",
+    "expected_arg_contains": ""
   }
 ]

@@ -68,3 +68,6 @@ evals/post_*.json
 evals/*.results.json
 __pycache__/
 *.pyc
+
+# /brag launch-video renders (hundreds of MB, regeneratable)
+brag-output*/

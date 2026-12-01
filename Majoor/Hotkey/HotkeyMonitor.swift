@@ -2,8 +2,19 @@ import AppKit
 import CoreGraphics
 
 final class HotkeyMonitor {
+    /// What a hold was for, decided when it ends.
+    enum Mode: String {
+        /// ⌃⌥: talk to Majoor.
+        case assistant
+        /// ⌃⌥⇧ (⇧ at any point during the hold): type the words into the
+        /// focused text field.
+        case dictation
+    }
+
     var onPressed: (() -> Void)?
-    var onReleased: (() -> Void)?
+    var onReleased: ((Mode) -> Void)?
+    /// ⇧ joined the hold, so it is now a dictation (for the notch's cue).
+    var onModeChanged: ((Mode) -> Void)?
     /// The hold turned out not to be a voice request: another key joined the
     /// chord (⌃⌥← in a window manager, ⌃⌥K in an editor…) or it was a quick
     /// tap. The recording that `onPressed` started should be thrown away.
@@ -19,8 +30,18 @@ final class HotkeyMonitor {
     /// modifiers are released so the rest of that chord can't re-trigger.
     private var isCancelled = false
     private var pressedAt = Date.distantPast
+    private var sawShift = false
+
+    var isRunning: Bool { eventTap != nil }
+
+    /// Start only if Accessibility is already on (no system prompt).
+    func startIfTrusted() {
+        guard !isRunning, AXIsProcessTrusted() else { return }
+        start()
+    }
 
     func start() {
+        guard !isRunning else { return }
         guard ensureAccessibilityPermission() else {
             Log.warn("Accessibility not granted. Hotkey will not fire. Enable Majoor in System Settings → Privacy & Security → Accessibility, then quit and relaunch.")
             return
@@ -53,7 +74,7 @@ final class HotkeyMonitor {
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
 
-        Log.info("HotkeyMonitor started. Hold Ctrl+Option to trigger.")
+        Log.info("HotkeyMonitor started. Hold Ctrl+Option to talk, Ctrl+Option+Shift to dictate.")
     }
 
     func stop() {
@@ -88,20 +109,31 @@ final class HotkeyMonitor {
 
         let flags = event.flags
         let hasBoth = flags.contains(.maskControl) && flags.contains(.maskAlternate)
-        // ⌘ or ⇧ joining the chord also makes it someone else's shortcut.
-        let hasOthers = flags.contains(.maskCommand) || flags.contains(.maskShift)
+        // ⌘ joining the chord makes it someone else's shortcut. ⇧ means
+        // dictation; a ⌃⌥⇧ shortcut in another app still cancels on its key.
+        let hasOthers = flags.contains(.maskCommand)
+        let hasShift = flags.contains(.maskShift)
 
         if hasBoth && !isHeld {
             isHeld = true
             isCancelled = hasOthers
+            sawShift = hasShift
             pressedAt = Date()
             guard !hasOthers else { return }
-            DispatchQueue.main.async { [weak self] in self?.onPressed?() }
+            DispatchQueue.main.async { [weak self] in
+                self?.onPressed?()
+                if hasShift { self?.onModeChanged?(.dictation) }
+            }
         } else if hasBoth && isHeld && hasOthers && !isCancelled {
             isCancelled = true
             DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+        } else if hasBoth && isHeld && hasShift && !sawShift && !isCancelled {
+            sawShift = true
+            DispatchQueue.main.async { [weak self] in self?.onModeChanged?(.dictation) }
         } else if !hasBoth && isHeld {
             isHeld = false
+            let mode: Mode = sawShift ? .dictation : .assistant
+            sawShift = false
             if isCancelled {
                 isCancelled = false
                 return
@@ -111,7 +143,7 @@ final class HotkeyMonitor {
                 DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
                 return
             }
-            DispatchQueue.main.async { [weak self] in self?.onReleased?() }
+            DispatchQueue.main.async { [weak self] in self?.onReleased?(mode) }
         }
     }
 

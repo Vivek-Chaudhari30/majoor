@@ -9,6 +9,8 @@ enum NotchAlertKind: String, CaseIterable, Identifiable {
     case reminder, timer, meeting, bluetooth, charging, lowBattery, download
     /// Reserved for Claude Code / Codex "needs you" requests (see CLAUDE.md).
     case agent
+    /// Setup nudges, e.g. ⌃⌥ pressed before an OpenAI key was added.
+    case setup
 
     var id: String { rawValue }
 
@@ -22,6 +24,7 @@ enum NotchAlertKind: String, CaseIterable, Identifiable {
         case .lowBattery: return "Low battery"
         case .download: return "Download finished"
         case .agent: return "Agents"
+        case .setup: return "Setup"
         }
     }
 

@@ -47,6 +47,19 @@ enum DebugCommands {
         case "prompter.bigger": prompter.bigger()
         case "prompter.back": prompter.jumpBack()
         case "prompter.voice": prompter.voicePaced = (arg == "on")
+        case "type":
+            // Insert text into whatever app has focus, as dictation would.
+            Task { @MainActor in
+                let r = await TextControl.insert(arg.replacingOccurrences(of: "\\n", with: "\n"))
+                Log.info("TYPE \(r)")
+            }
+        case "selection":
+            // Log what read_selection would see in the focused app.
+            Task { @MainActor in
+                let f = TextControl.focus()
+                let text = await TextControl.selectedText()
+                Log.info("SELECTION app=\(f.appName ?? "?") editable=\(f.isEditable) secure=\(f.isSecure) ax=\(f.selectedText?.count ?? -1) text=\(text.map { "\($0.count) chars: \($0.prefix(80))" } ?? "nil")")
+            }
         case "voice.phase":
             AppState.shared.phase = AppState.Phase(rawValue: arg) ?? .idle
         case "voice.level":
@@ -83,6 +96,9 @@ enum DebugCommands {
         case "notch.hold": holdOpen = (arg == "on")
         case "theme": if let t = NotchTheme(rawValue: arg) { UserDefaults.standard.set(t.rawValue, forKey: NotchTheme.storageKey) }
         case "onboarding.show": AppActions.shared.showOnboarding()
+        case "setup.nokey": AppActions.shared.showMissingKeyAlert()   // the ⌃⌥-without-key alert
+        case "tips.start": NotchTips.shared.start()
+        case "tips.hide": NotchTips.shared.hideAll()
         case "nowplaying.seek": if let s = Double(arg) { NowPlayingController.shared.seek(to: s) }
         case "agents.answermode": AgentAlertsController.shared.answerFromNotch = (arg == "on")
         case "agents.answer":

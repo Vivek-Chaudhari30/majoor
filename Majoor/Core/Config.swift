@@ -6,6 +6,10 @@ enum Config {
     ///   1. ~/.majoor/config.json  →  { "openai_api_key": "sk-..." }
     ///   2. OPENAI_API_KEY environment variable
     static var openAIKey: String? {
+        #if DEBUG
+        // Test builds: behave as if no key were set (onboarding / ⌃⌥ alert).
+        if ProcessInfo.processInfo.environment["MAJOOR_DEBUG_NO_KEY"] == "1" { return nil }
+        #endif
         let fm = FileManager.default
         let configURL = fm.homeDirectoryForCurrentUser.appendingPathComponent(".majoor/config.json")
 

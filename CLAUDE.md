@@ -3,13 +3,14 @@
 Notch-island utilities + voice-first macOS assistant. The notch (`Notch/`) hosts Now playing, Keep awake, Recents (voice requests + clipboard), Notes, Timer, Next meeting, Teleprompter, Recording mode and drop-down alerts (`Features/`). Voice loop:
 
     Hold Ctrl+Option → record audio → Whisper (STT) → gpt-4o-mini tool call → execute (open app / URL) → say reply → idle
+    Hold Ctrl+Option+Shift → record audio → STT → type the words into the focused field (dictation, no model call)
 
 ## Stack
 
 - Swift + SwiftUI + AppKit, macOS 14+
 - Notch-only app: no menu-bar icon, no dock icon (`LSUIElement = YES`). All controls live in the notch.
 - xcodegen-managed Xcode project. `project.yml` is the source of truth — never hand-edit `Majoor.xcodeproj`. Re-run `xcodegen` after structural changes.
-- OpenAI: `gpt-4o-mini-transcribe` (`/v1/audio/transcriptions`) + `gpt-4o-mini` (`/v1/chat/completions`) + `gpt-4o-mini-tts` (`/v1/audio/speech`). NO other paid services.
+- OpenAI: `gpt-4o-mini-transcribe` (`/v1/audio/transcriptions`) + `gpt-4o-mini` (`/v1/chat/completions`) + `gpt-4o-mini-tts` (`/v1/audio/speech`) + `gpt-4o-mini` with the built-in `web_search` tool (`/v1/responses`, only for `web_answer`; OpenAI bills a per-search fee on top of tokens). NO other paid services. (`gpt-4o-mini-search-preview` is deprecated and returns 404.)
 - TTS: `Speech/Speaker.swift`, single entry `Speaker.speak`. OpenAI `gpt-4o-mini-tts` (voice `marin`, tone set by `instructions`), MP3 played with `AVAudioPlayer`. Short replies are cached in `~/Library/Caches/Majoor/tts/` (sha256 of model|voice|instructions|text, max 400 files), so repeats are free and instant. No key / offline / error → best installed macOS voice via `AVSpeechSynthesizer` (Premium > Enhanced > default, no novelty voices). UserDefaults: `ttsEngine` = openai|system, `ttsVoice`. Voice picker: chip in the Recents tab's Voice card header (`VoicePicker` in `Features/VoiceHistory/VoiceHistory.swift`): 13 OpenAI voices (Marin, Cedar first) + "Mac voice" (offline); choosing one calls `Speaker.choose` and plays a cached sample. Debug commands: `tts.engine:`, `tts.voice:`, `tts.choose:<voice|mac>` (same as the picker), `tts.clearcache`.
 
 ## Architecture
@@ -36,9 +37,17 @@ Schemas: `Resources/Tools.json` (strict). Prompt + routing examples: `Resources/
 - Notch tools (`Tools/NotchTools.swift`, run on the main actor, call the feature controllers directly so the notch updates):
   `timer(action: start|focus|stop|pause|resume|status, minutes?, label?)`, `keep_awake(on, duration_minutes?, keep_screen_on?)`, `add_todo(text, remind_in_minutes?, remind_at?)` (`remind_at` is spoken text like "tomorrow 9am", parsed with `NSDataDetector`), `add_note(text)`, `media(action: play|pause|play_pause|next|previous|now_playing)`, `meeting(action: info|join)`, `read_clipboard()` (latest unpinned clip; never reads anything that looks like a key or password), `start_prompter(note_query)`, `agent_status()`.
 
+- Text tools (`Tools/TextTools.swift`, on top of `Tools/TextControl.swift`): `edit_selection(instruction)` rewrites the selected text in the current app and pastes it back over the selection (gpt-4o-mini, names from the STT vocabulary list are kept as written); `read_selection()` returns the selection so the model can summarize / explain it aloud; `web_answer(question)` speaks a 1–3 sentence answer from a live web search (`OpenAIClient.webAnswer`, Markdown stripped by `speakable`, source hosts go in the tool summary so they show in Recents). `search_web` is only for "google X" / "search for X".
+
+**Dictation** (⌃⌥⇧, `HotkeyMonitor.Mode.dictation`; ⇧ may be added any time during the hold, ⌘ or a key still cancels): `AppDelegate.runDictation` → transcribe → `TextControl.insert`. Silent on success; the notch shows "Dictating…" / "Typing…" (`AppState.isDictating`) and Recents logs "Typed into <app>".
+
+**TextControl**: reads focus and selection with Accessibility (`kAXFocusedUIElementAttribute`, `kAXSelectedTextAttribute`), falling back to a ⌘C round-trip; never reads secure (password) fields and never types into them. Writes by **paste**: transient pasteboard item + synthetic ⌘V (flags set explicitly so the held ⌃⌥ can't leak in), then the user's clipboard is restored after 250 ms. Setting text through Accessibility is avoided on purpose: Chrome / Electron report success and ignore it. If the focus can't be confirmed as editable, the text is pasted anyway and left on the clipboard. `ClipboardController.setSuspended` keeps these round-trips out of clipboard history.
+
+Speech-to-text guard: on silence the model sometimes returns the vocabulary `prompt` itself; `OpenAIClient.isHintEcho` turns that into an empty transcript ("I didn't catch that"). `open_app` falls back to the closest installed app (`AppCatalog.closestInstalledApp`: same letters ignoring case/spaces → prefix → edit distance ≤ 2) before saying it doesn't know the app.
+
 Every tool returns an honest `ToolResult` summary; the model turns it into the spoken reply. `ToolExecutor.execute` is async. If the model writes a tool call as text instead of calling it, `OpenAIClient.chat` re-asks once and never speaks it. Add an eval case in `evals/cases.json` for every new tool or phrasing (`also_accept` for equally correct routes) and run `python3 evals/run_eval.py`.
 
-Debug (DEBUG builds): `tool:<name> <json args>` runs one tool without the model; `ask:<transcript>` runs model → tools → spoken reply without the mic. Results log as `TOOL …` / `ASK …`.
+Debug (DEBUG builds): `tool:<name> <json args>` runs one tool without the model; `ask:<transcript>` runs model → tools → spoken reply without the mic; `type:<text>` inserts text into the focused app like dictation; `selection` logs what read_selection sees. Results log as `TOOL …` / `ASK …` / `TYPE …` / `SELECTION …`.
 
 Common spoken-name aliases (gmail, vs code, linkedin, …) live in `Tools/AppCatalog.swift`.
 
@@ -79,6 +88,13 @@ Modifier-only shortcuts (Ctrl+Option alone with no letter key) are detected reli
 - **Actions:** right-click menu and the header bar (for the selection): AirDrop (`NSSharingService .sendViaAirDrop`; text goes as a .txt), Share (`NSSharingServicePicker`), Quick Look (`ShelfQuickLook`; `NotchPanel` is the panel controller), Reveal in Finder, Copy, Remove; "AirDrop all" and "Clear" with nothing selected. Keys while the Shelf tab is up: space Quick Look, ⌫ remove, ⌘A, ⌘C, esc clears the selection.
 - Collapsed right wing: tray + count badge while the shelf isn't empty (neutral white, not the theme). **Recording mode** hides the contents ("Show anyway" reveals them until recording ends) and clears the selection.
 - **Testing:** run a test build under another bundle id (`PRODUCT_BUNDLE_IDENTIFIER=com.majoor.app.shelftest`) so settings stay apart (the shelf folder is shared). Debug commands: `shelf.add:<path>`, `shelf.text:<text>`, `shelf.expiry:<seconds>` (0 = back to the setting), `shelf.age:<seconds>`, `shelf.cap:<bytes>` (0 = 1 GB), `shelf.selectall`, `shelf.quicklook`, `shelf.airdrop`, `shelf.clear`; `state` prints a shelf line. Synthetic CGEvent drags *into* the notch work, but Finder refuses synthetic drags *out* of Majoor (a real drag works), so test drag-out by hand.
+
+## Onboarding and first-run tips
+
+- **Onboarding** (`Onboarding/`, 600×560 window): Welcome → What Majoor does (feature tiles + looping notch sketch, or `OnboardingState.introVideoURL` when set) → Permissions (one live checklist: Microphone, Accessibility; starts the ⌃⌥ tap the moment Accessibility is on via `AppActions.restartHotkeyIfNeeded`, no relaunch) → Voice key (**optional**: numbered how-to, spots a copied `sk-` key on the clipboard, checks it with `GET /v1/models` before saving, "Skip, no voice for now") → Try it (live ticks: notch opened, ⌃⌥ pressed, something on the shelf). No step blocks Continue: only voice needs the key and permissions.
+- **No key:** every notch feature works. ⌃⌥ doesn't record; it posts the `setup:openai-key` alert (kind `.setup`, Add key → onboarding at the key step).
+- **Tips** (`Features/Tips/NotchTips.swift`): started when onboarding finishes. A hint under the collapsed notch until the first hover, then a one-line strip per tab the first time it's opened (Got it / Hide tips; leaving the tab counts as read) and a dot on unopened tabs. State in UserDefaults `notchTips.*`.
+- **Debug:** env `MAJOOR_DEBUG_NO_KEY=1` (act as if no key), `MAJOOR_DEBUG_ONBOARDING=<0-4>` (open onboarding at that step); commands `setup.nokey`, `tips.start`, `tips.hide`. Onboarding reads the real `~/.majoor` (`homeDirectoryForCurrentUser` ignores `HOME`).
 
 ## Notch alerts (`Features/NotchAlerts/`)
 

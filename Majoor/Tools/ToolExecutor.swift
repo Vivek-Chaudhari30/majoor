@@ -13,6 +13,9 @@ enum ToolExecutor {
     /// controllers are main-actor); the rest run `open` / `osascript` off it.
     @discardableResult
     static func execute(_ call: ToolCall) async -> ToolResult {
+        if TextTools.names.contains(call.name) {
+            return await TextTools.execute(call)
+        }
         if NotchTools.names.contains(call.name) {
             let name = call.name
             let args = call.arguments
@@ -29,9 +32,14 @@ enum ToolExecutor {
             }
             switch AppCatalog.resolve(spokenName: raw) {
             case .app(let canonical):
-                let ok = runOpen(["-a", canonical])
-                return ToolResult(ok: ok, summary: ok ? "Opened \(canonical)"
-                                                      : "App not found: \(canonical). Nothing was opened.")
+                if runOpen(["-a", canonical]) {
+                    return ToolResult(ok: true, summary: "Opened \(canonical)")
+                }
+                if let match = AppCatalog.closestInstalledApp(to: canonical), match != canonical,
+                   runOpen(["-a", match]) {
+                    return ToolResult(ok: true, summary: "No app is called \(canonical); opened the closest installed app, \(match).")
+                }
+                return ToolResult(ok: false, summary: "App not found: \(canonical). Nothing was opened. Offer to search the web for it instead.")
             case .url(let url):
                 let ok = runOpen([url.absoluteString])
                 return ToolResult(ok: ok, summary: ok ? "Opened \(url.absoluteString)" : "Could not open \(url.absoluteString)")

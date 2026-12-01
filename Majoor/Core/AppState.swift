@@ -16,6 +16,8 @@ final class AppState: ObservableObject {
     @Published var lastReply: String = ""
     /// Live mic input level while listening, 0…1. Drives the notch waveform.
     @Published var micLevel: Float = 0
+    /// The current hold is a dictation (⌃⌥⇧): words go into the focused field.
+    @Published var isDictating = false
 
     static let shared = AppState()
     private init() {}

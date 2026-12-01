@@ -47,7 +47,7 @@ final class OpenAIClient {
         // accept a `prompt` field that biases decoding toward these tokens.
         add("--\(boundary)\r\n")
         add("Content-Disposition: form-data; name=\"prompt\"\r\n\r\n")
-        add("Majoor, Gmail, GitHub, VS Code, Visual Studio Code, Safari, Chrome, Arc, Firefox, Brave, Cmd, Ctrl, Opt, YouTube, LinkedIn, Spotify, Notes, Calendar, Terminal, Finder, Reddit, Hacker News.\r\n")
+        add(Self.vocabularyHint + "\r\n")
 
         if let language {
             add("--\(boundary)\r\n")
@@ -71,7 +71,32 @@ final class OpenAIClient {
         }
         struct Resp: Decodable { let text: String }
         let resp = try JSONDecoder().decode(Resp.self, from: data)
-        return resp.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = resp.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if Self.isHintEcho(text) {
+            Log.warn("Transcript echoed the vocabulary hint (silence or noise); dropping it.")
+            return ""
+        }
+        return text
+    }
+
+    /// Words that bias transcription toward app and site names.
+    static let vocabularyHint = "Majoor, Gmail, GitHub, VS Code, Visual Studio Code, Safari, Chrome, Arc, Firefox, Brave, Cmd, Ctrl, Opt, YouTube, LinkedIn, Spotify, Notes, Calendar, Terminal, Finder, Reddit, Hacker News."
+
+    /// On silence or noise the model sometimes returns the prompt itself.
+    /// A transcript that is mostly hint words (4+ of them, and they make up
+    /// at least 60% of its comma-separated parts) is treated as empty.
+    static func isHintEcho(_ text: String) -> Bool {
+        func parts(_ s: String) -> [String] {
+            s.lowercased()
+                .split(whereSeparator: { $0 == "," || $0 == "." })
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+        }
+        let hint = Set(parts(vocabularyHint))
+        let got = parts(text)
+        guard got.count >= 4 else { return false }
+        let hits = got.filter { hint.contains($0) }.count
+        return hits >= 4 && Double(hits) / Double(got.count) >= 0.6
     }
 
     // MARK: - Text to speech
@@ -209,10 +234,17 @@ final class OpenAIClient {
         return names.contains { t.hasPrefix($0 + "(") }
     }
 
-    private func postChatCompletion(body: [String: Any]) async throws -> [String: Any] {
-        let endpoint = URL(string: "https://api.openai.com/v1/chat/completions")!
+    func postChatCompletion(body: [String: Any]) async throws -> [String: Any] {
+        try await postJSON(path: "chat/completions", body: body)
+    }
+
+    /// POST a JSON body to `https://api.openai.com/v1/<path>` and return the
+    /// decoded JSON object.
+    func postJSON(path: String, body: [String: Any], timeout: TimeInterval? = nil) async throws -> [String: Any] {
+        let endpoint = URL(string: "https://api.openai.com/v1/\(path)")!
         var req = URLRequest(url: endpoint)
         req.httpMethod = "POST"
+        if let timeout { req.timeoutInterval = timeout }
         req.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)

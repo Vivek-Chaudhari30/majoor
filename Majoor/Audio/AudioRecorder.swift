@@ -4,6 +4,7 @@ import AVFoundation
 final class AudioRecorder: NSObject {
     private var recorder: AVAudioRecorder?
     private(set) var currentURL: URL?
+    var isRecording: Bool { recorder != nil }
     private var timer: Timer?
     private var maxPower: Float = -160.0
     /// Smoothed level for the waveform: fast attack, slower release.

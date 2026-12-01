@@ -66,4 +66,74 @@ enum AppCatalog {
         }
         return .app(name: raw)
     }
+
+    // MARK: - Fuzzy match against installed apps
+
+    /// Folders scanned for `.app` bundles (one level deep, plus Utilities).
+    private static let appFolders: [URL] = {
+        let fm = FileManager.default
+        var dirs = ["/Applications", "/Applications/Utilities",
+                    "/System/Applications", "/System/Applications/Utilities"]
+            .map { URL(fileURLWithPath: $0) }
+        dirs.append(fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications"))
+        return dirs
+    }()
+
+    /// Names of installed apps (without `.app`). Read on each call: cheap, and
+    /// it picks up apps installed since launch.
+    static func installedAppNames() -> [String] {
+        let fm = FileManager.default
+        var names = Set<String>()
+        for dir in appFolders {
+            guard let items = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
+            for item in items where item.hasSuffix(".app") {
+                names.insert(String(item.dropLast(4)))
+            }
+        }
+        return names.sorted()
+    }
+
+    private static func normalize(_ s: String) -> String {
+        String(s.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) })
+    }
+
+    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
+        if a.isEmpty { return b.count }
+        if b.isEmpty { return a.count }
+        var prev = Array(0...b.count)
+        for i in 1...a.count {
+            var cur = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count {
+                cur[j] = min(prev[j] + 1, cur[j - 1] + 1,
+                             prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            }
+            prev = cur
+        }
+        return prev[b.count]
+    }
+
+    /// Closest installed app to a misheard or partial spoken name, or nil.
+    /// Order: same letters ignoring case/spaces → one name starts with the
+    /// other (min 4 chars) → edit distance ≤ 2 (≤ 1 for short names).
+    static func closestInstalledApp(to spoken: String, in names: [String]? = nil) -> String? {
+        let target = normalize(spoken)
+        guard target.count >= 3 else { return nil }
+        let candidates = (names ?? installedAppNames()).map { ($0, normalize($0)) }
+
+        if let exact = candidates.first(where: { $0.1 == target }) { return exact.0 }
+
+        if target.count >= 4 {
+            let prefixed = candidates.filter { $0.1.hasPrefix(target) || (target.hasPrefix($0.1) && $0.1.count >= 4) }
+            if let best = prefixed.min(by: { abs($0.1.count - target.count) < abs($1.1.count - target.count) }) {
+                return best.0
+            }
+        }
+
+        let limit = target.count <= 5 ? 1 : 2
+        let t = Array(target)
+        let scored = candidates
+            .map { ($0.0, distance(t, Array($0.1))) }
+            .filter { $0.1 <= limit }
+        return scored.min(by: { $0.1 < $1.1 })?.0
+    }
 }

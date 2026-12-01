@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotkey = HotkeyMonitor()
@@ -59,6 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AgentAlertsController.shared.start()
         ShelfStore.shared.start()
         AppActions.shared.showOnboarding = { [weak self] in self?.showOnboarding() }
+        AppActions.shared.restartHotkeyIfNeeded = { [weak self] in self?.hotkey.startIfTrusted() }
+        AppActions.shared.showMissingKeyAlert = { [weak self] in self?.showMissingKeyAlert() }
         Updater.shared.start()
         notchPanel = NotchPanel()
         notchPanel.show()
@@ -83,12 +86,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkey.onPressed = { [weak self] in
             Log.info("Hotkey PRESSED")
             guard let self else { return }
+            // No OpenAI key: voice can't work, so don't record. Say so in the
+            // notch (everything else in Majoor works without a key).
+            if Config.openAIKey == nil {
+                Task { @MainActor in
+                    OnboardingState.shared.hotkeyFiredOnce = true
+                    self.showMissingKeyAlert()
+                }
+                return
+            }
+            if self.openAI == nil {
+                // Key was added outside onboarding (config file / env).
+                Task { @MainActor in self.refreshOpenAI() }
+            }
             // Barge-in: a new press always wins over whatever came before.
             self.requestID += 1
             self.pipelineTask?.cancel()
             self.pipelineTask = nil
             MainActor.assumeIsolated { Speaker.stop() }
             Task { @MainActor in
+                AppState.shared.isDictating = false
                 AppState.shared.phase = .listening
                 OnboardingState.shared.hotkeyFiredOnce = true
                 // Orb is already on-screen (Dynamic-Island idle pill); no show() needed.
@@ -100,15 +117,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 Task { @MainActor in self.returnToIdle() }
             }
         }
-        hotkey.onReleased = { [weak self] in
-            Log.info("Hotkey RELEASED")
+        hotkey.onModeChanged = { mode in
+            Task { @MainActor in AppState.shared.isDictating = (mode == .dictation) }
+        }
+        hotkey.onReleased = { [weak self] mode in
+            Log.info("Hotkey RELEASED (\(mode.rawValue))")
             guard let self else { return }
+            // Nothing recorded (e.g. ⌃⌥ without a key): leave the notch alone.
+            guard self.recorder.isRecording else { return }
             guard let url = self.recorder.stop() else {
                 Task { @MainActor in self.returnToIdle() }
                 return
             }
             Log.info("Recording saved → \(url.path)")
-            self.runPipeline(url: url)
+            if mode == .dictation {
+                self.runDictation(url: url)
+            } else {
+                self.runPipeline(url: url)
+            }
         }
         hotkey.onCancelled = { [weak self] in
             guard let self else { return }
@@ -118,6 +144,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkey.start()
 
         // Show onboarding on first launch (no ~/.majoor/.onboarded sentinel).
+        #if DEBUG
+        // Test builds: MAJOOR_DEBUG_ONBOARDING=<step number> opens onboarding there.
+        if let raw = ProcessInfo.processInfo.environment["MAJOOR_DEBUG_ONBOARDING"],
+           let n = Int(raw), let step = OnboardingState.Step(rawValue: n) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                MainActor.assumeIsolated { self?.showOnboarding(at: step) }
+            }
+        }
+        #endif
         if !OnboardingState.isOnboarded {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
                 self?.showOnboarding()
@@ -125,14 +160,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// ⌃⌥ was pressed but there's no OpenAI key. One alert (same id, so
+    /// repeated presses update it instead of stacking).
+    @MainActor
+    private func showMissingKeyAlert() {
+        Log.info("Hotkey pressed without an OpenAI key → setup alert.")
+        NotchAlertCenter.shared.post(NotchAlert(
+            id: "setup:openai-key",
+            kind: .setup,
+            priority: .high,
+            symbol: "key.fill",
+            tint: Color(red: 1.0, green: 0.72, blue: 0.25),
+            eyebrow: "Voice needs a key",
+            title: "You haven't added an OpenAI API key",
+            subtitle: "Everything else works without one.",
+            actions: [
+                .init(title: "Add key", style: .primary) { [weak self] in
+                    self?.showOnboarding(at: .apiKey)
+                },
+            ],
+            duration: 8
+        ))
+    }
+
     @MainActor
     @objc private func showOnboarding() {
+        showOnboarding(at: .welcome)
+    }
+
+    @MainActor
+    private func showOnboarding(at step: OnboardingState.Step) {
         OnboardingState.shared.reset()
+        OnboardingState.shared.step = step
         if onboardingWindow == nil {
             onboardingWindow = OnboardingWindow(
                 onFinish: { [weak self] in
                     OnboardingState.markOnboarded()
                     self?.onboardingWindow?.close()
+                    // First-run coach marks: the hint under the notch, then
+                    // one tip per tab the first time it's opened.
+                    NotchTips.shared.start()
                 },
                 onAPIKeySaved: { [weak self] in
                     self?.refreshOpenAI()
@@ -145,6 +212,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApp.setActivationPolicy(.regular)
         onboardingWindow?.present()
+    }
+
+    /// ⌃⌥⇧: transcribe and type the words where the cursor is. Silent on
+    /// success (the text appearing is the feedback); spoken only on failure.
+    private func runDictation(url: URL) {
+        let id = requestID
+        guard let openAI else {
+            AudioRecorder.delete(url)
+            Task { @MainActor in await self.speakAndIdle("API key is missing.", id: id) }
+            return
+        }
+        Task { @MainActor in AppState.shared.phase = .transcribing }
+
+        pipelineTask = Task.detached { [weak self, openAI] in
+            guard let self else { return }
+            func isCurrent() async -> Bool {
+                await MainActor.run { !Task.isCancelled && self.requestID == id }
+            }
+            let transcript: String
+            do {
+                defer { AudioRecorder.delete(url) }
+                transcript = try await openAI.transcribe(fileURL: url)
+            } catch {
+                Log.error("Dictation transcription failed: \(error.localizedDescription)")
+                guard await isCurrent(), let reply = Self.spokenError(error, fallback: "Couldn't hear you.") else { return }
+                await MainActor.run {
+                    VoiceHistoryStore.shared.record(.init(transcript: nil, reply: reply, failed: true))
+                    Task { await self.speakAndIdle(reply, id: id) }
+                }
+                return
+            }
+            guard await isCurrent() else { return }
+            guard !transcript.isEmpty else {
+                await self.speakAndIdle("I didn't catch that.", id: id)
+                return
+            }
+            Log.info("Dictation: \(transcript.count) chars")
+            await self.typeDictation(transcript, id: id)
+        }
+    }
+
+    /// Put the dictated words into the focused app and log it in Recents.
+    @MainActor
+    private func typeDictation(_ transcript: String, id: Int) async {
+        let app = NSWorkspace.shared.frontmostApplication?.localizedName ?? "the app"
+        let result = await TextControl.insert(Self.dictationText(transcript))
+        guard requestID == id else { return }
+        switch result {
+        case .inserted, .pastedUnconfirmed:
+            let summary = result == .inserted ? "Typed into \(app)" : "Pasted into \(app) (also on your clipboard)"
+            VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: summary,
+                                                  actions: [.init(summary: summary, ok: true)]))
+            returnToIdle()
+        case .refusedSecure:
+            let summary = "That's a password field, so I didn't type anything."
+            VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: summary,
+                                                  actions: [.init(summary: summary, ok: false)]))
+            await speakAndIdle(summary, id: id)
+        }
+    }
+
+    /// Dictated text as it should land: a trailing space after sentence
+    /// punctuation so the next dictation doesn't run into this one.
+    nonisolated static func dictationText(_ transcript: String) -> String {
+        let t = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let last = t.last else { return t }
+        return ".!?".contains(last) ? t + " " : t
     }
 
     private func runPipeline(url: URL) {
@@ -316,6 +450,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     private func returnToIdle() {
         AppState.shared.phase = .idle
+        AppState.shared.isDictating = false
         AppState.shared.lastReply = ""
         // Don't hide — the idle pill is the resting Dynamic-Island state.
     }

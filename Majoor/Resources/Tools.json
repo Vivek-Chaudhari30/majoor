@@ -91,6 +91,27 @@
   {
     "type": "function",
     "function": {
+      "name": "web_answer",
+      "description": "Answer a question that needs current or factual information from the web, spoken back in one to three sentences: weather, news, scores, prices, opening hours, 'who is', 'when is', recent events, anything you might not know or that changes over time. Prefer this over search_web unless the user explicitly asks to open a search, Google something, or see results.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The question, self-contained, with any place or date the user mentioned (e.g. 'weather in Boston today')."
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "remember",
       "description": "Persistently store a short fact about the user so you can recall it in future sessions. Use whenever the user tells you something about themselves they'd want you to remember (their name, preferences, common contacts, default browser, etc.). Rewrite the fact in clean third-person, e.g. \"user's name is Vivek\" or \"user prefers Safari as their browser\".",
       "strict": true,
@@ -372,6 +393,41 @@
     "function": {
       "name": "agent_status",
       "description": "Summarize the user's Claude Code and Codex coding-agent sessions (working, needs you, done) from the notch's Agents tab. Use for 'how are my agents doing', 'is claude done', 'does codex need me', 'agent status'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "edit_selection",
+      "description": "Rewrite the text the user has selected in their current app and replace it in place. Use for 'make this more formal', 'fix the grammar', 'shorten this', 'translate this to Spanish', 'turn this into bullet points', 'rewrite the selected text'. The selection is read from the app automatically; never ask the user for the text, call this tool.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "description": "What to do to the selected text, in the user's words (e.g. 'make it more formal')."
+          }
+        },
+        "required": [
+          "instruction"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_selection",
+      "description": "Get the text the user has selected in their current app so you can answer about it: 'summarize this', 'what does this mean', 'explain the selected text', 'translate this for me' (spoken, not replaced), 'is this email rude'. Returns the text; then answer briefly out loud. The selection is read from the app automatically; never ask the user for the text, call this tool.",
       "strict": true,
       "parameters": {
         "type": "object",

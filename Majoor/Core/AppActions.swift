@@ -9,6 +9,12 @@ final class AppActions: ObservableObject {
 
     /// Set by AppDelegate (it owns the onboarding window).
     var showOnboarding: () -> Void = {}
+    /// Set by AppDelegate: starts the ⌃⌥ event tap if it isn't running
+    /// (it can't until Accessibility is granted, so onboarding calls this
+    /// the moment it is: no relaunch needed).
+    var restartHotkeyIfNeeded: () -> Void = {}
+    /// Set by AppDelegate: the "no OpenAI key" notch alert (⌃⌥ without a key).
+    var showMissingKeyAlert: () -> Void = {}
 
     @Published private(set) var launchAtLoginStatus: SMAppService.Status = SMAppService.mainApp.status
 

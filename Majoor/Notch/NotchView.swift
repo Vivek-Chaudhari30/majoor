@@ -16,6 +16,7 @@ struct NotchView: View {
     @ObservedObject private var stats = SystemStatsController.shared
     @ObservedObject private var alerts = NotchAlertCenter.shared
     @ObservedObject private var agents = AgentAlertsController.shared
+    @ObservedObject private var tips = NotchTips.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     private let expandedWidth: CGFloat = 660
@@ -50,6 +51,12 @@ struct NotchView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .transition(.opacity)
+                } else if tips.tip(for: notch.tab) != nil {
+                    // First-run tour: what this tab is for (one line).
+                    NotchTipStrip()
+                        .padding(.horizontal, 16)
+                        .padding(.top, 6)
+                        .transition(.opacity)
                 }
                 expandedContent
                     .padding(.horizontal, 16)
@@ -71,6 +78,11 @@ struct NotchView: View {
                     .padding(.top, 4)
                     .padding(.bottom, 10)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            } else if tips.showsHoverHint && !voiceActive {
+                NotchHoverHint()
+                    .padding(.top, 6)
+                    .padding(.bottom, 10)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             }
         }
         .frame(width: collapsedPanelWidth)
@@ -86,6 +98,17 @@ struct NotchView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: alerts.current?.id)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: agents.alerts.map(\.id))
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: agents.bannerRequest?.id)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: tips.showsHoverHint)
+        .onChange(of: notch.isExpanded) { _, expanded in
+            if expanded {
+                tips.didExpand()
+                OnboardingState.shared.notchOpenedOnce = true
+            }
+        }
+        .onChange(of: notch.tab) { old, _ in
+            // Leaving a tab whose tip was showing counts as read.
+            if notch.isExpanded { tips.markSeen(old) }
+        }
     }
 
     private var islandShape: UnevenRoundedRectangle {
@@ -187,8 +210,8 @@ struct NotchView: View {
     private var voiceLabel: String {
         switch app.phase {
         case .idle: return ""
-        case .listening: return "Listening…"
-        case .transcribing: return "Transcribing…"
+        case .listening: return app.isDictating ? "Dictating…" : "Listening…"
+        case .transcribing: return app.isDictating ? "Typing…" : "Transcribing…"
         case .thinking: return "Thinking…"
         case .executing: return "Doing it…"
         case .speaking:
@@ -247,6 +270,9 @@ struct NotchView: View {
             .foregroundStyle(notch.tab == tab ? theme.onAccent : Color.white.opacity(0.7))
             .background(Capsule().fill(notch.tab == tab ? theme.accent : Color.white.opacity(0.08)))
             .overlay(alignment: .topTrailing) {
+                if tips.isNew(tab) && notch.tab != tab && !(tab == .agents && agents.needsYouCount > 0) {
+                    NotchTipDot().offset(x: 1, y: -1)
+                }
                 if tab == .agents && agents.needsYouCount > 0 {
                     // Status colour, not the theme: an agent is waiting on you.
                     Circle().fill(Color(red: 1.0, green: 0.72, blue: 0.25))

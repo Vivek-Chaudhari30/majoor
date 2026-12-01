@@ -8,7 +8,7 @@ final class OnboardingWindow: NSWindow, NSWindowDelegate {
     private var onClose: (() -> Void)?
 
     init(onFinish: @escaping () -> Void, onAPIKeySaved: @escaping () -> Void, onClose: (() -> Void)? = nil) {
-        let contentSize = NSSize(width: 520, height: 480)
+        let contentSize = OnboardingView.size
         super.init(
             contentRect: NSRect(origin: .zero, size: contentSize),
             styleMask: [.titled, .closable, .fullSizeContentView],

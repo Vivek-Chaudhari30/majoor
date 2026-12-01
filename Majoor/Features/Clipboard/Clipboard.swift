@@ -63,6 +63,16 @@ final class ClipboardController: ObservableObject {
     private var lastChangeCount: Int = NSPasteboard.general.changeCount
     /// changeCount produced by our own writes; the poller must not treat it as a new copy.
     private var ownChangeCount: Int?
+    /// While set, pasteboard changes are skipped, not recorded. Majoor sets it
+    /// around its own paste / copy round-trips (dictation, edit selection).
+    private var suspended = false
+
+    /// Stop or restart recording copies. On resume, whatever is on the
+    /// pasteboard now counts as already seen.
+    func setSuspended(_ on: Bool) {
+        suspended = on
+        if !on { lastChangeCount = NSPasteboard.general.changeCount }
+    }
 
     private let fileURL: URL = {
         FileManager.default.homeDirectoryForCurrentUser
@@ -143,6 +153,7 @@ final class ClipboardController: ObservableObject {
         let count = pb.changeCount
         guard count != lastChangeCount else { return }
         lastChangeCount = count
+        if suspended { return }
 
         if let own = ownChangeCount, own == count {
             ownChangeCount = nil
