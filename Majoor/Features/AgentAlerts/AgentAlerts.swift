@@ -92,6 +92,10 @@ final class AgentAlertsController: ObservableObject {
         let alwaysLabel: String?
         let questions: [Question]
         let received: Date
+        /// Unattended runs (`claude -p`) only wait `unattendedWait` s, then
+        /// Claude treats the prompt as unanswered (denied). nil = no limit
+        /// worth showing (an interactive session has its own prompt up).
+        var deadline: Date?
         /// The agent's app was frontmost when it arrived, or you switched to
         /// it since: no drop-down (you're looking at its own prompt). Still
         /// listed, and answerable, in the Agents tab.
@@ -501,7 +505,10 @@ final class AgentAlertsController: ObservableObject {
         hookWatch = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                for (id, c) in self.connections where c.isHookGone { self.settle(id, reply: nil) }
+                for (id, c) in self.connections where c.isHookGone {
+                    Log.info("Agent alerts: request \(id) dropped (the hook ended).")
+                    self.settle(id, reply: nil)
+                }
             }
         }
     }
@@ -589,7 +596,10 @@ final class AgentAlertsController: ObservableObject {
             // agent, if it's still listed here).
             let tool = nonEmpty(payload["tool_name"])
             if let tool { s.lastTool = tool }
-            if let r = requests.first(where: { $0.sessionID == id && $0.tool == tool }) { settle(r.id, reply: nil) }
+            if let r = requests.first(where: { $0.sessionID == id && $0.tool == tool }) {
+                Log.info("Agent alerts: request \(r.id) answered in \(src.shortName).")
+                settle(r.id, reply: nil)
+            }
             if !requests.contains(where: { $0.sessionID == id }), s.state != .working { s.state = .working; s.detail = "" }
         case "permission":
             let tool = nonEmpty(payload["tool_name"]) ?? "a tool"
@@ -601,9 +611,13 @@ final class AgentAlertsController: ObservableObject {
                 ? (nonEmpty((input["questions"] as? [[String: Any]])?.first?["question"]) ?? "Has a question for you")
                 : Self.describe(tool: tool, input: input)
             if let requestID {
+                let unattended = (obj["attended"] as? NSNumber)?.intValue == 0
                 newRequest = makeRequest(id: requestID, sessionID: id, source: src, tool: tool, input: input,
                                          suggestions: payload["permission_suggestions"] as? [[String: Any]] ?? [],
                                          project: s.project, quiet: isFrontmost(s))
+                if unattended {
+                    newRequest?.deadline = Date().addingTimeInterval(TimeInterval(AgentHookInstaller.unattendedWait))
+                }
             }
         case "question":
             // PreToolUse for AskUserQuestion: the PermissionRequest that
@@ -680,13 +694,13 @@ final class AgentAlertsController: ObservableObject {
             guard !questions.isEmpty else { return nil }
             return Request(id: id, sessionID: sessionID, source: source, kind: .question, tool: tool,
                            title: questions[0].question, body: "", diffStats: nil, alwaysLabel: nil,
-                           questions: questions, received: Date(), quiet: quiet, project: project)
+                           questions: questions, received: Date(), deadline: nil, quiet: quiet, project: project)
         }
         let preview = Self.preview(tool: tool, input: input)
         return Request(id: id, sessionID: sessionID, source: source, kind: .permission, tool: tool,
                        title: preview.title, body: preview.body, diffStats: preview.stats,
                        alwaysLabel: Self.alwaysLabel(suggestions: sugg, tool: tool, input: input),
-                       questions: [], received: Date(), quiet: quiet, project: project)
+                       questions: [], received: Date(), deadline: nil, quiet: quiet, project: project)
     }
 
     /// Title, mono body and diff stats for a permission card.

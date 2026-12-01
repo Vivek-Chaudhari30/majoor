@@ -43,6 +43,10 @@ final class NotchPanel: NSPanel {
 
         let host = NSHostingView(rootView: NotchView())
         host.frame = NSRect(origin: .zero, size: Self.panelSize)
+        // The panel is a fixed box; SwiftUI must never push its content's
+        // min / ideal size onto the window. If it does and the content is
+        // taller than the box, AppKit loops on Update Constraints and aborts.
+        host.sizingOptions = []
         contentView = host
 
         // Recording mode: hide the notch from Zoom, Meet, QuickTime, etc.

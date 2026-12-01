@@ -63,6 +63,13 @@ struct AgentRequestCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
+            if let deadline = request.deadline {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let left = max(0, Int(deadline.timeIntervalSince(ctx.date).rounded()))
+                    chip(left > 0 ? "\(left)s" : "timed out")
+                }
+                .help("A claude -p run: nobody else can answer it, so it's denied if you don't answer in time.")
+            }
             if let stats = request.diffStats { chip(stats) }
             if style == .banner {
                 Button { controller.quiet(request.id) } label: {
@@ -318,5 +325,60 @@ struct AgentRequestBanner: View {
                 .padding(.horizontal, 14)
                 .frame(width: Self.width)
         }
+    }
+}
+
+/// One line on top of the expanded panel (any tab but Agents): what's
+/// waiting, with Allow / Deny for a permission, or Answer (opens the Agents
+/// tab) for a question. Kept to one line so the panel never outgrows the notch box.
+struct AgentRequestStrip: View {
+    @ObservedObject private var controller = AgentAlertsController.shared
+
+    var body: some View {
+        if let r = controller.bannerRequest {
+            HStack(spacing: 8) {
+                Image(systemName: r.kind == .question ? "questionmark.bubble.fill" : "hand.raised.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(agentAskColor)
+                Text(r.project.map { "\($0) · " } ?? "")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.6))
+                    + Text(r.kind == .question ? r.title : "\(r.tool): \(r.body.isEmpty ? r.title : AgentAlertsController.firstLine(r.body, limit: 80))")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white)
+                Spacer(minLength: 6)
+                if controller.requests.count > 1 {
+                    Text("+\(controller.requests.count - 1)")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+                if r.kind == .permission {
+                    pill("Deny", fill: agentDenyColor.opacity(0.22), text: agentDenyColor) { controller.deny(r.id) }
+                    pill("Allow", fill: agentAllowColor, text: .black) { controller.allow(r.id) }
+                } else {
+                    pill("Answer", fill: agentAskColor, text: .black) {
+                        withAnimation(.easeInOut(duration: 0.18)) { NotchState.shared.tab = .agents }
+                    }
+                }
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(agentAskColor.opacity(0.12)))
+        }
+    }
+
+    private func pill(_ title: String, fill: Color, text: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .foregroundStyle(text)
+                .background(Capsule().fill(fill))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
     }
 }

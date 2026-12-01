@@ -47,10 +47,8 @@ struct NotchView: View {
                         .padding(.top, 6)
                         .transition(.opacity)
                 } else if agents.bannerRequest != nil && notch.tab != .agents {
-                    AgentRequestBanner()
-                        .padding(.vertical, 12)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.06)))
+                    AgentRequestStrip()
+                        .padding(.horizontal, 16)
                         .padding(.top, 6)
                         .transition(.opacity)
                 }

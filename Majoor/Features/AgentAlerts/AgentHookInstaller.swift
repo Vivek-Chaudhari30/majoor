@@ -69,8 +69,14 @@ enum AgentHookInstaller {
     /// SessionEnd), so in practice they're short-lived.
     static let answerWait = 3600
 
+    /// Wait for an unattended run (`claude -p`, Agent SDK scripts:
+    /// `CLAUDE_CODE_SESSION_ATTENDED=0`). Nothing else can answer those, so
+    /// a short window lets you approve from the notch without stalling a
+    /// script or CI job for long when nobody's looking.
+    static let unattendedWait = 30
+
     /// Bumped whenever the script changes, so launch can tell an old install.
-    static let scriptVersion = 2
+    static let scriptVersion = 3
 
     static func events(_ s: AgentAlertsController.Source) -> [HookSpec] {
         switch s {
@@ -325,10 +331,14 @@ enum AgentHookInstaller {
           payload="{$out}"
         fi
         w=3
-        [ "$1" = claude ] && [ "$2" = permission ] && w=\(answerWait)
-        line=$(printf '{"v":\(scriptVersion),"source":"%s","event":"%s","app":"%s","host":"%s","pid":%s,"payload":%s}' \\
+        att=1
+        [ "${CLAUDE_CODE_SESSION_ATTENDED:-1}" = 0 ] && att=0
+        if [ "$1" = claude ] && [ "$2" = permission ]; then
+          w=\(answerWait); [ $att = 0 ] && w=\(unattendedWait)
+        fi
+        line=$(printf '{"v":\(scriptVersion),"source":"%s","event":"%s","app":"%s","host":"%s","pid":%s,"attended":%s,"payload":%s}' \\
           "$(clean "$1")" "$(clean "$2")" "$(clean "${__CFBundleIdentifier:-}")" \\
-          "$(clean "${CLAUDE_CODE_HOST_SESSION_ID:-}")" "$$" "$payload")
+          "$(clean "${CLAUDE_CODE_HOST_SESSION_ID:-}")" "$$" "$att" "$payload")
         /usr/bin/nc -U -w "$w" "$sock" 2>/dev/null <<MAJOOR_EOF &
         $line
         MAJOOR_EOF
