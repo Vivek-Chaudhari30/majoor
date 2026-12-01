@@ -10,12 +10,19 @@ import Foundation
 ///    voice (Premium > Enhanced > default, never novelty voices).
 ///
 /// Settings (UserDefaults): `ttsEngine` = "openai" (default) | "system",
-/// `ttsVoice` = OpenAI voice name (default "marin").
+/// `ttsVoice` = OpenAI voice name (default "marin"), `spokenReplies` =
+/// true (default) | false (replies stay on the notch pill, nothing is said).
 @MainActor
 enum Speaker {
     static let engineKey = "ttsEngine"
     static let voiceKey = "ttsVoice"
+    static let spokenRepliesKey = "spokenReplies"
     static let defaultVoice = "marin"
+
+    /// Off: replies are shown on the notch pill instead of spoken.
+    static var spokenReplies: Bool {
+        UserDefaults.standard.object(forKey: spokenRepliesKey) as? Bool ?? true
+    }
 
     /// OpenAI voices for gpt-4o-mini-tts. Marin and Cedar are OpenAI's
     /// highest-quality voices, so they lead the list.
@@ -35,7 +42,7 @@ enum Speaker {
         } else {
             UserDefaults.standard.set("system", forKey: engineKey)
         }
-        Task { await speak(previewLine) }
+        Task { await speak(previewLine, sample: true) }
     }
 
     private static let model = "gpt-4o-mini-tts"
@@ -57,7 +64,9 @@ enum Speaker {
 
     /// Speak the given text and resume only after the speech finishes
     /// (or is stopped). Any in-progress utterance is cancelled first.
-    static func speak(_ text: String) async {
+    /// `sample` = a voice preview the user asked for, spoken even when
+    /// spoken replies are off.
+    static func speak(_ text: String, sample: Bool = false) async {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
@@ -70,6 +79,14 @@ enum Speaker {
         if RecordingModeController.shared.isOn {
             Log.info("Recording mode: reply shown, not spoken.")
             try? await Task.sleep(nanoseconds: 3_000_000_000)
+            return
+        }
+        // Spoken replies off: same as Recording mode, but long replies stay a
+        // little longer so they can be read.
+        if !sample && !spokenReplies {
+            Log.info("Spoken replies off: reply shown, not spoken.")
+            let seconds = min(8, max(3, Double(trimmed.count) * 0.06))
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             return
         }
         Log.info("Speaking: \(trimmed)")
@@ -250,6 +267,16 @@ enum TTSCache {
 
     static func clear() {
         try? FileManager.default.removeItem(at: dir)
+    }
+
+    /// Clips on disk and their total size in bytes.
+    static func usage() -> (files: Int, bytes: Int64) {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        let bytes = files.reduce(Int64(0)) {
+            $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+        }
+        return (files.count, bytes)
     }
 
     private static func prune() {
