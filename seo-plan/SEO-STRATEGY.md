@@ -2,6 +2,17 @@
 
 Date: 2026-11-30 · Baseline: `majoor.vercel.app-audit/` (health 64.3/100, 1 URL, 0/6 grounding-query visibility)
 
+## 0. Status update (2026-12-01)
+
+**Done since the audit** (checked against the live site and repo): `robots.ts` + `sitemap.ts` live, canonical set, 2 JSON-LD blocks on `/`, new title ("Free MacBook Notch App with Music, Timers & Voice"), `LICENSE` added, "Nothing leaves your Mac" removed, `llms.txt` live, visible FAQ on `/`.
+
+**What changed in the app:**
+- **v1.6.0 shipped the Agents tab (Claude Code / Codex) and the File shelf.** The site mentions neither. The wedge feature of this plan isn't on the page yet. This is now the top item.
+- **Site FAQ is now wrong** (`site/app/page.tsx:476`): it says Majoor has no file shelf, which stopped being true in v1.6.0. It also says "Whisper", but speech-to-text is now `gpt-4o-mini-transcribe`, and replies are spoken with OpenAI TTS (`gpt-4o-mini-tts`). So the reply text also goes to OpenAI, with a Mac-voice fallback when offline or without a key. Privacy copy must say both.
+- **Notch alerts** (AirPods/Bluetooth, charging, low battery, downloads, meetings, timers) are merged but not in a tagged release. Plan the page; publish with the release.
+- **Agents tab grew:** answer permission prompts from the notch is now **on by default**, and there's an opt-in Claude Code / Codex **usage meter** (5-hour and weekly limits). Both are good search hooks.
+- `robots.txt` has a `Host:` line. Google and Bing ignore it; harmless, can be dropped. Sitemap `priority`/`changefreq` are ignored too.
+
 ## 1. Discovery
 
 | Item | Answer |
@@ -21,6 +32,9 @@ Date: 2026-11-30 · Baseline: `majoor.vercel.app-audit/` (health 64.3/100, 1 URL
 |---|---|---|---|
 | Agent alerts (claude code notch / notification) | **Wedge**: highest opportunity | `/features/agent-alerts` | Low difficulty. Rivals (Vibe Island, ClaudeNotch) do only this one thing |
 | Comparison (NotchNook / Boring Notch / Alcove alternative) | Bottom of funnel | `/compare` + 2 vs-pages | Searchers have already decided to install something. "Free + OSS" is the hook |
+| Agent usage limits (claude code usage limit, codex rate limit) | Wedge extension | `/features/agent-alerts` section, later its own guide | Developers search for this a lot; few notch tools show it |
+| File shelf (notch file shelf mac, airdrop from notch) | Parity + differentiator | `/features/file-shelf` | Removes NotchNook's one clear edge; bounded storage and AirDrop are concrete selling points |
+| Notch alerts (airpods battery mac notch, dynamic island alerts mac) | Category support | `/features/notch-alerts` (after release) | This is what people expect from a "Dynamic Island for Mac" |
 | Teleprompter (notch teleprompter mac) | Secondary wedge | `/features/teleprompter` | Rivals mostly paid (Notchie) |
 | Category (free/open source notch app mac) | Head term | `/` | Hard. Needs off-site proof (directories, GitHub topics, Product Hunt) |
 | Voice (hold key voice assistant mac) | Differentiator | `/features/voice` | Few direct competitors in the notch space |
@@ -47,8 +61,9 @@ If you stay on vercel.app, everything below still applies; you accept a lower ce
 ## 5. Trust and E-E-A-T (fix before promotion)
 
 These came up in the audit and block credibility on comparison pages:
-1. **"Nothing leaves your Mac" contradicts the README** (voice audio goes to OpenAI). Reword to "Notch features run locally. Voice is sent to OpenAI with your own key." Add a `/privacy` page.
-2. **Add a LICENSE (MIT) file** to the repo. The site and README already say MIT.
+1. ~~"Nothing leaves your Mac"~~ (removed). Still to do: a `/privacy` page that says voice audio, the transcript **and the spoken reply text** go to OpenAI with your key; everything else stays local (shelf files, clipboard, notes, agent events over a local socket).
+2. ~~LICENSE file~~ (done).
+2b. **Fix the stale FAQ answers** (`page.tsx:468`, `:476`): name `gpt-4o-mini-transcribe`/TTS instead of Whisper, and stop saying Majoor lacks a file shelf.
 3. Fix the GitHub repo description ("menu-bar" → notch) and add topics: `macos`, `notch`, `dynamic-island`, `swiftui`, `claude-code`, `teleprompter`.
 4. Confirm or drop "Apple Silicon & Intel" and "Zoom, Meet and Teams" claims.
 5. Maintainer identity: a short "Built by …" with GitHub link + `Person` schema (Experience/Expertise signals).

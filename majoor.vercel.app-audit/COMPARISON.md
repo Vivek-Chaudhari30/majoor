@@ -3,20 +3,20 @@
 **Before:** the live site, audited 2026-11-30 21:26 (production deploy of 21:08).
 **After:** a local production build of commit `2c97acb` ("Site: SEO fixes…"), branch `site-redesign`, checked 2026-11-30 21:45.
 
-> **Not live yet.** Production (majoor.vercel.app) is still the 21:08 deploy. The live robots.txt, sitemap.xml and llms.txt still return 404, and the live page has no canonical or JSON-LD. Search engines see none of the gains below until it's deployed.
+> **Update 2026-12-01: live.** Re-checked on the production site (v1.6.0 deploy). robots.txt, sitemap.xml, llms.txt and the OG image return 200; canonical, JSON-LD, title and OG tags match the local build. Live evidence is in `live/`.
 
 ## Score
 
-| Category | Weight | Before | After (projected) | Change |
+| Category | Weight | Before | After (live) | Change |
 |---|---:|---:|---:|---:|
 | Technical SEO | 22% | 72 | 85 | +13 |
 | Content Quality | 23% | 72 | 82 | +10 |
 | On-Page SEO | 20% | 74 | 82 | +8 |
-| Schema / Structured Data | 10% | 5 | 85 | +80 |
+| Schema / Structured Data | 10% | 5 | 88 | +83 |
 | Performance (CWV) | 10% | 88 | 88 | 0 |
-| AI Search Readiness | 10% | 38 | 60 | +22 |
+| AI Search Readiness | 10% | 38 | 64 | +26 |
 | Images | 5% | 80 | 82 | +2 |
-| **Health score** | | **64** | **81** | **+17** |
+| **Health score** | | **64** | **82** | **+18** |
 
 ## Fixed
 
@@ -36,26 +36,28 @@
 | No llms.txt | `/llms.txt` 200 |
 | Thin page (493 words) | 815 words |
 | page_checks.py: "no canonical" (Medium) | Gone |
+| GitHub description "menu-bar assistant", no topics | Description now says notch app, names the shelf and Claude Code / Codex; 18 topics |
+| `softwareVersion` stale | 1.6.0, matches the latest release, with a direct `Majoor-v1.6.0.dmg` link |
 
 ## Still open
 
 | Item | Severity | Note |
 |---|---|---|
-| **Deploy to production** | Critical (for any gain) | Run `vercel --prod` from `site/`, or merge to `main` if Git deploys are set up |
 | Meta description is 182 characters | Medium | New issue from the longer copy. Trim to 160 or fewer, e.g. drop "clipboard history" and "next meeting". |
 | Hero image `loading="lazy"`, no `sizes`, srcset up to 3840w | Medium | `priority` + `sizes` on `/screens/home.png` in `page.tsx` |
 | Static assets `max-age=0` (/audio ~3.5 MB, /screens) | Medium | `headers()` in `next.config.ts` (still empty) |
 | Security headers (CSP etc.) | Medium | Same file |
-| GitHub description still "menu-bar assistant", no topics | Medium | Off-site, 2 minutes in repo settings |
 | Claude Code / Codex agent alerts not on the page | Medium | 0 mentions. Low-competition queries are going unused. |
 | Light-theme contrast (subtitle ~3.4:1, badge ~3.0:1) | Medium | globals.css unchanged |
 | Zero off-site presence (Product Hunt, HN, AlternativeTo) | High (for AI visibility) | Unchanged |
 | /compare and /features pages | Medium | Not started |
 | FAQPage schema | Info | Google retired FAQ rich results on 2026-05-07, so no SERP feature. Harmless; keep it. |
-| `softwareVersion` 1.5.0 vs latest release v1.5.1 | Low | Local build used a cached GitHub response. A fresh Vercel build refetches (revalidate 1h). Recheck after deploy. |
-
+| v1.6.0 features missing from the page | Medium | File shelf: 1 mention, AirDrop 0, Claude Code / Codex approvals 0. The GitHub description now promises more than the site. |
+| Audio served `max-age=0` | Medium | `night-shift.m4a` is 1.19 MB and is re-validated on every visit |
+| robots.txt `Host:` line | Info | Only Yandex reads it; harmless |
+| Sitemap `lastmod` = build time | Low | Changes on every deploy even when content doesn't; Google learns to ignore it |
 ## Not re-measured
 
 - Search & Entity Grounding queries: pointless before deploy and indexing. Recheck on 2026-12-30 as planned.
 - Lighthouse and visual: the code paths affecting them didn't change, so the earlier figures stand.
-- After scores are projections from verified on-page evidence, not live measurements.
+- After scores are from live on-page evidence. Lighthouse wasn't re-run.

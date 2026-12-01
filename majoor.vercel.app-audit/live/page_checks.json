@@ -1,0 +1,122 @@
+{
+  "url": "https://majoor.vercel.app",
+  "source": "file",
+  "status_code": null,
+  "headers_available": false,
+  "facts": {
+    "title": "Majoor: Free MacBook Notch App with Music, Timers & Voice",
+    "title_length": 57,
+    "title_count": 1,
+    "meta_description": "Free, open-source MacBook notch app for macOS 14+: now playing, clipboard history, timers and Pomodoro, notes, next meeting, a teleprompter and push-to-talk voice (hold Ctrl+Option).",
+    "meta_description_length": 182,
+    "h1": [
+      "The super notch for your Mac."
+    ],
+    "h1_count": 1,
+    "heading_level_skips": 0,
+    "template_heading_level_skips": 0,
+    "canonical": "https://majoor.vercel.app",
+    "canonical_status": "self",
+    "canonical_note": null,
+    "meta_robots": "robots: index, follow",
+    "x_robots_tag": null,
+    "x_robots_other_agents": [],
+    "hreflang_count": 0,
+    "lang": "en",
+    "has_doctype": true,
+    "meta_charset": "utf-8",
+    "header_charset": null,
+    "has_viewport": true,
+    "images": {
+      "total": 5,
+      "missing_alt": 0,
+      "empty_alt": 0,
+      "missing_dimensions": 0,
+      "first_image_lazy": true
+    },
+    "links": {
+      "total": 11,
+      "without_text": 0,
+      "generic_anchor": 0,
+      "http_on_https": 0
+    },
+    "mixed_content": 0,
+    "url": {
+      "length": 25,
+      "query_params": []
+    },
+    "html_bytes": 108437,
+    "dom": {
+      "nodes": 432,
+      "max_depth": 15,
+      "max_children": 45,
+      "widest_element": "head"
+    },
+    "open_graph": {
+      "og:title": "Majoor: Free MacBook Notch App with Music, Timers & Voice",
+      "og:description": "Music, timers, notes and a teleprompter up top. Hold \u2303\u2325 and just tell it what to do. Free and MIT licensed.",
+      "og:url": "https://majoor.vercel.app",
+      "og:site_name": "Majoor",
+      "og:locale": "en_US",
+      "og:image": "https://majoor.vercel.app/opengraph-image.png?opengraph-image.0kvry0pl5rjn0.png",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "og:image:alt": "Majoor, the super notch for your Mac: a free MacBook notch app for music, timers, notes, teleprompter and voice. The closed notch shows the song playing and live CPU and RAM.",
+      "og:type": "website"
+    },
+    "jsonld_blocks": 1,
+    "jsonld_invalid": 0,
+    "word_count": 788,
+    "words_measured": true,
+    "title_relevance": 1.0,
+    "description_relevance": 0.9
+  },
+  "findings": [
+    {
+      "id": "meta-description-too-long",
+      "severity": "Medium",
+      "message": "The meta description is longer than 160 characters and may be truncated in results. This is a display heuristic, not a published search engine limit.",
+      "evidence": "182 characters: Free, open-source MacBook notch app for macOS 14+: now playing, clipboard history, timers and Pomodoro, notes, next meeting, a teleprompter and push-to-talk voice (hold Ctrl+Option)."
+    },
+    {
+      "id": "first-image-lazy-loaded",
+      "severity": "Medium",
+      "message": "The first image in the main content is lazy loaded. It is often the largest paint, and lazy loading delays it.",
+      "evidence": "loading=\"lazy\" on /_next/image?url=%2Fscreens%2Fhome.png&w=3840&q=75"
+    }
+  ],
+  "not_checked": [
+    {
+      "id": "noindex-header",
+      "reason": "no response headers were supplied"
+    },
+    {
+      "id": "charset-mismatch",
+      "reason": "no response headers were supplied"
+    }
+  ],
+  "thresholds": {
+    "title_min_chars": 30,
+    "title_max_chars": 60,
+    "meta_description_min_chars": 120,
+    "meta_description_max_chars": 160,
+    "url_max_chars": 100,
+    "html_max_bytes": 2000000,
+    "thin_content_min_words": 200,
+    "dom_max_depth": 32,
+    "dom_max_children": 60,
+    "title_relevance_min": 0.3,
+    "description_relevance_min": 0.2,
+    "relevance_min_words": 50,
+    "evidence_max_chars": 200
+  },
+  "summary": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 2,
+    "Low": 0,
+    "total": 2,
+    "checks_run": 45
+  }
+}

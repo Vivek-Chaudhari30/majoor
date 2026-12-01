@@ -215,3 +215,68 @@
     transition: none;
   }
 }
+
+/* ----- long-form pages (features, compare, docs) ----- */
+
+.prose-majoor {
+  font-size: 17px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--foreground) 88%, transparent);
+}
+.prose-majoor > * + * { margin-top: 1.1em; }
+.prose-majoor h2 {
+  margin-top: 2.6em;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  scroll-margin-top: 96px;
+}
+.prose-majoor h3 {
+  margin-top: 1.8em;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+.prose-majoor h2 + *, .prose-majoor h3 + * { margin-top: 0.6em; }
+.prose-majoor ul, .prose-majoor ol { padding-left: 1.3em; }
+.prose-majoor ul { list-style: disc; }
+.prose-majoor ol { list-style: decimal; }
+.prose-majoor li + li { margin-top: 0.4em; }
+.prose-majoor li::marker { color: var(--accent); }
+.prose-majoor a:not(.not-prose a) {
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+.prose-majoor strong { color: var(--foreground); font-weight: 700; }
+.prose-majoor code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.12em 0.4em;
+}
+.prose-majoor pre {
+  overflow-x: auto;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.prose-majoor pre code { background: none; padding: 0; }
+.prose-majoor kbd {
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 0.05em 0.4em;
+}

@@ -1,15 +1,11 @@
 import type { MetadataRoute } from "next";
+import { ROUTES, SITE_URL } from "./site";
 
-const SITE_URL = "https://majoor.vercel.app";
-
-// One page today. Add new routes here as they ship.
+// Built from ROUTES in site.ts. lastModified is the date the page's content
+// last changed, not the build time, so crawlers can trust it.
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: `${SITE_URL}/`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-  ];
+  return ROUTES.map(({ path, updated }) => ({
+    url: `${SITE_URL}${path === "/" ? "/" : path}`,
+    lastModified: updated,
+  }));
 }

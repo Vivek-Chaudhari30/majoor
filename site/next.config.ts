@@ -1,7 +1,32 @@
 import type { NextConfig } from "next";
 
+// Audio and screenshots never change in place (a new file gets a new name),
+// so browsers may keep them for a year.
+const IMMUTABLE = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+
+const SECURITY = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // Report-only first: it logs violations in the console without blocking
+  // anything, so it can be tightened once it's been quiet for a while.
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value:
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY },
+      { source: "/audio/:path*", headers: IMMUTABLE },
+      { source: "/screens/:path*", headers: IMMUTABLE },
+    ];
+  },
 };
 
 export default nextConfig;

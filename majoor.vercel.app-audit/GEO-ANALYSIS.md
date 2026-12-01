@@ -1,118 +1,49 @@
-# GEO Analysis: majoor.vercel.app
+# GEO Analysis: majoor.vercel.app (re-check 2)
 
-Date: 2026-11-30 · Scope: homepage (the site is one page) · Recheck: **2026-12-30**
+Date: 2026-12-01 · Score history: 40 (2026-11-30) → 61 (2026-12-01 a.m.) → **71** · Off-site recheck: **2026-12-30**
 
-## 1. GEO Readiness Score: 40/100
+## 1. GEO Readiness Score: 71/100
 
 This is a weighted checklist score from this skill. It does not predict how often the site will be cited.
 
-| Category | Weight | Score | Why |
+| Category | Weight | Score | Evidence |
 |---|---|---|---|
-| Citability | 25% | 40 | The feature lines are crisp and factual, but the body never says "Majoor is…" in plain words, there's no FAQ, and the passages are very short (about 520 words in total). |
-| Structural readability | 20% | 50 | There's one H1 and the H2/H3 levels are clean. The headings are slogans ("Hold. Talk. Done."), not questions, and there are no tables. |
-| Multi-modal | 15% | 55 | There are real screenshots with good alt text and an interactive notch demo. There's no video, and 2 of the 5 images have an empty alt. |
-| Authority & brand | 20% | 15 | There's a single byline with no profile link. Nothing in schema, no `sameAs`, no mentions on other sites, 2 GitHub stars, and no LICENSE file. |
-| Technical | 20% | 45 | The page is server-rendered (all the text is in the raw HTML). robots.txt, sitemap.xml and llms.txt all return 404, and there's no canonical and no JSON-LD. |
+| Citability | 25% | 80 | "Majoor is a free, open-source notch app…" sits at word 32 of the homepage. There's a 9-question FAQ, and every feature has its own page (730–1,090 words each). All three accuracy issues from the last run are fixed. |
+| Structure | 20% | 85 | 13 pages, each with one H1, its own canonical, a matching title and description, and BreadcrumbList schema. The comparison table has real rows. |
+| Multi-modal | 15% | 60 | Screenshots plus the interactive demo. The only empty alt is the logo, which is decorative and fine. Still no video. |
+| Authority & brand | 20% | 35 | The compare pages are dated ("Checked: Dec 1, 2026") and cite each product's own pages. Blank cells are explained instead of guessed. The changelog is dated. Still no mentions on other sites, and the repo has 4 stars. |
+| Technical | 20% | 90 | All 13 sitemap URLs return 200 and are server-rendered. robots.txt names the AI search bots. llms.txt lists the new pages. The JSON-LD parses on every page. |
 
-## 2. Platform readiness (qualitative, not measured)
+## 2. What changed since the last run
 
-There's no paid AI-visibility tool here, so no platform gets a number.
-- **Google AI Overviews / AI Mode:** low. The page has to rank for category queries first. Today it doesn't show up even for brand queries.
-- **ChatGPT Search / Perplexity:** low. Those platforms lean on Wikipedia, Reddit, Product Hunt and AlternativeTo, and Majoor isn't on any of them.
-- **Bing Copilot:** unknown. There's no Bing Webmaster or IndexNow setup.
+- **Fixed:** the NotchNook FAQ now says Majoor has a file shelf too. The voice answer names `gpt-4o-mini-transcribe` / `gpt-4o-mini` / `gpt-4o-mini-tts` and says the reply text goes to OpenAI. The definition sentence is above the fold. The file shelf and the Claude Code / Codex agent alerts each have a homepage card and their own page.
+- **New pages:**
+  - `/features` and 4 feature pages: agent-alerts, file-shelf, teleprompter, voice
+  - `/compare`, `/compare/notchnook`, `/compare/boring-notch`
+  - `/docs/install`, `/docs/claude-code-setup` (TechArticle)
+  - `/privacy`
+  - `/changelog` (ItemList)
+- **Fact check of the compare page:** Boring Notch is GPL-3.0 (GitHub API) and runs on macOS 14 Sonoma or later (its README says so; building it from source needs 15.6). Both match the table. NotchNook "$25 lifetime or about $3/month" matches press coverage.
 
-## 3. Search & Entity Grounding Check (WebSearch Proxy)
+## 3. Search & Entity Grounding Check
 
-This is a snapshot from 2026-11-30. Results change by engine, session and location. **Recheck on 2026-12-30.**
-
-| # | Query | Type | Appeared? | Domain cited? | What got cited instead |
-|---|---|---|---|---|---|
-| 1 | Majoor Mac notch app | brand | No | No | NotchNest, MacNotch (Setapp), NotchThings. The engine suggested "Majoor" might be a typo for MacNotch. |
-| 2 | majoor.vercel.app super notch | brand | No | No | Product Hunt notch apps, boring.notch |
-| 3 | best free open source notch app for Mac 2026 | category | No | No | Boring Notch, NotchDrop, Notchly, NotchDash (AlternativeTo, ifun.de) |
-| 4 | Mac notch teleprompter under camera app | use-case | No | No | Notchie, CueNotch, NotchPrompter (MIT), PromptCam |
-| 5 | push to talk voice assistant Mac notch … OpenAI key | use-case | No | No | **Sayonic**, and **sideOS.ai**, which also uses hold ⌃⌥ with your own key |
-| 6 | dynamic island for MacBook notch music timer clipboard free | category | No | No | DynamicNotch, Perch, NotchNook, NotchBox |
-
-**0/6.** The search engine doesn't seem to know the entity exists yet. Two things stand out:
-- **Name collision risk.** Engines rewrite "Majoor" to "MacNotch". You need more pages on other sites that pair the exact name with "Majoor notch app for Mac".
-- **Positioning collision.** sideOS.ai already describes itself as a notch assistant on hold Control + Option with bring-your-own-key. Majoor's voice pitch needs a feature that sets it apart: the free, MIT-licensed, all-in-one notch.
+Not re-run, because the pages went live today and the indexes can't have caught up. The baseline is still **0/6** (2026-11-30). **Rerun the same 6 queries on 2026-12-30.** These pages now target queries 3, 4 and 6 directly:
+- `/compare` targets "best free open source notch app" (query 3)
+- `/features/teleprompter` targets "notch teleprompter under camera" (query 4)
+- `/features/agent-alerts` targets "Claude Code notifications Mac notch". No competitor showed up for that query.
 
 ## 4. AI crawler access
 
-robots.txt returns 404, so every bot is allowed by default. Each line below covers a separate capability:
+Same as the last run. Googlebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot and Applebot (search) are all allowed. GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot (training) are all allowed.
 
-| Crawler | Governs | Status |
-|---|---|---|
-| Googlebot | Google Search, AI Overviews, AI Mode | Allowed |
-| OAI-SearchBot | Citations in ChatGPT Search | Allowed |
-| Claude-SearchBot | Citations in Claude search | Allowed |
-| PerplexityBot | Perplexity search | Allowed |
-| Applebot | Siri, Spotlight, Safari | Allowed |
-| GPTBot | OpenAI training only | Allowed |
-| ClaudeBot | Anthropic training only | Allowed |
-| Google-Extended | Gemini/Vertex training and grounding (not Search) | Allowed |
-| Applebot-Extended | Apple Intelligence training only | Allowed |
-| CCBot | Common Crawl training | Allowed |
+## 5. Remaining items
 
-Access works by accident. Ship a real `robots.txt` that names the sitemap, so the 404 page doesn't answer `/robots.txt`.
+| # | Change | Where | Effort | How we'd know it failed | Leading indicator |
+|---|---|---|---|---|---|
+| 1 | Submit the sitemap to Google Search Console and Bing Webmaster (+ IndexNow) | other sites | 15 min | Under 10 of 13 URLs indexed by 2026-12-15 | GSC "Pages → Indexed" count |
+| 2 | Launch on other sites. Lead with **Claude Code / Codex alerts in the notch**, which no competitor offers and which suits Show HN and r/ClaudeAI as well as r/macapps. Add Product Hunt, AlternativeTo (as an alternative to NotchNook / Boring Notch) and a 60-second YouTube demo. | other sites | 1–2 days | Still 0/6 on 2026-12-30 | Referral visits; AlternativeTo listing indexed |
+| 3 | README `## Privacy` still lists only transcription and routing. Add: "Spoken replies: the reply text is sent to OpenAI's `gpt-4o-mini-tts`; short replies are cached locally." | `README.md` | 2 min | The README and /privacy disagree | — |
+| 4 | Link each feature/docs page's `WebPage` to the app with `"about": {"@id": "https://majoor.vercel.app/#software"}` | page schema | 15 min | Rich Results Test shows unlinked entities | — |
+| 5 | Re-check the compare table every time NotchNook or Boring Notch ships a release, and update "Checked:" | `/compare*` | 10 min/month | A competitor fact goes stale and an AI answer repeats it | The "Checked:" date is less than 60 days old |
 
-## 5. llms.txt
-
-Missing (404). Google says this file has no effect on Search. It's optional and cheap, and might help other AI tools. It carries no weight in the score above.
-
-## 6. Off-site entity consistency
-
-| Surface | Finding | Problem |
-|---|---|---|
-| GitHub repo description | "Voice-first macOS **menu-bar** assistant" | It contradicts the site ("super notch"; the app has no menu-bar icon). AI answers may call it a menu-bar app. |
-| GitHub license | `licenseInfo: null`, and the repo has no LICENSE file | The site says "MIT licensed", but GitHub shows no license, so the claim can't be checked. |
-| GitHub topics | none | Search on GitHub and on other sites can't find it by topic (`macos`, `notch`, `dynamic-island`, `swiftui`, `teleprompter`). |
-| Repo name | `my_majoor` | It doesn't match the brand "Majoor". |
-| Product Hunt / Reddit / HN / AlternativeTo / YouTube / Wikidata | none found | These are the sources ChatGPT and Perplexity cite most for this category. |
-| Byline "Built by Vivek Chaudhari" | no link, no Person entity | There's no author entity to connect the dots. |
-
-## 7. Passage-level citability
-
-**Facts that are already easy to quote:** "Your last 30 copies, pinning and click-to-paste", "One-click Join for Zoom, Meet and Teams", "macOS 14 or later · Apple Silicon & Intel · 3.4 MB", "roughly $0.05–$0.15 a day at light use".
-
-**Accuracy problem (fix first):** the Free & open source card says **"Nothing leaves your Mac."** The voice section on the same page says voice uses your OpenAI key. Your audio goes to Whisper and your text goes to gpt-4o-mini. An AI answer that quotes the first line would state a false privacy claim about your app. Suggested rewrite:
-> "MIT licensed. No account, no tracking. Voice requests go only to OpenAI, using your own key."
-
-**Missing:** a self-contained "What is Majoor?" block. Right now the only definition is in the meta description.
-
-## 8. Server-side rendering
-
-Passes. Next.js prerenders the page, and all the headings and copy are in the raw HTML, so crawlers that don't run JavaScript (GPTBot, PerplexityBot) see everything. The interactive demo is extra and the content doesn't depend on it.
-
-## 9. Top 5 highest-impact changes
-
-| # | Change | Where | Effort | Unlocks | How we'd know it failed | Leading indicator |
-|---|---|---|---|---|---|---|
-| 1 | Fix "Nothing leaves your Mac" (see §7) | `site/app/page.tsx` | 5 min | Trust and accurate AI answers | AI answers still say "fully offline" | An assistant answers "does Majoor send data?" correctly |
-| 2 | Add a LICENSE (MIT), fix the GitHub description to "notch", add topics | repo | 10 min | Makes the "MIT" claim true; GitHub ranks well for brand queries | `gh repo view` still shows `licenseInfo: null` | The repo shows up for "Majoor notch" |
-| 3 | Launch on other sites: Show HN, r/macapps, Product Hunt, AlternativeTo listed as an alternative to boring.notch / NotchNook / Notchie, and a 60-second YouTube demo | other sites | 1–2 days | Every citation source in queries 3–6 | 0/6 again on 2026-12-30 | AlternativeTo/PH pages indexed; referral visits |
-| 4 | `app/robots.ts` + `app/sitemap.ts` + canonical, then submit to Search Console and Bing (IndexNow) | `site/app/` | 30 min | Indexing of the brand page | `site:majoor.vercel.app` is still empty after 2 weeks | Search Console shows the page indexed |
-| 5 | SoftwareApplication + Person JSON-LD with `sameAs` (ready in `fixes/02-software-schema.jsonld`) | `site/app/layout.tsx` | 30 min | Entity linking (site ↔ GitHub ↔ author) | Rich Results Test finds no item | The Knowledge panel or AI answer calls it "free macOS notch app" |
-
-Order: do 1 and 2 first, since they're cheap and correct things. Do 4 before 3, so the traffic from the launch lands on an indexable page. Do 5 alongside 4.
-
-## 10. Schema recommendations
-
-- `SoftwareApplication` (ready in `fixes/02-software-schema.jsonld`). Add `softwareVersion: "1.5.1"` and `fileSize: "3.4MB"`, and only add `license` once the LICENSE file exists.
-- `Person` for the author, with `sameAs` to the GitHub profile (and LinkedIn if you want it public).
-- No `FAQPage`. Google dropped FAQ rich results in May 2026. A visible FAQ section is still worth having for citations.
-
-## 11. Content reformatting suggestions
-
-1. **Under the H1, add a definition sentence** (about 40 words):
-   "Majoor is a free, open-source app for macOS 14+ that turns the MacBook notch into a control strip: now playing, clipboard history, notes, timers, next meeting, system stats, an under-camera teleprompter, and push-to-talk voice on ⌃⌥."
-2. **Add a short FAQ** with question headings that match the queries above:
-   - "Is Majoor free?"
-   - "Does Majoor work on Macs without a notch?" (only answer this after you've checked)
-   - "Does the teleprompter show up in Zoom or OBS?"
-   - "What does voice cost, and what data leaves my Mac?"
-   - "How is Majoor different from NotchNook or boring.notch?"
-3. **Add a comparison table**: Majoor vs NotchNook vs boring.notch vs Notchie, covering price, license, teleprompter, voice and clipboard. Only use facts you've checked on each product's own page.
-4. **Fill in the 2 empty `alt` attributes**, or mark those images as decorative on purpose.
-5. **Show a "Last updated" or release date** next to `v1.5.1`.
+Order: do 1 now, since the content is ready. Do 2 once GSC shows the pages indexed. 3 to 5 are small cleanups.

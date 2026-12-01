@@ -1,31 +1,32 @@
-# Schema report: majoor.vercel.app (2026-11-30)
+# Schema report: majoor.vercel.app (re-run 3, 2026-12-01)
 
-## Detection (live homepage)
-- JSON-LD: 0 blocks. Microdata: none. RDFa: none.
-- Open Graph and Twitter cards are present and complete (title, description, 1024×1024 image).
-- No `<link rel="canonical">` (Technical, not schema, but pairs with `@id`s below).
+## Detection
+| Page | Canonical | JSON-LD |
+|---|---|---|
+| `/` | ✅ | WebSite, Person, SoftwareApplication, FAQPage (@graph) |
+| `/compare` | ✅ | BreadcrumbList |
+| `/compare/notchnook` | ✅ | BreadcrumbList (3 levels) |
+| `/compare/boring-notch` | ✅ | BreadcrumbList (3 levels) |
+| `/changelog` | ✅ | BreadcrumbList, ItemList (10 releases → GitHub tags) |
 
-The earlier audit's fixes (`fixes/01`, `fixes/02`) were never shipped.
+Every block parses, has `@context`, and uses absolute URLs. No Microdata or RDFa.
 
-## Validation results
-| Schema | Type | Status | Issues |
-|---|---|---|---|
-| (none live) | n/a | ❌ | No structured data on the page |
-| fixes/02-software-schema.jsonld | SoftwareApplication | ⚠️ | Claims `license: MIT`, but the repo has no LICENSE file and GitHub reports no license. Removed in the new file. `availability: InStock` is a physical-goods value, so it's dropped. |
-| schema/generated-schema.json | WebSite + Person + SoftwareApplication (@graph) | ✅ | Valid JSON. Absolute URLs. Every fact checked against the repo and the live site. |
+## Since the last run
+- ✅ The NotchNook FAQ answer is fixed: it now says Majoor has a file shelf with AirDrop. The AirDrop code is in `Features/Shelf/` and in tag v1.6.0.
+- ✅ The SoftwareApplication description now mentions the file shelf and agent status.
+- ✅ NotchNook price "$25 lifetime or ~$3/month, 48-hour trial, two Macs" matches lo.cafe/notchnook and recent press (checked 2026-12-01).
 
-## Recommendations
-1. **High: ship `schema/generated-schema.json`** in `site/app/page.tsx` as one `<script type="application/ld+json">` that is rendered on the server. Add `softwareVersion` from `release.tag_name` (minus the leading `v`) when the GitHub fetch succeeds. The live site shows v1.5.1. Leave it out when the fetch fails, because the current fallback is the string `"latest"`.
-2. **Medium: add a canonical URL**: `alternates: { canonical: "/" }` in `layout.tsx` metadata (`metadataBase` is already set).
-3. **Info: rich-result eligibility.** Google's software-app rich result needs `aggregateRating` or `review`, and Majoor has neither. Don't invent them. For now this markup adds entity clarity (the app, its author and the GitHub repo), not a star snippet.
-4. Don't add FAQPage (no Google rich result since May 2026) or HowTo (deprecated). The "Up and running in a minute" steps don't need markup.
+## Findings
+| Priority | Finding |
+|---|---|
+| Medium | The `/compare` and `/changelog` pages are live, but locally they're **untracked**, and `page.tsx`, `layout.tsx`, `robots.ts`, `sitemap.ts` and `llms.txt` have uncommitted changes. Commit them, or the next git-triggered deploy could remove the pages and their schema. |
+| Low | Compare pages: optionally add a `WebPage` node with `about: {"@id": "https://majoor.vercel.app/#software"}` to tie each page to the app entity. Don't add Review or AggregateRating: a self-written comparison isn't a review. |
+| Low | The NotchNook price is a third-party fact that will change. Recheck it every quarter (homepage FAQ and `/compare`). |
+| Info | Changelog `ItemList`: Google only shows carousels for a few types (course, movie, recipe, restaurant), so this brings no rich result. It's harmless; keep it. |
+| Info | FAQPage: no Google rich result since May 2026. Keep it as is. |
+| Info | No rating or review, so no star snippet. Expected. |
 
-## How to tell it worked / failed
-- Rich Results Test on the live URL detects "Software App". It will warn about missing rating/review; that's expected. Schema.org validator: 0 errors.
-- Failure looks like this: the test finds nothing (the script isn't in the server HTML), or `softwareVersion` shows "latest".
-- Leading indicator: Search Console → Enhancements shows a Software App item within about 2 weeks of a recrawl.
-
-## TO CONFIRM (left out on purpose)
-- **License**: add `"license": "<url>"` only after a LICENSE file is committed. The site says "open source" but the repo has no license.
-- Ratings, reviews, download counts: none exist.
-- A square logo URL for the Person/app (`/icon.svg` exists, but Google prefers a raster logo, 112px or larger).
+## Verify
+- Rich Results Test on `/` → "Software App" detected (a warning about the missing rating is expected). Run it on `/compare/notchnook` → "Breadcrumbs" with 3 items.
+- Failure signs: `softwareVersion` is missing after a deploy, or `/compare` returns 404 after the next push.
+- Leading indicator: Search Console → Enhancements → Breadcrumbs shows 4 valid pages.
