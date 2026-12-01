@@ -125,6 +125,8 @@ final class ShelfTileNSView: NSView, NSDraggingSource {
             return d
         }
         guard !items.isEmpty else { return }
+        // The panel is non-activating; make Majoor the active drag source.
+        NSApp.activate(ignoringOtherApps: true)
         let session = beginDraggingSession(with: items, event: down, source: self)
         session.animatesToStartingPositionsOnCancelOrFail = true
         session.draggingFormation = .pile
@@ -154,6 +156,7 @@ final class ShelfTileNSView: NSView, NSDraggingSource {
     // NSDraggingSource
     func draggingSession(_ session: NSDraggingSession,
                          sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        // Copy only: a referenced original must never be moved out of its folder.
         context == .outsideApplication ? [.copy, .generic] : []
     }
 
@@ -163,6 +166,7 @@ final class ShelfTileNSView: NSView, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         store.isDraggingOut = false
+        Log.info("Shelf: drag out ended (operation \(operation.rawValue)).")
     }
 }
 

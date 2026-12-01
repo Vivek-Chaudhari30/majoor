@@ -152,10 +152,12 @@ struct ShelfTabView: View {
                 }
             }
             .padding(.vertical, 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Clicks on empty space clear the selection. A background, so it
+            // never fires for clicks the tiles already handled.
+            .background(Color.black.opacity(0.001).onTapGesture { store.selection = [] })
         }
         .frame(height: store.items.count > 7 ? 212 : 104)
-        .contentShape(Rectangle())
-        .onTapGesture { store.selection = [] }
     }
 
     private var emptyState: some View {

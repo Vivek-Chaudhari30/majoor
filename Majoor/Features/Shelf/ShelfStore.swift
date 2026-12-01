@@ -228,7 +228,7 @@ final class ShelfStore: ObservableObject {
         if let string = pb.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines), !string.isEmpty {
             if let url = URL(string: string), ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
                !string.contains(where: \.isWhitespace) {
-                var item = ShelfItem(kind: .link, name: url.host ?? string)
+                var item = ShelfItem(kind: .link, name: url.host?.replacingOccurrences(of: "www.", with: "") ?? string)
                 item.url = url.absoluteString
                 insert(item)
             } else {
@@ -536,7 +536,12 @@ final class ShelfStore: ObservableObject {
     func pasteboardWriter(for item: ShelfItem) -> NSPasteboardWriting? {
         switch item.kind {
         case .file:
-            return fileURL(for: item) as NSURL?
+            guard let url = fileURL(for: item) else { return nil }
+            let p = NSPasteboardItem()
+            p.setString(url.absoluteString, forType: .fileURL)
+            p.setString(url.absoluteString, forType: .URL)
+            p.setString(url.path, forType: .string)
+            return p
         case .link:
             guard let url = item.webURL else { return nil }
             let p = NSPasteboardItem()
@@ -588,7 +593,7 @@ final class ShelfStore: ObservableObject {
         pruneExpired()
     }
     var debugSummary: String {
-        "shelf items=\(items.count) stored=\(storedBytes)B cap=\(capBytes)B life=\(Int(lifetime))s selected=\(selection.count) pending=\(pending) drop=\(dropActive)/\(dropTargeted) out=\(isDraggingOut) " +
+        "shelf buttons=\(NSEvent.pressedMouseButtons) dragPB=\(NSPasteboard(name: .drag).changeCount) items=\(items.count) stored=\(storedBytes)B cap=\(capBytes)B life=\(Int(lifetime))s selected=\(selection.count) pending=\(pending) drop=\(dropActive)/\(dropTargeted) out=\(isDraggingOut) " +
         items.prefix(6).map { "[\($0.kind.rawValue) \($0.isStored ? "stored" : "ref") \($0.name)]" }.joined(separator: " ")
     }
     #endif
