@@ -322,6 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkey.stop()
         _ = recorder.stop()
         notchPanel?.stop()
+        AgentAlertsController.shared.stop()
         MainActor.assumeIsolated {
             KeepAwakeController.shared.shutdown()
             PrompterController.shared.stop()

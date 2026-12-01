@@ -203,11 +203,11 @@ struct AgentsTabView: View {
     @ObservedObject private var controller = Agents.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     @State private var confirmDisconnect: Agents.Source?
-    @State private var confirmAnswer = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
+            AgentUsageRow()
             if let error = controller.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 10.5, weight: .medium, design: .rounded))
@@ -296,7 +296,8 @@ struct AgentsTabView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxHeight: 210)
+            // More room while a request card is open, so its buttons show.
+            .frame(maxHeight: controller.requests.isEmpty ? 210 : 290)
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -338,8 +339,8 @@ struct AgentsTabView: View {
                     if s.isAlert { controller.dismiss(s) } else { controller.forget(s) }
                 }
             }
-            if let pending = s.pending {
-                answerRow(s, pending: pending)
+            ForEach(controller.requests.filter { $0.sessionID == s.id }) { r in
+                AgentRequestCard(request: r, style: .inline)
             }
         }
         .padding(.horizontal, 8)
@@ -376,38 +377,6 @@ struct AgentsTabView: View {
             return "Open this session in Claude"
         }
         return "Open the app it's running in"
-    }
-
-    private func answerRow(_ s: Agents.Session, pending: Agents.PendingRequest) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "hand.raised.fill")
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(agentAttentionColor)
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let left = max(0, Int(pending.expires.timeIntervalSince(ctx.date).rounded()))
-                Text(left > 0 ? "Answer here within \(left)s, or in \(s.source.shortName) after" : "Answer in \(s.source.shortName)")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.55))
-                    .monospacedDigit()
-            }
-            Spacer(minLength: 4)
-            answerButton("Deny", fill: Color.white.opacity(0.1), text: .white) { controller.answer(s, allow: false) }
-            answerButton("Allow once", fill: theme.accent, text: theme.onAccent) { controller.answer(s, allow: true) }
-        }
-        .padding(.leading, 13)
-    }
-
-    private func answerButton(_ title: String, fill: Color, text: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                .padding(.horizontal, 9)
-                .padding(.vertical, 3)
-                .foregroundStyle(text)
-                .background(Capsule().fill(fill))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 
     private func statusDot(_ state: Agents.State) -> some View {
@@ -455,29 +424,17 @@ struct AgentsTabView: View {
                        help: "Play a sound when an agent needs you or finishes") {
                 controller.soundOn.toggle()
             }
-            toggleChip(confirmAnswer ? "Turn on? Click again" : "Answer prompts from the notch",
-                       symbol: "hand.raised", isOn: controller.answerFromNotch,
+            toggleChip("Answer from the notch", symbol: "hand.raised", isOn: controller.answerFromNotch,
                        help: answerHelp) {
-                if controller.answerFromNotch {
-                    controller.answerFromNotch = false
-                } else if confirmAnswer {
-                    confirmAnswer = false
-                    controller.answerFromNotch = true
-                } else {
-                    withAnimation(.easeInOut(duration: 0.15)) { confirmAnswer = true }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                        withAnimation(.easeInOut(duration: 0.15)) { confirmAnswer = false }
-                    }
-                }
+                controller.answerFromNotch.toggle()
             }
             Spacer(minLength: 0)
         }
     }
 
     private var answerHelp: String {
-        "Claude Code only. Shows Allow once / Deny on permission prompts. "
-            + "While it's on, Claude waits up to \(AgentHookInstaller.answerWait)s for your answer here "
-            + "before showing its own prompt."
+        "Claude Code: Allow, Always allow or Deny permission prompts and answer questions right here. "
+            + "Claude's own prompt shows at the same time, so you can still answer there instead."
     }
 
     private func toggleChip(_ title: String, symbol: String, isOn: Bool, help: String,
