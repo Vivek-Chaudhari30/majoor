@@ -7,10 +7,13 @@ import Combine
 /// tab lists them all.
 ///
 /// Transport: the agents' hooks run `~/.majoor/bin/agent-hook` (installed by
-/// `AgentHookInstaller`), which drops one small JSON file per event into
-/// `~/.majoor/agent-events/`. This controller watches that folder, folds each
-/// file into its session and deletes it. No network, no URL scheme, and
-/// nothing launches Majoor if it isn't running (the script exits early then).
+/// `AgentHookInstaller`), which sends one JSON line per event to Majoor's
+/// Unix socket `~/.majoor/agent.sock` (`AgentBridge`). Claude Code permission
+/// requests and questions keep their connection open until they're answered
+/// here, answered in Claude, or dropped; everything else is fire-and-forget.
+/// No network, no URL scheme, and nothing launches Majoor if it isn't running
+/// (no socket → the script exits at once). JSON files dropped into
+/// `~/.majoor/agent-events/` are still read too (debugging, tests).
 @MainActor
 final class AgentAlertsController: ObservableObject {
     static let shared = AgentAlertsController()
@@ -57,10 +60,44 @@ final class AgentAlertsController: ObservableObject {
         case idle
     }
 
-    /// A permission request the notch can answer (Claude Code, opt-in).
-    struct PendingRequest: Equatable {
-        let req: String
-        let expires: Date
+    /// A Claude Code permission request or question the notch can answer.
+    /// The hook that sent it is blocked on the socket until it's settled.
+    struct Request: Identifiable, Equatable {
+        enum Kind: Equatable { case permission, question }
+
+        struct Question: Equatable, Hashable {
+            struct Option: Equatable, Hashable {
+                let label: String
+                let description: String
+            }
+            let question: String
+            let header: String
+            let options: [Option]
+            let multiSelect: Bool
+        }
+
+        let id: String
+        let sessionID: String
+        let source: Source
+        let kind: Kind
+        let tool: String
+        /// One line: "npm test", "NotchView.swift", the question…
+        let title: String
+        /// What it will do, shown in a mono box: the full command, a diff
+        /// preview, the URL. Empty when the title says it all.
+        let body: String
+        /// "+12 −3" for edits.
+        let diffStats: String?
+        /// "Bash(npm test:*) in this project": what Always allow adds.
+        let alwaysLabel: String?
+        let questions: [Question]
+        let received: Date
+        /// The agent's app was frontmost when it arrived, or you switched to
+        /// it since: no drop-down (you're looking at its own prompt). Still
+        /// listed, and answerable, in the Agents tab.
+        var quiet: Bool
+
+        var project: String?
     }
 
     struct Session: Identifiable, Equatable {
@@ -80,7 +117,6 @@ final class AgentAlertsController: ObservableObject {
         var detail: String = ""
         /// Last tool it used while working.
         var lastTool: String?
-        var pending: PendingRequest?
         /// Hidden from the wing badge until its state changes again.
         var dismissed = false
         var stateSince = Date()
@@ -106,6 +142,8 @@ final class AgentAlertsController: ObservableObject {
     @Published var lastError: String?
     /// Bumped whenever a session newly needs you; the wing badge bounces on it.
     @Published private(set) var bounce = 0
+    /// Answerable requests, oldest first.
+    @Published private(set) var requests: [Request] = []
 
     static let soundKey = "agentAlertSound"
     static let answerKey = "agentAnswerFromNotch"
@@ -121,15 +159,19 @@ final class AgentAlertsController: ObservableObject {
     var workingCount: Int { sessions.filter { $0.state == .working }.count }
     var needsYouCount: Int { sessions.filter(\.needsYou).count }
 
+    /// On by default. Off: requests still show as "Needs you", but the hook
+    /// is released at once and you answer in the agent.
     var answerFromNotch: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.answerKey) }
+        get { UserDefaults.standard.object(forKey: Self.answerKey) as? Bool ?? true }
         set {
             objectWillChange.send()
             UserDefaults.standard.set(newValue, forKey: Self.answerKey)
-            syncAnswerFlag()
-            if !newValue { for i in sessions.indices { sessions[i].pending = nil } }
+            if !newValue { for r in requests { settle(r.id, reply: nil) } }
         }
     }
+
+    /// The request the drop-down shows (and Return / Esc act on).
+    var bannerRequest: Request? { requests.first { !$0.quiet } }
 
     var soundOn: Bool {
         get { UserDefaults.standard.object(forKey: Self.soundKey) as? Bool ?? true }
@@ -145,36 +187,59 @@ final class AgentAlertsController: ObservableObject {
     private let workingMaxAge: TimeInterval = 30 * 60
 
     private var source: DispatchSourceFileSystemObject?
+    private var bridge: AgentBridge?
+    /// Open hook connections and the raw input behind each request.
+    private var connections: [String: AgentBridge.Connection] = [:]
+    private var rawInput: [String: [String: Any]] = [:]
+    private var suggestions: [String: [[String: Any]]] = [:]
+    private var hookWatch: Timer?
     private var pruneTimer: Timer?
     private var activationObserver: NSObjectProtocol?
 
     private init() {}
 
-    private static var majoorDir: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".majoor", isDirectory: true)
+    /// `~/.majoor`, or `$MAJOOR_DIR` (tests run a second build against a
+    /// scratch folder; the hook script honours the same variable).
+    static var majoorDir: URL {
+        if let dir = ProcessInfo.processInfo.environment["MAJOOR_DIR"], !dir.isEmpty {
+            return URL(fileURLWithPath: dir, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".majoor", isDirectory: true)
     }
     static var eventsDir: URL { majoorDir.appendingPathComponent("agent-events", isDirectory: true) }
-    static var answersDir: URL { majoorDir.appendingPathComponent("agent-answers", isDirectory: true) }
-    private static var answerFlag: URL { majoorDir.appendingPathComponent("agent-answer-from-notch") }
+    static var socketURL: URL { majoorDir.appendingPathComponent("agent.sock") }
 
     // MARK: - Lifecycle
 
     func start() {
         let fm = FileManager.default
-        for dir in [Self.eventsDir, Self.answersDir] {
-            try? fm.createDirectory(at: dir, withIntermediateDirectories: true,
-                                    attributes: [.posixPermissions: 0o700])
-            // Anything left from before launch is stale.
-            for file in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [] {
-                try? fm.removeItem(at: file)
-            }
+        try? fm.createDirectory(at: Self.eventsDir, withIntermediateDirectories: true,
+                                attributes: [.posixPermissions: 0o700])
+        // Anything left from before launch is stale.
+        for file in (try? fm.contentsOfDirectory(at: Self.eventsDir, includingPropertiesForKeys: nil)) ?? [] {
+            try? fm.removeItem(at: file)
         }
-        syncAnswerFlag()
+        // v1 leftovers: the file-polling answer folder and opt-in flag.
+        try? fm.removeItem(at: Self.majoorDir.appendingPathComponent("agent-answers"))
+        try? fm.removeItem(at: Self.majoorDir.appendingPathComponent("agent-answer-from-notch"))
+
+        let bridge = AgentBridge(path: Self.socketURL.path) { [weak self] event, connection in
+            guard let self else { connection.reply(nil); return }
+            self.receive(event, connection: connection)
+        }
+        if bridge.start() { self.bridge = bridge } else { lastError = "Couldn't open \(Self.socketURL.path)" }
 
         refreshConnections()
         if connected.values.contains(true) {
             // Keep the installed script in step with this version of Majoor…
-            try? AgentHookInstaller.writeScript()
+            if !AgentHookInstaller.scriptIsCurrent {
+                do {
+                    try AgentHookInstaller.writeScript()
+                    Log.info("Agent alerts: updated the hook script.")
+                } catch {
+                    Log.warn("Agent alerts: couldn't update the hook script: \(error.localizedDescription)")
+                }
+            }
             // …and add any hooks this version listens to that an older one didn't.
             for s in Source.allCases where connected[s] == true && AgentHookInstaller.needsUpgrade(s) {
                 do {
@@ -213,15 +278,11 @@ final class AgentAlertsController: ObservableObject {
         }
     }
 
-    /// The hook script only waits for notch answers while this file exists,
-    /// so turning the setting off (or quitting Majoor) never delays a prompt.
-    private func syncAnswerFlag() {
-        let fm = FileManager.default
-        if answerFromNotch {
-            fm.createFile(atPath: Self.answerFlag.path, contents: Data())
-        } else {
-            try? fm.removeItem(at: Self.answerFlag)
-        }
+    /// Quitting: release every waiting hook so nothing hangs on us.
+    func stop() {
+        for id in Array(connections.keys) { connections.removeValue(forKey: id)?.reply(nil) }
+        bridge?.stop()
+        bridge = nil
     }
 
     // MARK: - Connect / disconnect
@@ -239,6 +300,7 @@ final class AgentAlertsController: ObservableObject {
         do {
             if connected[s] == true {
                 try AgentHookInstaller.uninstall(s)
+                for r in requests where r.source == s { settle(r.id, reply: nil) }
                 sessions.removeAll { $0.source == s }
                 Log.info("Agent alerts: disconnected \(s.name).")
             } else {
@@ -296,35 +358,144 @@ final class AgentAlertsController: ObservableObject {
         id.range(of: "^local_[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil
     }
 
-    /// Answer a pending permission request from the notch. Only reachable
-    /// while "Answer from the notch" is on and the hook is still waiting.
-    func answer(_ s: Session, allow: Bool) {
-        guard answerFromNotch, let pending = s.pending, pending.expires > Date() else { return }
-        let decision: [String: Any] = allow
-            ? ["behavior": "allow"]
-            : ["behavior": "deny", "message": "Denied from the Majoor notch."]
+    // MARK: - Answers
+
+    /// Allow once, or always (adds the rule Claude itself suggested, e.g.
+    /// "Bash(npm test:*)" for this project, or this tool for the session).
+    func allow(_ id: String, always: Bool = false) {
+        guard let r = requests.first(where: { $0.id == id }), r.kind == .permission else { return }
+        var decision: [String: Any] = ["behavior": "allow"]
+        if always, let updates = alwaysUpdates(for: r) { decision["updatedPermissions"] = updates }
+        reply(r, decision: decision, log: always ? "always allowed" : "allowed")
+        update(r.sessionID) { s in
+            s.state = .working
+            s.detail = ""
+        }
+    }
+
+    /// Deny, with your reason passed to Claude (it adapts instead of retrying).
+    func deny(_ id: String, reason: String? = nil) {
+        guard let r = requests.first(where: { $0.id == id }) else { return }
+        let text = reason?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let fallback = r.kind == .question
+            ? "The user dismissed the question from the Majoor notch without answering."
+            : "Denied from the Majoor notch."
+        let decision: [String: Any] = ["behavior": "deny", "message": text.isEmpty ? fallback : text]
+        reply(r, decision: decision, log: "denied")
+        update(r.sessionID) { s in s.dismissed = true }
+    }
+
+    /// Answer an AskUserQuestion: question text → chosen label(s) joined by
+    /// ", ", or your own words. Claude reads it exactly like a terminal answer.
+    func answer(_ id: String, answers: [String: String]) {
+        guard let r = requests.first(where: { $0.id == id }), r.kind == .question else { return }
+        var input = rawInput[id] ?? [:]
+        // Claude Code needs `questions` echoed back alongside `answers`.
+        if input["questions"] == nil { input["questions"] = [] as [Any] }
+        input["answers"] = answers
+        reply(r, decision: ["behavior": "allow", "updatedInput": input], log: "answered")
+        update(r.sessionID) { s in
+            s.state = .working
+            s.detail = ""
+        }
+    }
+
+    /// Release the hook without deciding; Claude's own prompt stays up.
+    func answerInAgent(_ id: String) {
+        guard let r = requests.first(where: { $0.id == id }) else { return }
+        settle(id, reply: nil)
+        if let session = sessions.first(where: { $0.id == r.sessionID }) { open(session) }
+    }
+
+    /// Hide the drop-down for this one (it stays in the Agents tab).
+    func quiet(_ id: String) {
+        guard let i = requests.firstIndex(where: { $0.id == id }) else { return }
+        requests[i].quiet = true
+    }
+
+    /// When the last answer was sent (DEBUG latency logging).
+    private(set) var lastAnswerAt: Date?
+
+    private func reply(_ r: Request, decision: [String: Any], log action: String) {
         let body: [String: Any] = ["hookSpecificOutput": [
             "hookEventName": "PermissionRequest",
             "decision": decision,
         ]]
-        do {
-            let data = try JSONSerialization.data(withJSONObject: body)
-            let url = Self.answersDir.appendingPathComponent("\(pending.req).json")
-            let tmp = Self.answersDir.appendingPathComponent("\(pending.req).tmp")
-            try data.write(to: tmp)
-            _ = try FileManager.default.replaceItemAt(url, withItemAt: tmp)
-            Log.info("Agent alerts: \(allow ? "allowed" : "denied") \(s.lastTool ?? "a tool") from the notch.")
-        } catch {
-            lastError = "Couldn't send the answer: \(error.localizedDescription)"
+        guard let data = try? JSONSerialization.data(withJSONObject: body, options: [.withoutEscapingSlashes]) else {
+            lastError = "Couldn't encode the answer."
             return
         }
-        update(s.id) { session in
-            session.pending = nil
-            if allow {
-                session.state = .working
-                session.detail = ""
-            } else {
-                session.dismissed = true
+        lastAnswerAt = Date()
+        settle(r.id, reply: data)
+        Log.info("Agent alerts: \(action) \(r.tool) from the notch.")
+    }
+
+    /// Closes the request's hook connection (writing `reply`, if any) and
+    /// removes it.
+    private func settle(_ id: String, reply data: Data?) {
+        connections.removeValue(forKey: id)?.reply(data)
+        rawInput.removeValue(forKey: id)
+        suggestions.removeValue(forKey: id)
+        requests.removeAll { $0.id == id }
+        if requests.isEmpty { hookWatch?.invalidate(); hookWatch = nil }
+    }
+
+    private func settleAll(inSession sessionID: String) {
+        for r in requests where r.sessionID == sessionID { settle(r.id, reply: nil) }
+    }
+
+    /// The permission updates Always allow sends: Claude's own suggested
+    /// rules when it gave any (what its "don't ask again" option would add),
+    /// otherwise this tool for the rest of the session.
+    private func alwaysUpdates(for r: Request) -> [[String: Any]]? {
+        let suggested = (suggestions[r.id] ?? []).filter {
+            let type = $0["type"] as? String
+            return type == "addRules" || type == "addDirectories"
+        }
+        if !suggested.isEmpty { return suggested }
+        var rule: [String: Any] = ["toolName": r.tool]
+        // MCP tools never match a rule with content; Bash gets its exact command.
+        if r.tool == "Bash", let cmd = rawInput[r.id]?["command"] as? String, !cmd.isEmpty {
+            rule["ruleContent"] = cmd
+        }
+        return [["type": "addRules", "rules": [rule], "behavior": "allow", "destination": "session"]]
+    }
+
+    static func alwaysLabel(suggestions: [[String: Any]], tool: String, input: [String: Any]) -> String {
+        for s in suggestions where (s["type"] as? String) == "addRules" {
+            let rules = (s["rules"] as? [[String: Any]] ?? []).map { rule -> String in
+                let name = rule["toolName"] as? String ?? tool
+                if let content = rule["ruleContent"] as? String, !content.isEmpty { return "\(name)(\(content))" }
+                return name
+            }
+            guard !rules.isEmpty else { continue }
+            return rules.joined(separator: ", ") + where_(s["destination"] as? String)
+        }
+        for s in suggestions where (s["type"] as? String) == "addDirectories" {
+            let dirs = (s["directories"] as? [String] ?? []).map { URL(fileURLWithPath: $0).lastPathComponent }
+            if !dirs.isEmpty { return "access to " + dirs.joined(separator: ", ") + where_(s["destination"] as? String) }
+        }
+        if tool == "Bash", let cmd = input["command"] as? String { return "Bash(\(firstLine(cmd, limit: 60))) this session" }
+        return "\(tool) this session"
+    }
+
+    private static func where_(_ destination: String?) -> String {
+        switch destination {
+        case "session": return " this session"
+        case "localSettings", "projectSettings": return " in this project"
+        case "userSettings": return " everywhere"
+        default: return ""
+        }
+    }
+
+    /// Drops requests whose hook process is gone (the agent killed it, timed
+    /// it out, or the session was closed).
+    private func watchHooks() {
+        guard hookWatch == nil else { return }
+        hookWatch = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                for (id, c) in self.connections where c.isHookGone { self.settle(id, reply: nil) }
             }
         }
     }
@@ -346,23 +517,36 @@ final class AgentAlertsController: ObservableObject {
         }
     }
 
-    /// Event file: `{"source","event","app","host","req","payload"}` (see the hook script).
-    func handle(_ obj: [String: Any]) {
-        guard let src = (obj["source"] as? String).flatMap(Source.init(rawValue:)),
-              let event = obj["event"] as? String else { return }
-        let req = obj["req"] as? String ?? ""
-
-        if event == "expired" {
-            // The hook stopped waiting; the agent shows its own prompt now.
-            for i in sessions.indices where sessions[i].pending?.req == req { sessions[i].pending = nil }
+    /// One event from the socket. Everything but an answerable request is
+    /// released at once so the agent never waits on us.
+    private func receive(_ obj: [String: Any], connection: AgentBridge.Connection) {
+        let source = (obj["source"] as? String).flatMap(Source.init(rawValue:))
+        let payload = obj["payload"] as? [String: Any] ?? [:]
+        let answerable = source == .claude && obj["event"] as? String == "permission"
+            && answerFromNotch && payload["session_id"] is String
+        guard answerable else {
+            connection.reply(nil)
+            handle(obj)
             return
         }
+        let id = UUID().uuidString
+        connections[id] = connection
+        handle(obj, requestID: id)
+        // `handle` may have decided not to keep it (unparseable input…).
+        if !requests.contains(where: { $0.id == id }) { settle(id, reply: nil) } else { watchHooks() }
+    }
+
+    /// Event: `{"source","event","app","host","pid","payload"}` (see the hook script).
+    func handle(_ obj: [String: Any], requestID: String? = nil) {
+        guard let src = (obj["source"] as? String).flatMap(Source.init(rawValue:)),
+              let event = obj["event"] as? String else { return }
 
         let payload = obj["payload"] as? [String: Any] ?? [:]
         let sessionID = payload["session_id"] as? String ?? "default"
         let id = "\(src.rawValue):\(sessionID)"
 
         if event == "end" {
+            settleAll(inSession: id)
             sessions.removeAll { $0.id == id }
             return
         }
@@ -370,6 +554,7 @@ final class AgentAlertsController: ObservableObject {
         var s = sessions.first { $0.id == id } ?? Session(id: id, source: src)
         let wasNeedingYou = s.needsYou
         let before = s.state
+        var newRequest: Request?
         if let cwd = payload["cwd"] as? String, !cwd.isEmpty { s.cwd = cwd }
         if let app = nonEmpty(obj["app"]) { s.appBundleID = app }
         if let host = nonEmpty(obj["host"]) { s.hostSessionID = host }
@@ -384,25 +569,34 @@ final class AgentAlertsController: ObservableObject {
             s.state = .working
             s.detail = ""
             s.lastTool = nil
-            s.pending = nil
+            settleAll(inSession: id)
         case "tool":
-            // A tool ran, so any prompt it was waiting on got answered.
-            if let tool = nonEmpty(payload["tool_name"]) { s.lastTool = tool }
-            if s.state != .working { s.state = .working; s.detail = "" }
-            s.pending = nil
+            // A tool ran, so the prompt it was waiting on got answered (in the
+            // agent, if it's still listed here).
+            let tool = nonEmpty(payload["tool_name"])
+            if let tool { s.lastTool = tool }
+            if let r = requests.first(where: { $0.sessionID == id && $0.tool == tool }) { settle(r.id, reply: nil) }
+            if !requests.contains(where: { $0.sessionID == id }), s.state != .working { s.state = .working; s.detail = "" }
         case "permission":
             let tool = nonEmpty(payload["tool_name"]) ?? "a tool"
+            let input = payload["tool_input"] as? [String: Any] ?? [:]
             s.lastTool = tool
-            s.state = .needsYou(.permission)
-            s.detail = Self.describe(tool: tool, input: payload["tool_input"] as? [String: Any])
-            s.pending = (src == .claude && answerFromNotch && !req.isEmpty)
-                ? PendingRequest(req: req, expires: Date().addingTimeInterval(TimeInterval(AgentHookInstaller.answerWait)))
-                : nil
+            let isQuestion = tool == "AskUserQuestion"
+            s.state = .needsYou(isQuestion ? .question : .permission)
+            s.detail = isQuestion
+                ? (nonEmpty((input["questions"] as? [[String: Any]])?.first?["question"]) ?? "Has a question for you")
+                : Self.describe(tool: tool, input: input)
+            if let requestID {
+                newRequest = makeRequest(id: requestID, sessionID: id, source: src, tool: tool, input: input,
+                                         suggestions: payload["permission_suggestions"] as? [[String: Any]] ?? [],
+                                         project: s.project, quiet: isFrontmost(s))
+            }
         case "question":
+            // PreToolUse for AskUserQuestion: the PermissionRequest that
+            // follows carries the answerable request.
             let questions = (payload["tool_input"] as? [String: Any])?["questions"] as? [[String: Any]]
             s.state = .needsYou(.question)
             s.detail = nonEmpty(questions?.first?["question"]) ?? "Has a question for you"
-            s.pending = nil
         case "attention":
             let type = payload["notification_type"] as? String
             let message = nonEmpty(payload["message"]) ?? "Needs your attention"
@@ -417,7 +611,7 @@ final class AgentAlertsController: ObservableObject {
         case "stop":
             s.state = .done
             s.detail = Self.firstLine(nonEmpty(payload["last_assistant_message"]) ?? "")
-            s.pending = nil
+            settleAll(inSession: id)
         default:
             return
         }
@@ -426,16 +620,111 @@ final class AgentAlertsController: ObservableObject {
             s.stateSince = Date()
             s.dismissed = false
         }
+        // You're looking at it (its app is frontmost): no badge, no sound.
+        let looking = isFrontmost(s)
+        if looking && s.state != before && (s.needsYou || s.state == .done) {
+            s.dismissed = true
+            if s.state == .done { s.state = .idle }
+        }
         sessions.removeAll { $0.id == id }
         sessions.insert(s, at: 0)
+        if let newRequest {
+            requests.append(newRequest)
+            if !newRequest.quiet && !wasNeedingYou { bounce += 1 }
+        }
 
-        if s.needsYou && !wasNeedingYou {
+        if looking {
+            return
+        } else if s.needsYou && !wasNeedingYou {
             bounce += 1
             play(.needsYou)
             Log.info("Agent alerts: \(src.shortName) needs you in \(s.project ?? "?")")
         } else if s.state == .done && before != .done {
             play(.done)
             Log.info("Agent alerts: \(src.shortName) done in \(s.project ?? "?")")
+        }
+    }
+
+    /// The app this session runs in is the frontmost app right now.
+    private func isFrontmost(_ s: Session) -> Bool {
+        guard let bundleID = s.appBundleID, !bundleID.isEmpty else { return false }
+        return NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID
+    }
+
+    private func makeRequest(id: String, sessionID: String, source: Source, tool: String, input: [String: Any],
+                             suggestions sugg: [[String: Any]], project: String?, quiet: Bool) -> Request? {
+        rawInput[id] = input
+        suggestions[id] = sugg
+        if tool == "AskUserQuestion" {
+            let questions: [Request.Question] = (input["questions"] as? [[String: Any]] ?? []).compactMap { q in
+                guard let text = nonEmpty(q["question"]) else { return nil }
+                let options = (q["options"] as? [[String: Any]] ?? []).compactMap { o -> Request.Question.Option? in
+                    guard let label = nonEmpty(o["label"]) else { return nil }
+                    return .init(label: label, description: (o["description"] as? String) ?? "")
+                }
+                return .init(question: text, header: (q["header"] as? String) ?? "",
+                             options: options, multiSelect: (q["multiSelect"] as? Bool) ?? false)
+            }
+            guard !questions.isEmpty else { return nil }
+            return Request(id: id, sessionID: sessionID, source: source, kind: .question, tool: tool,
+                           title: questions[0].question, body: "", diffStats: nil, alwaysLabel: nil,
+                           questions: questions, received: Date(), quiet: quiet, project: project)
+        }
+        let preview = Self.preview(tool: tool, input: input)
+        return Request(id: id, sessionID: sessionID, source: source, kind: .permission, tool: tool,
+                       title: preview.title, body: preview.body, diffStats: preview.stats,
+                       alwaysLabel: Self.alwaysLabel(suggestions: sugg, tool: tool, input: input),
+                       questions: [], received: Date(), quiet: quiet, project: project)
+    }
+
+    /// Title, mono body and diff stats for a permission card.
+    static func preview(tool: String, input: [String: Any]) -> (title: String, body: String, stats: String?) {
+        func lines(_ s: String) -> [Substring] { s.isEmpty ? [] : s.split(separator: "\n", omittingEmptySubsequences: false) }
+        func clip(_ s: String, _ maxLines: Int = 8, _ maxChars: Int = 600) -> String {
+            var out = lines(s).prefix(maxLines).joined(separator: "\n")
+            if out.count > maxChars { out = String(out.prefix(maxChars)) + "…" }
+            else if lines(s).count > maxLines { out += "\n…" }
+            return out
+        }
+        let file = (input["file_path"] as? String ?? input["notebook_path"] as? String).map {
+            URL(fileURLWithPath: $0).lastPathComponent
+        }
+        switch tool {
+        case "Bash":
+            let cmd = input["command"] as? String ?? ""
+            let desc = (input["description"] as? String).map { firstLine($0, limit: 90) }
+            return (desc ?? "Run a command", clip(cmd), nil)
+        case "Edit":
+            let old = input["old_string"] as? String ?? "", new = input["new_string"] as? String ?? ""
+            let diff = lines(old).map { "- " + $0 } + lines(new).map { "+ " + $0 }
+            return ("Edit \(file ?? "a file")", clip(diff.joined(separator: "\n")),
+                    "+\(lines(new).count) −\(lines(old).count)")
+        case "MultiEdit":
+            let edits = input["edits"] as? [[String: Any]] ?? []
+            var plus = 0, minus = 0
+            var diff: [String] = []
+            for e in edits {
+                let old = lines(e["old_string"] as? String ?? ""), new = lines(e["new_string"] as? String ?? "")
+                minus += old.count; plus += new.count
+                diff += old.map { "- " + $0 } + new.map { "+ " + $0 }
+            }
+            return ("Edit \(file ?? "a file") (\(edits.count) changes)", clip(diff.joined(separator: "\n")), "+\(plus) −\(minus)")
+        case "Write":
+            let content = input["content"] as? String ?? ""
+            return ("Write \(file ?? "a file")", clip(content, 6), "+\(lines(content).count)")
+        case "WebFetch", "WebSearch":
+            let target = input["url"] as? String ?? input["query"] as? String ?? ""
+            return (tool == "WebFetch" ? "Fetch a page" : "Search the web", target, nil)
+        case "ExitPlanMode":
+            return ("Approve the plan", clip(input["plan"] as? String ?? "", 10, 900), nil)
+        default:
+            if let path = input["file_path"] as? String ?? input["path"] as? String {
+                return ("\(tool) \(URL(fileURLWithPath: path).lastPathComponent)", path, nil)
+            }
+            let pretty = describe(tool: tool, input: input)
+            let args = (try? JSONSerialization.data(withJSONObject: input, options: [.sortedKeys, .withoutEscapingSlashes]))
+                .flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            return (pretty, clip(args == "{}" ? "" : args, 4, 300), nil)
         }
     }
 
@@ -450,7 +739,7 @@ final class AgentAlertsController: ObservableObject {
         return t.isEmpty ? nil : t
     }
 
-    private static func firstLine(_ text: String, limit: Int = 160) -> String {
+    static func firstLine(_ text: String, limit: Int = 160) -> String {
         let line = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
         let plain = line.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "`", with: "")
             .trimmingCharacters(in: .whitespaces)
@@ -488,6 +777,10 @@ final class AgentAlertsController: ObservableObject {
     // MARK: - Housekeeping
 
     private func appActivated(_ bundleID: String) {
+        // You went to the agent's app: its own prompt is in front of you, so
+        // the drop-down steps aside (still answerable in the Agents tab).
+        let ids = Set(sessions.filter { $0.appBundleID == bundleID }.map(\.id))
+        for i in requests.indices where ids.contains(requests[i].sessionID) { requests[i].quiet = true }
         // Only finished sessions: a permission prompt still needs an answer.
         let cutoff = Date().addingTimeInterval(-2)
         for i in sessions.indices
@@ -498,12 +791,9 @@ final class AgentAlertsController: ObservableObject {
 
     private func prune() {
         let now = Date()
-        // Expired notch answers: the agent has shown its own prompt by now.
-        for i in sessions.indices where (sessions[i].pending?.expires ?? .distantFuture) < now {
-            sessions[i].pending = nil
-        }
         let before = sessions.count
         sessions.removeAll { s in
+            if requests.contains(where: { $0.sessionID == s.id }) { return false }
             let age = now.timeIntervalSince(s.updated)
             return s.state == .working ? age > workingMaxAge : age > idleMaxAge
         }

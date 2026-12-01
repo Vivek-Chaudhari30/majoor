@@ -56,7 +56,21 @@ final class NotchPanel: NSPanel {
     }
 
     /// Key only while expanded, so text fields (Notes, search) can take typing.
-    override var canBecomeKey: Bool { NotchState.shared.isExpanded || PrompterController.shared.isActive }
+    /// Also while an agent request is showing, so Return / Esc (and the
+    /// reason / answer fields) work once you click into it. Never made key on
+    /// its own: a stray Return meant for another app must not approve anything.
+    override var canBecomeKey: Bool {
+        NotchState.shared.isExpanded || PrompterController.shared.isActive
+            || AgentAlertsController.shared.bannerRequest != nil
+    }
+
+    /// The request Return / Esc act on: the drop-down's, or the first one in
+    /// the Agents tab.
+    private var keyboardRequest: AgentAlertsController.Request? {
+        let agents = AgentAlertsController.shared
+        if NotchState.shared.isExpanded && NotchState.shared.tab == .agents { return agents.requests.first }
+        return agents.bannerRequest
+    }
     override var canBecomeMain: Bool { false }
 
     func show() {
@@ -117,6 +131,16 @@ final class NotchPanel: NSPanel {
             }
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            // Agent request in focus: Return = Allow, Esc = Deny. Text fields
+            // (deny reason, typed answer) handle their own Return.
+            if let self, self.isKeyWindow, !(self.firstResponder is NSTextView),
+               event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
+               let r = self.keyboardRequest {
+                let agents = AgentAlertsController.shared
+                let isReturn = event.keyCode == 36 || event.keyCode == 76   // Return, Enter
+                if isReturn && r.kind == .permission { agents.allow(r.id); return nil }
+                if event.keyCode == 53 { agents.deny(r.id); return nil }            // Escape
+            }
             if event.keyCode == 53, NotchState.shared.isExpanded { // Escape
                 self?.collapse(returnFocus: true)
                 return nil
@@ -173,6 +197,25 @@ final class NotchPanel: NSPanel {
         // While the prompter is up it stays put under the camera: no hover
         // expansion, no screen hopping; it just takes clicks on its controls.
         // Same for a reminder banner: its buttons take clicks directly.
+        if AgentAlertsController.shared.bannerRequest != nil && TodosStore.shared.alerting == nil && !state.isExpanded {
+            // Agent drop-down: its buttons take clicks directly; hovering the
+            // notch band itself still opens the island as usual.
+            let inside = islandRect(margin: 4).contains(mouse)
+            if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
+            let band = NSRect(x: frame.midX - max(state.notchWidth, 180) / 2, y: frame.maxY - state.notchHeight,
+                              width: max(state.notchWidth, 180), height: state.notchHeight + 2)
+            if band.contains(mouse) {
+                if let since = hoverSince {
+                    if Date().timeIntervalSince(since) > 0.25 { expand() }
+                } else {
+                    hoverSince = Date()
+                }
+            } else {
+                hoverSince = nil
+            }
+            outsideSince = nil
+            return
+        }
         if (PrompterController.shared.isActive || TodosStore.shared.alerting != nil) && !state.isExpanded {
             let inside = islandRect(margin: 4).contains(mouse)
             if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }

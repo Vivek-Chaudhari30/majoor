@@ -85,8 +85,16 @@ enum DebugCommands {
         case "onboarding.show": AppActions.shared.showOnboarding()
         case "agents.answermode": AgentAlertsController.shared.answerFromNotch = (arg == "on")
         case "agents.answer":
+            // allow | always | deny | deny=<reason> | answer=<text> (oldest request)
             let c = AgentAlertsController.shared
-            if let s = c.sessions.first(where: { $0.pending != nil }) { c.answer(s, allow: arg == "allow") }
+            guard let r = c.requests.first else { Log.warn("DEBUG agents.answer: nothing pending"); break }
+            if arg == "allow" { c.allow(r.id) }
+            else if arg == "always" { c.allow(r.id, always: true) }
+            else if arg.hasPrefix("deny") { c.deny(r.id, reason: arg.hasPrefix("deny=") ? String(arg.dropFirst(5)) : nil) }
+            else if arg.hasPrefix("answer=") {
+                let text = String(arg.dropFirst(7))
+                c.answer(r.id, answers: Dictionary(uniqueKeysWithValues: r.questions.map { ($0.question, text) }))
+            }
         case "stats.pill": SystemStatsController.shared.showInNotch = (arg == "on")
         case "speak": Task { await Speaker.speak(arg) }
         case "tts.engine": UserDefaults.standard.set(arg, forKey: Speaker.engineKey)   // openai | system

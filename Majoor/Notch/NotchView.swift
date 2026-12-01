@@ -46,6 +46,13 @@ struct NotchView: View {
                             .fill(Color.white.opacity(0.06)))
                         .padding(.top, 6)
                         .transition(.opacity)
+                } else if agents.bannerRequest != nil && notch.tab != .agents {
+                    AgentRequestBanner()
+                        .padding(.vertical, 12)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.white.opacity(0.06)))
+                        .padding(.top, 6)
+                        .transition(.opacity)
                 }
                 expandedContent
                     .padding(.horizontal, 16)
@@ -57,6 +64,11 @@ struct NotchView: View {
                     .padding(.top, 6)
                     .padding(.bottom, 14)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            } else if agents.bannerRequest != nil {
+                AgentRequestBanner()
+                    .padding(.top, 8)
+                    .padding(.bottom, 14)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             } else if prompter.isActive {
                 PrompterView()
                     .padding(.top, 4)
@@ -66,7 +78,9 @@ struct NotchView: View {
         }
         .frame(width: collapsedPanelWidth)
         // A reminder banner widens the island but never squeezes the wings.
-        .frame(minWidth: !notch.isExpanded && todos.alerting != nil ? ReminderBannerView.width + 20 : nil)
+        .frame(minWidth: notch.isExpanded ? nil
+               : todos.alerting != nil ? ReminderBannerView.width + 20
+               : agents.bannerRequest != nil ? AgentRequestBanner.width + 20 : nil)
         .background(
             // Opaque black always (it meets the hardware notch); when expanded a
             // faint theme tint rises from the bottom edge on top of it.
@@ -95,6 +109,7 @@ struct NotchView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: todos.alerting?.id)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: agents.alerts.map(\.id))
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: agents.bannerRequest?.id)
     }
 
     private var islandShape: UnevenRoundedRectangle {
