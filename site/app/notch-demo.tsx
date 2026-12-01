@@ -5,7 +5,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 // A working copy of Majoor's notch island on a fake Mac screen, drawn at the
 // app's own sizes (660pt expanded, 308pt cards) and scaled to fit. Hover the
 // notch (or tap it) to expand; the music really plays, the timer really
-// counts, and ⌃⌥ / "Try voice" runs a voice request that acts on the demo.
+// counts, agents can be answered, and the push-to-talk chord (⌃⌥ unless
+// changed in Assistant → Settings) or "Try voice" runs a voice request that
+// acts on the demo.
 
 // ---------- data ----------
 
@@ -25,9 +27,49 @@ const THEMES = {
 type ThemeKey = keyof typeof THEMES;
 const ON_ACCENT = "#1F1E1C";
 
-type Tab = "Home" | "Assistant" | "Stats" | "Notes" | "Prompter";
-const LEFT_TABS: Tab[] = ["Home", "Assistant", "Stats"];
-const RIGHT_TABS: Tab[] = ["Notes", "Prompter"];
+type Tab = "Home" | "Shelf" | "Assistant" | "Stats" | "Agents" | "Notes" | "Prompter";
+const LEFT_TABS: Tab[] = ["Home", "Shelf", "Assistant", "Stats"];
+const RIGHT_TABS: Tab[] = ["Agents", "Notes", "Prompter"];
+
+// Push-to-talk chords the browser can see (fn never reaches a web page).
+type ModKey = "ControlLeft" | "ControlRight" | "AltLeft" | "AltRight" | "ShiftLeft" | "ShiftRight" | "MetaLeft" | "MetaRight";
+type Chord = { id: string; label: string; name: string; keys: ModKey[][] };
+const CTRL: ModKey[] = ["ControlLeft", "ControlRight"];
+const OPT: ModKey[] = ["AltLeft", "AltRight"];
+const SHIFT: ModKey[] = ["ShiftLeft", "ShiftRight"];
+const CMD: ModKey[] = ["MetaLeft", "MetaRight"];
+const CHORDS: Chord[] = [
+  { id: "ctrl-option", label: "⌃⌥", name: "Control + Option", keys: [CTRL, OPT] },
+  { id: "ctrl-shift", label: "⌃⇧", name: "Control + Shift", keys: [CTRL, SHIFT] },
+  { id: "option-command", label: "⌥⌘", name: "Option + Command", keys: [OPT, CMD] },
+  { id: "ctrl-command", label: "⌃⌘", name: "Control + Command", keys: [CTRL, CMD] },
+  { id: "right-option", label: "Right ⌥", name: "Right Option", keys: [["AltRight"]] },
+  { id: "right-command", label: "Right ⌘", name: "Right Command", keys: [["MetaRight"]] },
+];
+/** Every key of the chord is down and no other modifier is. */
+function chordHeld(c: Chord, down: Set<ModKey>) {
+  if (!c.keys.every((alts) => alts.some((k) => down.has(k)))) return false;
+  const allowed = new Set(c.keys.flat());
+  return [...down].every((k) => allowed.has(k));
+}
+
+type AgentStatus = "needs" | "working" | "done";
+type AgentSession = { id: number; agent: "Claude Code" | "Codex"; project: string; status: AgentStatus; detail: string };
+const AGENTS: AgentSession[] = [
+  { id: 1, agent: "Claude Code", project: "majoor", status: "needs", detail: "Run npm run build?" },
+  { id: 2, agent: "Codex", project: "site", status: "working", detail: "Editing app/page.tsx" },
+  { id: 3, agent: "Claude Code", project: "api", status: "done", detail: "All 42 tests pass." },
+];
+const AGENT_COLOR: Record<AgentStatus, string> = { needs: "#ffb840", working: "#6aa8ff", done: "#59d98c" };
+
+type ShelfItem = { name: string; size: string; kind: string; art: string };
+const SHELF: ShelfItem[] = [
+  { name: "Launch deck.key", size: "18.2 MB", kind: "KEY", art: "linear-gradient(135deg,#6ee7f9,#3b6fd1)" },
+  { name: "hero-shot.png", size: "2.4 MB", kind: "PNG", art: "linear-gradient(135deg,#ffb36b,#f0627a)" },
+  { name: "Invoice-114.pdf", size: "212 KB", kind: "PDF", art: "linear-gradient(135deg,#ff8a70,#c4513b)" },
+  { name: "majoor.vercel.app", size: "Link", kind: "URL", art: "linear-gradient(135deg,#c9a4ff,#7a3bd1)" },
+  { name: "Release notes", size: "Text", kind: "TXT", art: "linear-gradient(135deg,#e5e3df,#a3a19f)" },
+];
 
 type VoicePhase = "idle" | "listening" | "thinking" | "speaking";
 type VoiceLine = { said: string; reply: string; act: "next" | "timer" | "awake" | "toggle" };
@@ -57,7 +99,7 @@ const SCREEN_PT = 1440;
 
 // ---------- component ----------
 
-export function NotchDemo() {
+export function NotchDemo({ version = "" }: { version?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1000);
   const [open, setOpen] = useState(false);
@@ -90,6 +132,24 @@ export function NotchDemo() {
   ]);
   const voiceIdx = useRef(0);
   const voiceTimers = useRef<number[]>([]);
+
+  // Assistant tab
+  const [section, setSection] = useState<AssistantSection>("Voice");
+  const [chord, setChord] = useState<Chord>(CHORDS[0]);
+  const [held, setHeld] = useState(false);
+  const [lastHold, setLastHold] = useState<string | null>(null);
+  const [engine, setEngine] = useState<"OpenAI" | "Mac">("OpenAI");
+  const [speak, setSpeak] = useState(true);
+
+  // Agents tab
+  const [agents, setAgents] = useState<AgentSession[]>(AGENTS);
+  const needsYou = agents.filter((a) => a.status === "needs").length;
+  const answerAgent = useCallback((id: number, allow: boolean) => {
+    setAgents((as) => as.map((a) => (a.id === id ? { ...a, status: "working", detail: allow ? "Running npm run build" : "Told: don't build yet" } : a)));
+    window.setTimeout(() => {
+      setAgents((as) => as.map((a) => (a.id === id ? { ...a, status: "done", detail: allow ? "Build finished in 41 s." : "Waiting for your next prompt." } : a)));
+    }, 2600);
+  }, []);
 
   // ----- layout: draw at design size, scale to the container -----
   useLayoutEffect(() => {
@@ -233,14 +293,71 @@ export function NotchDemo() {
     at(5200, () => setVoice({ phase: "idle", line: null }));
   }, [next, startTimer, startAwake, togglePlay]);
 
-  // Hold ⌃⌥ like the real app.
+  // Hold the chosen chord like the real app. Another key during the hold
+  // cancels it. With Assistant → Settings open, holding it only lights the
+  // test light (the app's Test shortcut), so nothing runs.
+  const testing = open && tab === "Assistant" && section === "Settings";
+  const down = useRef(new Set<ModKey>());
+  const holdStart = useRef<number | null>(null);
+  // Set by a cancel; nothing re-triggers until the chord is let go.
+  const cancelled = useRef(false);
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.ctrlKey && e.altKey && !e.repeat && (e.key === "Control" || e.key === "Alt")) runVoice();
+    const isMod = (c: string): c is ModKey => /^(Control|Alt|Shift|Meta)(Left|Right)$/.test(c);
+    function update() {
+      const on = chordHeld(chord, down.current);
+      const chordDown = chord.keys.every((alts) => alts.some((k) => down.current.has(k)));
+      if (cancelled.current) {
+        if (!chordDown) cancelled.current = false;
+        return;
+      }
+      if (chordDown && !on && holdStart.current === null) {
+        cancelled.current = true;
+        return;
+      }
+      if (on && holdStart.current === null) {
+        holdStart.current = Date.now();
+        setHeld(true);
+        if (!testing) runVoice();
+      } else if (!on && holdStart.current !== null) {
+        const secs = (Date.now() - holdStart.current) / 1000;
+        // Chord keys still down = another modifier joined: someone else's shortcut.
+        if (testing) setLastHold(chordDown ? "Cancelled: another key joined" : secs < 0.15 ? "Too short: hold a little longer" : `Works: held ${secs.toFixed(1)} s`);
+        cancelled.current = chordDown;
+        holdStart.current = null;
+        setHeld(false);
+      }
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [runVoice]);
+    function onDown(e: KeyboardEvent) {
+      if (e.repeat) return;
+      if (isMod(e.code)) down.current.add(e.code);
+      else if (holdStart.current !== null) {
+        if (testing) setLastHold("Cancelled: another key joined");
+        cancelled.current = true;
+        holdStart.current = null;
+        setHeld(false);
+        return;
+      }
+      update();
+    }
+    function onUp(e: KeyboardEvent) {
+      if (isMod(e.code)) down.current.delete(e.code);
+      update();
+    }
+    function reset() {
+      down.current.clear();
+      cancelled.current = false;
+      holdStart.current = null;
+      setHeld(false);
+    }
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", reset);
+    };
+  }, [chord, testing, runVoice]);
   useEffect(() => () => voiceTimers.current.forEach((t) => window.clearTimeout(t)), []);
 
   // ----- hover / tap -----
@@ -338,15 +455,15 @@ export function NotchDemo() {
               <div className="flex items-center" style={{ height: BAND_H, paddingInline: open ? 16 : 12 }}>
                 {open ? (
                   <>
-                    <div className="flex flex-1 items-center gap-1">
+                    <div className="flex flex-1 items-center gap-[3px]">
                       {LEFT_TABS.map((t) => (
                         <TabButton key={t} t={t} active={tab === t} accent={T.accent} onClick={() => setTab(t)} />
                       ))}
                     </div>
                     <div style={{ width: NOTCH_W - 40 }} />
-                    <div className="flex flex-1 items-center justify-end gap-1">
+                    <div className="flex flex-1 items-center justify-end gap-[3px]">
                       {RIGHT_TABS.map((t) => (
-                        <TabButton key={t} t={t} active={tab === t} accent={T.accent} onClick={() => setTab(t)} />
+                        <TabButton key={t} t={t} active={tab === t} accent={T.accent} dot={t === "Agents" && needsYou > 0} onClick={() => setTab(t)} />
                       ))}
                     </div>
                   </>
@@ -373,6 +490,12 @@ export function NotchDemo() {
                         </span>
                       ) : (
                         <>
+                          {needsYou > 0 && (
+                            <span className="flex shrink-0 items-center gap-1 rounded-full px-1.5 py-[1px] text-[10px] font-bold text-black" style={{ background: AGENT_COLOR.needs }} title="An agent needs you">
+                              <Icon name="sparkles" className="h-[9px] w-[9px]" />
+                              {needsYou}
+                            </span>
+                          )}
                           {recording && <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-red-500" title="Recording mode" />}
                           {timerEnd && <span className="font-mono tabular-nums text-[#7ee0a1]">{fmt(timerLeft)}</span>}
                           {awakeUntil && <Icon name="cup" className="h-[14px] w-[14px] shrink-0 text-[#f5a25d]" />}
@@ -433,13 +556,27 @@ export function NotchDemo() {
                             </div>
                           </Card>
                           <div className="flex flex-col gap-1.5 px-1">
-                            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-white/35">Agents</div>
-                            <div className="flex items-center gap-2 rounded-xl bg-white/[0.06] px-2.5 py-2 text-[11.5px]">
-                              <span className="h-2 w-2 rounded-full bg-[#59d98c]" />
-                              <span className="font-semibold">Claude Code</span>
-                              <span className="text-white/50">is done</span>
-                              <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold">Open</span>
-                            </div>
+                            <button type="button" onClick={() => setTab("Agents")} className="text-left text-[10.5px] font-semibold uppercase tracking-wider text-white/35 hover:text-white/60">
+                              Agents ›
+                            </button>
+                            {(() => {
+                              const a = agents.find((x) => x.status === "needs") ?? agents.find((x) => x.status === "working") ?? agents[0];
+                              return (
+                                <div className="flex items-center gap-2 rounded-xl bg-white/[0.06] px-2.5 py-2 text-[11.5px]">
+                                  <span className="h-2 w-2 rounded-full" style={{ background: AGENT_COLOR[a.status] }} />
+                                  <span className="font-semibold">{a.agent}</span>
+                                  <span className="truncate text-white/50">{a.status === "needs" ? "needs you" : a.status === "working" ? "is working" : "is done"}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setTab("Agents")}
+                                    className="ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                    style={{ background: a.status === "needs" ? AGENT_COLOR.needs : "rgba(255,255,255,0.1)", color: a.status === "needs" ? "#000" : "#fff" }}
+                                  >
+                                    {a.status === "needs" ? "Answer" : "Open"}
+                                  </button>
+                                </div>
+                              );
+                            })()}
                           </div>
                         </div>
                         <div className="flex flex-col gap-3">
@@ -482,13 +619,34 @@ export function NotchDemo() {
                               }}
                             />
                           ))}
-                          <span className="ml-1 text-[10.5px] font-semibold text-white/40">v1.5.0</span>
+                          {version && <span className="ml-1 text-[10.5px] font-semibold text-white/40">{version}</span>}
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {tab === "Assistant" && <AssistantTab history={history} />}
+                  {tab === "Shelf" && <ShelfTab accent={T.accent} />}
+                  {tab === "Agents" && <AgentsTab agents={agents} onAnswer={answerAgent} />}
+                  {tab === "Assistant" && (
+                    <AssistantTab
+                      history={history}
+                      onClearHistory={() => setHistory([])}
+                      section={section}
+                      onSection={setSection}
+                      accent={T.accent}
+                      chord={chord}
+                      onChord={(c) => {
+                        setChord(c);
+                        setLastHold(null);
+                      }}
+                      held={held}
+                      lastHold={lastHold}
+                      engine={engine}
+                      onEngine={setEngine}
+                      speak={speak}
+                      onSpeak={() => setSpeak((s) => !s)}
+                    />
+                  )}
                   {tab === "Stats" && <StatsTab stats={stats} show={showStats} onShow={() => setShowStats((s) => !s)} accent={T.accent} />}
                   {tab === "Notes" && <NotesTab accent={T.accent} />}
                   {tab === "Prompter" && (
@@ -528,7 +686,7 @@ export function NotchDemo() {
         >
           <Icon name="mic" className="h-4 w-4" />
           <span>Try voice</span>
-          <kbd className="hidden rounded-md bg-white/15 px-1.5 py-0.5 font-mono text-[10.5px] sm:inline">⌃⌥</kbd>
+          <kbd className="hidden rounded-md bg-white/15 px-1.5 py-0.5 font-mono text-[10.5px] sm:inline">{chord.label}</kbd>
         </button>
       </div>
 
@@ -536,7 +694,7 @@ export function NotchDemo() {
         <svg viewBox="0 0 40 30" className="h-6 w-8 -scale-y-100 text-fg/40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <path d="M3 5c8 14 20 19 33 17M30 15l6 7-8 3" />
         </svg>
-        Psst… hover the notch. Play a song, start a timer, or hold ⌃⌥.
+        Psst… hover the notch. Play a song, answer an agent, or hold {chord.label}.
       </p>
     </div>
   );
@@ -548,8 +706,8 @@ function Card({ children }: { children: React.ReactNode }) {
   return <div className="rounded-[14px] bg-white/[0.06] p-3">{children}</div>;
 }
 
-function TabButton({ t, active, accent, onClick }: { t: Tab; active: boolean; accent: string; onClick: () => void }) {
-  const icon = { Home: "grid", Assistant: "mic", Stats: "gauge", Notes: "note", Prompter: "lines" }[t];
+function TabButton({ t, active, accent, dot, onClick }: { t: Tab; active: boolean; accent: string; dot?: boolean; onClick: () => void }) {
+  const icon = { Home: "grid", Shelf: "tray", Assistant: "person", Stats: "gauge", Agents: "sparkles", Notes: "note", Prompter: "lines" }[t];
   return (
     <button
       type="button"
@@ -557,12 +715,147 @@ function TabButton({ t, active, accent, onClick }: { t: Tab; active: boolean; ac
         e.stopPropagation();
         onClick();
       }}
-      className="flex items-center gap-1 rounded-full px-[9px] py-1 text-[11px] font-semibold transition-colors"
+      className="relative flex shrink-0 items-center gap-[3px] rounded-full px-[7px] py-1 text-[10.5px] font-semibold transition-colors"
       style={{ background: active ? accent : "rgba(255,255,255,0.08)", color: active ? ON_ACCENT : "rgba(255,255,255,0.7)" }}
     >
-      <Icon name={icon} className="h-[11px] w-[11px]" />
+      <Icon name={icon} className="h-[10px] w-[10px]" />
       {t}
+      {dot && <span className="absolute -right-[1px] -top-[1px] h-[6px] w-[6px] rounded-full ring-1 ring-black" style={{ background: AGENT_COLOR.needs }} />}
     </button>
+  );
+}
+
+function Switch({ on, onClick, label, color }: { on: boolean; onClick: () => void; label: string; color: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onClick}
+      className="relative h-[17px] w-[30px] shrink-0 rounded-full transition-colors"
+      style={{ background: on ? color : "rgba(255,255,255,0.15)" }}
+    >
+      <span className="absolute top-[2px] h-[13px] w-[13px] rounded-full transition-all" style={{ left: on ? 15 : 2, background: on ? ON_ACCENT : "rgba(255,255,255,0.8)" }} />
+    </button>
+  );
+}
+
+function ShelfTab({ accent }: { accent: string }) {
+  const [items, setItems] = useState(SHELF);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [sent, setSent] = useState<string | null>(null);
+  const toggle = (n: string) => setSel((s) => (s.has(n) ? new Set([...s].filter((x) => x !== n)) : new Set([...s, n])));
+  const flash = (m: string) => {
+    setSent(m);
+    window.setTimeout(() => setSent(null), 1600);
+  };
+  return (
+    <Card>
+      <div className="mb-2.5 flex items-center gap-1.5">
+        <Icon name="tray" className="h-3.5 w-3.5" />
+        <span className="text-[13px] font-bold">Shelf</span>
+        <span className="text-[11px] text-white/45">{items.length} items · kept 1 day</span>
+        <div className="ml-auto flex items-center gap-1.5">
+          {sent && <span className="pop text-[10.5px] font-semibold text-[#7ee0a1]">{sent}</span>}
+          <Chip icon="airdrop" accent={accent} onClick={() => flash(sel.size ? `AirDropped ${sel.size}` : "AirDropped all")}>
+            {sel.size ? `AirDrop ${sel.size}` : "AirDrop all"}
+          </Chip>
+          {sel.size > 0 && (
+            <Chip
+              icon="x"
+              accent={accent}
+              onClick={() => {
+                setItems((is) => is.filter((i) => !sel.has(i.name)));
+                setSel(new Set());
+              }}
+            >
+              Remove
+            </Chip>
+          )}
+        </div>
+      </div>
+      <div className="grid grid-cols-5 gap-2">
+        {items.map((i) => (
+          <button
+            key={i.name}
+            type="button"
+            onClick={() => toggle(i.name)}
+            className="flex flex-col items-center gap-1 rounded-xl p-1.5 text-center transition"
+            style={{ background: sel.has(i.name) ? "rgba(255,255,255,0.12)" : "transparent", boxShadow: sel.has(i.name) ? `inset 0 0 0 1.5px ${accent}` : "none" }}
+          >
+            <span className="relative flex h-[54px] w-[46px] items-end justify-center rounded-[8px] pb-1 text-[8.5px] font-black tracking-wide text-white/90 shadow-[0_6px_12px_-6px_rgba(0,0,0,0.8)]" style={{ background: i.art }}>
+              {i.kind}
+            </span>
+            <span className="w-full truncate text-[10.5px] font-semibold">{i.name}</span>
+            <span className="text-[9.5px] text-white/40">{i.size}</span>
+          </button>
+        ))}
+        {items.length === 0 && <div className="col-span-5 py-6 text-center text-[11.5px] text-white/45">Empty. Drag files onto the notch to park them here.</div>}
+      </div>
+      <div className="mt-2.5 rounded-xl border border-dashed border-white/15 py-2 text-center text-[10.5px] text-white/40">
+        Drop files, images, links or text on the notch · drag them back out, AirDrop or Quick Look
+      </div>
+    </Card>
+  );
+}
+
+function AgentsTab({ agents, onAnswer }: { agents: AgentSession[]; onAnswer: (id: number, allow: boolean) => void }) {
+  const groups: [AgentStatus, string][] = [
+    ["needs", "Needs you"],
+    ["working", "Working"],
+    ["done", "Done"],
+  ];
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-3 gap-2.5">
+        {groups.map(([status, title]) => (
+          <Card key={status}>
+            <div className="mb-2 flex items-center gap-1.5 text-[11.5px] font-bold" style={{ color: AGENT_COLOR[status] }}>
+              <span className="h-2 w-2 rounded-full" style={{ background: AGENT_COLOR[status] }} />
+              {title}
+            </div>
+            <div className="flex min-h-[96px] flex-col gap-1.5">
+              {agents
+                .filter((a) => a.status === status)
+                .map((a) => (
+                  <div key={a.id} className="pop rounded-xl bg-white/[0.06] px-2.5 py-2">
+                    <div className="flex items-center gap-1 text-[11.5px] font-semibold">
+                      {a.agent}
+                      <span className="font-normal text-white/40">· {a.project}</span>
+                    </div>
+                    <div className="mt-0.5 text-[10.5px] text-white/60">{a.detail}</div>
+                    {a.status === "needs" && (
+                      <div className="mt-1.5 flex gap-1">
+                        <button type="button" onClick={() => onAnswer(a.id, true)} className="rounded-full bg-[#59d98c] px-2.5 py-0.5 text-[10.5px] font-bold text-black active:scale-95">
+                          Allow
+                        </button>
+                        <button type="button" onClick={() => onAnswer(a.id, false)} className="rounded-full bg-[#ff6b6b] px-2.5 py-0.5 text-[10.5px] font-bold text-black active:scale-95">
+                          Deny
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              {!agents.some((a) => a.status === status) && <div className="py-3 text-center text-[10.5px] text-white/30">Nothing here</div>}
+            </div>
+          </Card>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 px-1 text-[10.5px] text-white/45">
+        <span>Claude Code · Codex</span>
+        <span className="ml-auto">Claude 5h</span>
+        <span className="h-1.5 w-16 rounded-full bg-white/10">
+          <span className="block h-1.5 w-[42%] rounded-full bg-[#6aa8ff]" />
+        </span>
+        <span>42%</span>
+        <span>Week</span>
+        <span className="h-1.5 w-16 rounded-full bg-white/10">
+          <span className="block h-1.5 w-[18%] rounded-full bg-[#6aa8ff]" />
+        </span>
+        <span>18%</span>
+      </div>
+    </div>
   );
 }
 
@@ -762,24 +1055,154 @@ function AwakeCard({
   );
 }
 
-function AssistantTab({ history }: { history: { said: string; when: string }[] }) {
+type AssistantSection = "Voice" | "Clipboard" | "Settings";
+
+function AssistantTab({
+  history,
+  onClearHistory,
+  section,
+  onSection,
+  accent,
+  chord,
+  onChord,
+  held,
+  lastHold,
+  engine,
+  onEngine,
+  speak,
+  onSpeak,
+}: {
+  history: { said: string; when: string }[];
+  onClearHistory: () => void;
+  section: AssistantSection;
+  onSection: (s: AssistantSection) => void;
+  accent: string;
+  chord: Chord;
+  onChord: (c: Chord) => void;
+  held: boolean;
+  lastHold: string | null;
+  engine: "OpenAI" | "Mac";
+  onEngine: (e: "OpenAI" | "Mac") => void;
+  speak: boolean;
+  onSpeak: () => void;
+}) {
   const clips = ["brew install xcodegen", "https://github.com/Vivek-Chaudhari30/my_majoor", "Meeting moved to Thursday 3pm", "#E2664B"];
   const [copied, setCopied] = useState<string | null>(null);
+  const sections: [AssistantSection, string][] = [
+    ["Voice", "mic"],
+    ["Clipboard", "clipboard"],
+    ["Settings", "sliders"],
+  ];
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Card>
-        <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold">
-          <Icon name="mic" className="h-3.5 w-3.5" /> Voice
+    <div className="flex flex-col gap-2">
+      <div className="mx-auto flex gap-0.5 rounded-full bg-white/[0.08] p-0.5">
+        {sections.map(([s, icon]) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => onSection(s)}
+            className="flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[10.5px] font-semibold transition-colors"
+            style={{ background: section === s ? accent : "transparent", color: section === s ? ON_ACCENT : "rgba(255,255,255,0.7)" }}
+          >
+            <Icon name={icon} className="h-[10px] w-[10px]" />
+            {s}
+          </button>
+        ))}
+      </div>
+
+      {section === "Voice" && (
+        <Card>
+          <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold">
+            <Icon name="mic" className="h-3.5 w-3.5" /> Voice
+            <span className="ml-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-semibold text-white/70">{engine === "OpenAI" ? "Marin" : "Mac voice"}</span>
+          </div>
+          <ul className="space-y-1">
+            {history.map((h, i) => (
+              <li key={`${h.said}-${i}`} className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-[11.5px] ${i === 0 ? "bg-white/[0.07]" : ""}`}>
+                <span className="truncate">“{h.said}”</span>
+                <span className="ml-2 shrink-0 text-[10px] text-white/40">{h.when}</span>
+              </li>
+            ))}
+            {history.length === 0 && <li className="py-4 text-center text-[11.5px] text-white/45">Hold {chord.label} and ask something. Every request shows up here.</li>}
+          </ul>
+        </Card>
+      )}
+
+      {section === "Settings" && (
+        <div className="grid grid-cols-2 gap-3">
+          <Card>
+            <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold text-white/80">
+              <Icon name="keyboard" className="h-3.5 w-3.5" /> Push to talk
+            </div>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="rounded-md bg-white/10 px-2 py-0.5 text-[14px] font-semibold">{chord.label}</span>
+              <span className="text-[11px] font-medium text-white/80">Hold {chord.name}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {CHORDS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onChord(c)}
+                  className="rounded-full py-1 text-[10.5px] font-semibold transition active:scale-95"
+                  style={{ background: c.id === chord.id ? accent : "rgba(255,255,255,0.08)", color: c.id === chord.id ? ON_ACCENT : "rgba(255,255,255,0.8)" }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex items-center gap-2 text-[10.5px] text-white/65">
+              <span
+                className="h-[9px] w-[9px] shrink-0 rounded-full transition"
+                style={{ background: held ? "#59d98c" : "rgba(255,255,255,0.18)", boxShadow: held ? "0 0 6px #59d98c" : "none" }}
+              />
+              {held ? "Held…" : lastHold ?? `Hold ${chord.label} to test it`}
+            </div>
+            <div className="mt-1.5 text-[9.5px] leading-snug text-white/40">The app also has fn and Record… for any modifier-only chord.</div>
+          </Card>
+          <Card>
+            <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold text-white/80">
+              <Icon name="speaker" className="h-3.5 w-3.5" /> Replies
+            </div>
+            <div className="flex flex-col gap-2 text-[11px] font-medium">
+              <div className="flex items-center justify-between">
+                Engine
+                <div className="flex gap-1">
+                  {(["OpenAI", "Mac"] as const).map((e) => (
+                    <button
+                      key={e}
+                      type="button"
+                      onClick={() => onEngine(e)}
+                      className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+                      style={{ background: engine === e ? accent : "rgba(255,255,255,0.08)", color: engine === e ? ON_ACCENT : "rgba(255,255,255,0.8)" }}
+                    >
+                      {e}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                Voice
+                <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10.5px] font-semibold" style={{ opacity: engine === "OpenAI" ? 1 : 0.4 }}>
+                  Marin ▾
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                Speak replies
+                <Switch on={speak} onClick={onSpeak} label="Speak replies" color={accent} />
+              </div>
+              <div className="flex items-center justify-between border-t border-white/[0.08] pt-2">
+                Voice history
+                <button type="button" onClick={onClearHistory} className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10.5px] font-semibold hover:bg-white/[0.14]">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </Card>
         </div>
-        <ul className="space-y-1">
-          {history.map((h, i) => (
-            <li key={`${h.said}-${i}`} className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-[11.5px] ${i === 0 ? "bg-white/[0.07]" : ""}`}>
-              <span className="truncate">“{h.said}”</span>
-              <span className="ml-2 shrink-0 text-[10px] text-white/40">{h.when}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      )}
+
+      {section === "Clipboard" && (
       <Card>
         <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold">
           <Icon name="clipboard" className="h-3.5 w-3.5" /> Clipboard
@@ -803,6 +1226,7 @@ function AssistantTab({ history }: { history: { said: string; when: string }[] }
           ))}
         </ul>
       </Card>
+      )}
     </div>
   );
 }
@@ -1030,6 +1454,13 @@ const PATHS: Record<string, string> = {
   power: "M12 3v8m6.4-4.4a8 8 0 1 1-12.8 0",
   sparkles: "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Zm7 11 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z",
   check: "m5 12 5 5 9-10",
+  tray: "M3 13h5l1.5 2.5h5L16 13h5M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5l2-8Z",
+  person: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0M17 7.5a4 4 0 0 1 0 5M19.5 5a7.5 7.5 0 0 1 0 10",
+  sliders: "M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4M8 15v4",
+  keyboard: "M3 6h18v12H3V6Zm4 4h.01M11 10h.01M15 10h.01M7 14h10",
+  speaker: "M4 9h4l5-4v14l-5-4H4V9Zm13 0a4 4 0 0 1 0 6",
+  airdrop: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-4 4a6 6 0 1 1 8 0M5 20a10 10 0 1 1 14 0",
+  x: "M6 6l12 12M18 6 6 18",
   play: "M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z",
   pause: "M6 4h4v16H6V4Zm8 0h4v16h-4V4Z",
   forward: "M3 5.5v13a1 1 0 0 0 1.5.86L12 15v3.5a1 1 0 0 0 1.5.86l9-6.5a1 1 0 0 0 0-1.72l-9-6.5A1 1 0 0 0 12 5.5V9L4.5 4.64A1 1 0 0 0 3 5.5Z",

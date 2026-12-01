@@ -34,7 +34,7 @@ const SPOKES: { href: string; title: string; body: string }[] = [
 
 const MORE: [string, string][] = [
   ["Now playing", "Album art, seekable progress and play, pause, next and previous for Spotify and Apple Music. Radio stream titles show too."],
-  ["Clipboard history", "Your last 30 copies in the Recents tab, with pinning and click-to-paste. Password-manager and concealed copies are skipped."],
+  ["Clipboard history", "Your last 30 copies in the Assistant tab (Clipboard), with pinning and click-to-paste. Password-manager and concealed copies are skipped."],
   ["Quick notes", "A searchable scratchpad. Press ▶ on any note to play it in the teleprompter."],
   ["To-dos & reminders", "Tick items off and pick Remind me in 15 minutes up to tomorrow 9 AM. When it's due, an alert drops out of the notch with Done and Snooze."],
   ["Timers & Pomodoro", "Countdowns and focus cycles with a chime and a Time's up alert."],
@@ -53,7 +53,7 @@ export default function FeaturesPage() {
       title="Everything Majoor does."
       lead={
         <>
-          Majoor turns the MacBook notch into a small island of tools. Hover it and it opens into tabs: Home, Shelf, Recents, Stats, Agents,
+          Majoor turns the MacBook notch into a small island of tools. Hover it and it opens into tabs: Home, Shelf, Assistant, Stats, Agents,
           Notes and Prompter. Everything below is in the same free download.
         </>
       }

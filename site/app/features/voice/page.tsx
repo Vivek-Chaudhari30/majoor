@@ -108,7 +108,7 @@ export default function VoicePage() {
 
       <h2>Pick a voice</h2>
       <p>
-        The Recents tab has a voice picker with 13 OpenAI voices (Marin and Cedar first) plus your Mac&apos;s own voice for offline use.
+        The Assistant tab has a voice picker with 13 OpenAI voices (Marin and Cedar first) plus your Mac&apos;s own voice for offline use.
         Choosing one plays a short sample.
       </p>
 
@@ -118,9 +118,14 @@ export default function VoicePage() {
         It&apos;s a modifier-only shortcut that almost no app uses, and you can hold it with one hand. Majoor needs Accessibility access to see
         it. If the shortcut stops working after an update, re-grant Accessibility in System Settings.
       </p>
+      <h3>Can I use a different shortcut?</h3>
+      <p>
+        Yes. Open the notch, go to Assistant → Settings and pick ⌃⇧, ⌥⌘, ⌃⌘, Right ⌥, Right ⌘ or fn, or press Record… and hold any
+        modifier-only chord. Test shortcut lights up while you hold it, without sending anything.
+      </p>
       <h3>Can I see what I asked before?</h3>
       <p>
-        Yes. Every request is logged locally in the Recents tab: what you said, what Majoor did and what it replied. The log lives in{" "}
+        Yes. Every request is logged locally in the Assistant tab (Voice): what you said, what Majoor did and what it replied. The log lives in{" "}
         <code>~/.majoor/voice-history.json</code>.
       </p>
       <h3>Is this like Siri?</h3>

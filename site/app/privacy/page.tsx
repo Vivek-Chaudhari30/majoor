@@ -88,7 +88,9 @@ export default function PrivacyPage() {
       <h2 id="website">This website</h2>
       <p>
         majoor.vercel.app is hosted on Vercel. It sets no cookies and runs no analytics. It reads the latest release from the GitHub API on the
-        server, so your browser doesn&apos;t contact GitHub until you click Download. Vercel keeps standard server logs.
+        server, so your browser doesn&apos;t contact GitHub until you click Download. Vercel keeps standard server logs. The Spotify player
+        under the demo loads only when you click it; after that it&apos;s Spotify&apos;s player, with Spotify&apos;s own cookies and
+        privacy policy.
       </p>
 
       <Callout>
