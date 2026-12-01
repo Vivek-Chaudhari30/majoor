@@ -4,6 +4,7 @@ import { Reveal } from "./reveal";
 import { ThemeToggle } from "./theme-toggle";
 
 const GITHUB_REPO = "Vivek-Chaudhari30/my_majoor";
+const SITE_URL = "https://majoor.vercel.app";
 
 type Release = {
   tag_name: string;
@@ -38,15 +39,20 @@ export default async function Home() {
   const downloadUrl = primary?.browser_download_url ?? `https://github.com/${GITHUB_REPO}/releases/latest`;
   const version = release?.tag_name ?? "latest";
   const releasesUrl = release?.html_url ?? `https://github.com/${GITHUB_REPO}/releases`;
+  const jsonLd = buildJsonLd({ downloadUrl, softwareVersion: release?.tag_name.replace(/^v/, "") });
 
   return (
     <div className="relative min-h-screen overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       {/* nav */}
       <header className="sticky top-0 z-30 bg-bg/80 backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <a href="#" className="flex items-center gap-2.5">
-              <Image src="/icon.svg" alt="" width={34} height={34} className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
+              <Image src="/icon.svg" alt="Majoor app icon: a black notch with a glowing blue dot" width={34} height={34} className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
               <span className="text-[19px] font-bold tracking-tight">Majoor</span>
             </a>
             <a
@@ -166,7 +172,7 @@ export default async function Home() {
           </div>
           <Reveal className="mx-auto mt-14 max-w-xl">
             <figure className="flex flex-col items-center gap-4">
-              <Image src="/screens/pill.png" alt="Closed notch showing the song playing and CPU / RAM" width={908} height={64} className="float h-auto w-full" />
+              <Image src="/screens/pill.png" alt="Majoor's closed notch on a MacBook, showing the song that's playing on the left and live CPU and RAM usage on the right" width={908} height={64} className="float h-auto w-full" />
               <figcaption className="text-center text-[15px] text-fg/55">
                 <span className="font-bold text-fg">Always show CPU and RAM.</span> One switch puts a live readout on the closed notch.
               </figcaption>
@@ -251,10 +257,31 @@ export default async function Home() {
           </ol>
         </section>
 
+        {/* faq */}
+        <section id="faq" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pt-32 sm:px-6 sm:pt-40">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <p className="font-hand text-[26px] text-accent">fair questions</p>
+            <h2 className="mt-1 text-[40px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[64px]">Asked and answered.</h2>
+          </Reveal>
+          <div className="mx-auto mt-14 flex max-w-3xl flex-col gap-3">
+            {FAQS.map((f, i) => (
+              <Reveal key={f.q} delay={i * 60}>
+                <details className="group rounded-[24px] bg-surface px-6 py-5 sm:px-7" open={i === 0}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-bold tracking-tight [&::-webkit-details-marker]:hidden">
+                    <h3>{f.q}</h3>
+                    <span aria-hidden className="text-[22px] leading-none text-fg/40 transition-transform duration-300 group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-3 text-[15px] leading-relaxed text-fg/60">{f.a}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
         {/* final cta */}
         <section className="flex flex-col items-center px-4 pb-20 pt-32 text-center sm:pt-40">
           <Reveal className="flex flex-col items-center">
-            <Image src="/icon.svg" alt="" width={88} height={88} className="float rounded-[22px] shadow-[0_24px_40px_-16px_rgba(0,0,0,0.45)]" />
+            <Image src="/icon.svg" alt="Majoor app icon: a black notch with a glowing blue dot" width={88} height={88} className="float rounded-[22px] shadow-[0_24px_40px_-16px_rgba(0,0,0,0.45)]" />
             <h2 className="mt-8 text-[40px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[64px]">Give your notch a job.</h2>
             <a href={downloadUrl} className="btn-ink mt-9 inline-flex h-[52px] items-center gap-2.5 rounded-2xl px-6 text-[16px] font-semibold">
               <AppleIcon className="h-[18px] w-[18px]" />
@@ -418,13 +445,90 @@ const FEATURES: Feature[] = [
   { title: ["Recording", "mode"], body: "Hidden from screen shares, with a take timer.", icon: bigIcon("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 6a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z") },
   { title: ["Push-to-talk", "voice"], body: "Hold ⌃⌥, ask, and it gets done.", icon: bigIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3") },
   { title: ["Three", "themes"], body: "Graphite, Coral and Sky accents.", icon: bigIcon("M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1 3.7c.6.4.4 2.3-3 2.3ZM7.5 11.5h.01M10 7.5h.01M15 7.5h.01") },
-  { title: ["Free &", "open source"], body: "MIT licensed. Nothing leaves your Mac.", icon: bigIcon("M13 2 4 14h7l-1 8 9-12h-7l1-8Z"), circle: true },
+  { title: ["Free &", "open source"], body: "MIT licensed. Only voice requests leave your Mac.", icon: bigIcon("M13 2 4 14h7l-1 8 9-12h-7l1-8Z"), circle: true },
 ];
 
 const SCREENS = [
-  { src: "/screens/home.png", w: 1320, h: 754, title: "Home", alt: "Home tab with now playing, next meeting, timer and Keep Awake", caption: "Now playing, your next meeting, timers and Keep Awake in one glance." },
-  { src: "/screens/stats.png", w: 1320, h: 850, title: "Stats", alt: "Stats tab with live CPU, memory, GPU, network, disk and battery", caption: "Live CPU per core, memory pressure, GPU, network, disk and battery health." },
+  { src: "/screens/home.png", w: 1320, h: 754, title: "Home", alt: "Majoor's expanded notch on the Home tab: now playing with album art and controls, the next meeting with a Join button, a timer and the Keep Awake switch", caption: "Now playing, your next meeting, timers and Keep Awake in one glance." },
+  { src: "/screens/stats.png", w: 1320, h: 850, title: "Stats", alt: "Majoor's expanded notch on the Stats tab: live per-core CPU, memory pressure, GPU, network, disk and battery health", caption: "Live CPU per core, memory pressure, GPU, network, disk and battery health." },
 ];
+
+// Shown on the page and mirrored into the FAQPage JSON-LD, so keep them plain text.
+const FAQS: { q: string; a: string }[] = [
+  {
+    q: "Is Majoor really free?",
+    a: "Yes. Majoor is free and open source under the MIT license. There's no paid tier, no trial and no account. The only thing that can cost money is voice, which uses your own OpenAI key.",
+  },
+  {
+    q: "Does it work on Intel Macs?",
+    a: "Yes. Release builds are universal (Apple Silicon and Intel) and need macOS 14 or later. Intel Macs don't have a notch, so Majoor draws its own island at the top of the screen, as tall as the menu bar. It's mainly tested on an Apple Silicon MacBook Air with a notch.",
+  },
+  {
+    q: "Does voice need an API key?",
+    a: "Only voice does. Hold ⌃⌥ uses your own OpenAI key: Whisper turns speech into text and gpt-4o-mini decides what to do. You pay OpenAI directly, roughly $0.05–$0.15 a day at light use. Music, clipboard, notes, timers, stats and the teleprompter all work without a key, and only voice requests are sent to OpenAI.",
+  },
+  {
+    q: "Is it safe to install? It's not notarized.",
+    a: "Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Right-click Majoor → Open → confirm once (or click Open Anyway in System Settings → Privacy & Security). All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the ⌃⌥ shortcut.",
+  },
+  {
+    q: "How is it different from NotchNook?",
+    a: "NotchNook is a paid app. Majoor is free and open source, and adds an under-camera teleprompter, a recording mode that hides from screen shares, live system stats and push-to-talk voice. NotchNook has a file shelf for dragging files into the notch, which Majoor doesn't have.",
+  },
+];
+
+function buildJsonLd({ downloadUrl, softwareVersion }: { downloadUrl: string; softwareVersion?: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: "Majoor",
+        description: "Majoor is the super notch for your Mac: a free, open-source MacBook notch app.",
+        inLanguage: "en",
+        publisher: { "@id": `${SITE_URL}/#person` },
+        about: { "@id": `${SITE_URL}/#software` },
+      },
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: "Vivek Chaudhari",
+        url: "https://github.com/Vivek-Chaudhari30",
+        sameAs: ["https://github.com/Vivek-Chaudhari30"],
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${SITE_URL}/#software`,
+        name: "Majoor",
+        url: `${SITE_URL}/`,
+        description:
+          "A free MacBook notch app for macOS with now playing, keep awake, clipboard history, quick notes, timers and Pomodoro, next meeting, live system stats, an under-camera teleprompter and recording mode, plus push-to-talk voice on Control+Option.",
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "macOS 14.0 or later",
+        ...(softwareVersion ? { softwareVersion } : {}),
+        downloadUrl,
+        image: `${SITE_URL}/screens/home.png`,
+        screenshot: [`${SITE_URL}/screens/home.png`, `${SITE_URL}/screens/stats.png`, `${SITE_URL}/screens/pill.png`],
+        license: "https://opensource.org/licenses/MIT",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        author: { "@id": `${SITE_URL}/#person` },
+        sameAs: [`https://github.com/${GITHUB_REPO}`],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE_URL}/#faq`,
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}
 
 const EXAMPLES: [string, string][] = [
   ["Open gmail.com in Safari", "→ Safari opens Gmail"],

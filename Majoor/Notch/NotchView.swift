@@ -15,6 +15,7 @@ struct NotchView: View {
     @ObservedObject private var recording = RecordingModeController.shared
     @ObservedObject private var stats = SystemStatsController.shared
     @ObservedObject private var todos = TodosStore.shared
+    @ObservedObject private var agents = AgentAlertsController.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     private let expandedWidth: CGFloat = 660
@@ -93,6 +94,7 @@ struct NotchView: View {
         .animation(.easeInOut(duration: 0.25), value: timer.justFinished)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: todos.alerting?.id)
+        .animation(.spring(response: 0.32, dampingFraction: 0.8), value: agents.alerts.map(\.id))
     }
 
     private var islandShape: UnevenRoundedRectangle {
@@ -156,7 +158,7 @@ struct NotchView: View {
             // Scrolls sideways like the left tabs if it ever runs out of room.
             ScrollView(.horizontal, showsIndicators: false) {
                 // Recording mode lives in the Prompter tab.
-                HStack(spacing: 4) {
+                HStack(spacing: 3) {
                     ForEach(Self.rightTabs) { tabButton($0) }
                 }
                 .frame(minWidth: leftWingWidth, alignment: .trailing)
@@ -172,6 +174,10 @@ struct NotchView: View {
                 .frame(maxWidth: 220, alignment: .trailing)
         } else {
             HStack(spacing: 10) {
+                if !agents.alerts.isEmpty {
+                    AgentAlertCompactView()
+                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                }
                 if stats.showInNotch {
                     SystemStatsCompactView()
                 }
@@ -224,8 +230,8 @@ struct NotchView: View {
         }
     }
 
-    /// Tabs that sit on the right of the notch, just before Record.
-    private static let rightTabs: [NotchState.Tab] = [.notes, .prompter]
+    /// Tabs that sit on the right of the notch.
+    private static let rightTabs: [NotchState.Tab] = [.agents, .notes, .prompter]
     private static var leftTabs: [NotchState.Tab] {
         NotchState.Tab.allCases.filter { !rightTabs.contains($0) }
     }
@@ -240,14 +246,23 @@ struct NotchView: View {
         Button {
             withAnimation(.easeInOut(duration: 0.18)) { notch.tab = tab }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
                 Image(systemName: tab.symbol).font(.system(size: 10, weight: .semibold))
                 Text(tab.rawValue).font(.system(size: 11, weight: .semibold, design: .rounded))
             }
-            .padding(.horizontal, 9)
+            .padding(.horizontal, 7)
             .padding(.vertical, 4)
             .foregroundStyle(notch.tab == tab ? theme.onAccent : Color.white.opacity(0.7))
             .background(Capsule().fill(notch.tab == tab ? theme.accent : Color.white.opacity(0.08)))
+            .overlay(alignment: .topTrailing) {
+                if tab == .agents && agents.needsYouCount > 0 {
+                    // Status colour, not the theme: an agent is waiting on you.
+                    Circle().fill(Color(red: 1.0, green: 0.72, blue: 0.25))
+                        .frame(width: 6, height: 6)
+                        .overlay(Circle().stroke(Color.black, lineWidth: 1))
+                        .offset(x: 1, y: -1)
+                }
+            }
         }
         .buttonStyle(.plain)
         .id(tab)
@@ -262,6 +277,8 @@ struct NotchView: View {
                     VStack(spacing: 12) {
                         card { NowPlayingExpandedView() }
                         card { NextMeetingExpandedView() }
+                        // Fills the rest of the column, beside Keep Awake.
+                        card { AgentsHomeCard() }
                     }
                     .frame(width: 308)
                     VStack(spacing: 12) {
@@ -270,6 +287,9 @@ struct NotchView: View {
                     }
                     .frame(width: 308)
                 }
+                // Both columns share the taller one's height, so the Agents
+                // card ends level with Keep Awake.
+                .fixedSize(horizontal: false, vertical: true)
                 HomeActionsBar()
                     .padding(.horizontal, 4)
             }
@@ -291,6 +311,8 @@ struct NotchView: View {
                     .frame(width: 308)
             }
             .fixedSize(horizontal: false, vertical: true)
+        case .agents:
+            AgentsTabView()
         case .prompter:
             card { PrompterSetupView() }
         case .stats:

@@ -222,4 +222,4 @@ What might get built later (see [`FEATURES.md`](FEATURES.md)): screenshot + OCR,
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).

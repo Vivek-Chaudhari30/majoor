@@ -41,6 +41,7 @@ struct OnboardingView: View {
 
 private struct ProgressDots: View {
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+    @Environment(\.colorScheme) private var scheme
     let currentStep: Int
     let totalSteps: Int
 
@@ -48,7 +49,7 @@ private struct ProgressDots: View {
         HStack(spacing: 6) {
             ForEach(0..<totalSteps, id: \.self) { i in
                 Capsule()
-                    .fill(i == currentStep ? theme.accent : Color.white.opacity(0.22))
+                    .fill(i == currentStep ? theme.accent(in: scheme) : Color.primary.opacity(0.22))
                     .frame(width: i == currentStep ? 22 : 6, height: 6)
                     .animation(.easeInOut(duration: 0.2), value: currentStep)
             }
@@ -60,15 +61,23 @@ private struct ProgressDots: View {
 
 private struct BackgroundGradient: View {
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(white: 0.08), Color(white: 0.02)],
-                           startPoint: .top, endPoint: .bottom)
-            // Theme tint pooling at the bottom, glow behind the content.
-            LinearGradient(colors: [Color.clear, theme.tint.opacity(0.7)],
-                           startPoint: .center, endPoint: .bottom)
-            RadialGradient(colors: [theme.glow.opacity(theme == .graphite ? 0.10 : 0.20), Color.clear],
+            if scheme == .dark {
+                LinearGradient(colors: [Color(white: 0.08), Color(white: 0.02)],
+                               startPoint: .top, endPoint: .bottom)
+                // Theme tint pooling at the bottom, glow behind the content.
+                LinearGradient(colors: [Color.clear, theme.tint.opacity(0.7)],
+                               startPoint: .center, endPoint: .bottom)
+            } else {
+                LinearGradient(colors: [Color(white: 0.995), Color(hex: 0xF1EFEC)],
+                               startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Color.clear, theme.glow.opacity(theme == .graphite ? 0.25 : 0.12)],
+                               startPoint: .center, endPoint: .bottom)
+            }
+            RadialGradient(colors: [theme.glow.opacity(theme == .graphite ? 0.10 : (scheme == .dark ? 0.20 : 0.12)), Color.clear],
                            center: .init(x: 0.5, y: 0.38),
                            startRadius: 30, endRadius: 280)
         }
@@ -81,27 +90,28 @@ private struct BackgroundGradient: View {
 
 private struct WelcomeStep: View {
     @EnvironmentObject var state: OnboardingState
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 14) {
             Image(nsImage: NSApp.applicationIconImage ?? NSImage())
                 .resizable().scaledToFit().frame(width: 80, height: 80)
-                .shadow(color: .black.opacity(0.4), radius: 12, y: 4)
+                .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.15), radius: 12, y: 4)
 
             Text("Majoor")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             Text("A voice-first assistant for your Mac.\nHold ⌃⌥, speak, get things done.")
                 .font(.system(size: 14, design: .rounded))
-                .foregroundStyle(.white.opacity(0.72))
+                .foregroundStyle(Color.primary.opacity(0.72))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: 10) {
                 Text("Pick your notch color")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(Color.primary.opacity(0.5))
                 ThemeSwatchPicker(size: 22, showsLabel: true)
             }
             .padding(.top, 4)
@@ -120,7 +130,7 @@ private struct WelcomeStep: View {
             } label: {
                 Text("Built by Vivek Chaudhari")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Color.primary.opacity(0.45))
             }
             .buttonStyle(.plain)
             .pointingHandCursor()
@@ -217,6 +227,7 @@ private struct AccessibilityStep: View {
 private struct APIKeyStep: View {
     @EnvironmentObject var state: OnboardingState
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+    @Environment(\.colorScheme) private var scheme
     var onSaved: () -> Void
 
     @State private var saving = false
@@ -252,7 +263,7 @@ private struct APIKeyStep: View {
                         Image(systemName: revealed ? "eye.slash" : "eye")
                     }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(Color.primary.opacity(0.7))
                 }
 
                 HStack {
@@ -262,7 +273,7 @@ private struct APIKeyStep: View {
                         }
                     }
                     .buttonStyle(.link)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(theme.accent(in: scheme))
                     Spacer()
                 }
 
@@ -339,6 +350,7 @@ private struct APIKeyStep: View {
 private struct DemoStep: View {
     @EnvironmentObject var state: OnboardingState
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+    @Environment(\.colorScheme) private var scheme
     var onDone: () -> Void
 
     var body: some View {
@@ -346,18 +358,18 @@ private struct DemoStep: View {
             Image(systemName: state.hotkeyFiredOnce ? "checkmark.circle.fill" : "waveform.circle")
                 .font(.system(size: 52, weight: .regular))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(state.hotkeyFiredOnce ? Color.green : theme.accent)
+                .foregroundStyle(state.hotkeyFiredOnce ? Color.green : theme.accent(in: scheme))
                 .padding(.top, 10)
 
             Text("Try Majoor")
                 .font(.system(size: 22, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
             Text(state.hotkeyFiredOnce
                  ? "Got it. Now say something like \"open Safari\" or \"what's the capital of France\"."
                  : "Hold Ctrl + Option, then release. Try it now.")
                 .font(.system(size: 13, design: .rounded))
-                .foregroundStyle(.white.opacity(0.78))
+                .foregroundStyle(Color.primary.opacity(0.78))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 420)
@@ -365,16 +377,16 @@ private struct DemoStep: View {
             // Live status pill
             HStack(spacing: 8) {
                 Circle()
-                    .fill(state.hotkeyFiredOnce ? Color.green : Color.white.opacity(0.5))
+                    .fill(state.hotkeyFiredOnce ? Color.green : Color.primary.opacity(0.5))
                     .frame(width: 9, height: 9)
                 Text(state.hotkeyFiredOnce ? "Hotkey detected ✓" : "Waiting for ⌃⌥…")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Color.primary.opacity(0.85))
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
             .background(
-                Capsule().fill(Color.white.opacity(0.06))
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.1), lineWidth: 1))
+                Capsule().fill(Color.primary.opacity(0.06))
+                    .overlay(Capsule().strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
             )
 
             Spacer(minLength: 4)
@@ -396,6 +408,7 @@ private struct DemoStep: View {
 
 private struct StepLayout<Trailing: View>: View {
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+    @Environment(\.colorScheme) private var scheme
     let icon: String
     let title: String
     let blurb: String                          // renamed from `body` to avoid View.body collision
@@ -413,17 +426,17 @@ private struct StepLayout<Trailing: View>: View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(theme.accent.opacity(0.22)))
+                    .background(Circle().fill(theme.accent(in: scheme).opacity(0.22)))
                 Text(title)
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
             }
 
             Text(blurb)
                 .font(.system(size: 13, design: .rounded))
-                .foregroundStyle(.white.opacity(0.78))
+                .foregroundStyle(Color.primary.opacity(0.78))
                 .fixedSize(horizontal: false, vertical: true)
 
             StatusRow(ok: statusOK, okText: statusOKText, badText: statusBadText)
@@ -442,7 +455,7 @@ private struct StepLayout<Trailing: View>: View {
             if let footnote {
                 Text(footnote)
                     .font(.system(size: 11, design: .rounded))
-                    .foregroundStyle(.yellow.opacity(0.8))
+                    .foregroundStyle(scheme == .dark ? Color.yellow.opacity(0.8) : Color.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -464,7 +477,7 @@ private struct StatusRow: View {
                 .foregroundStyle(ok ? Color.green : Color.orange)
             Text(ok ? okText : badText)
                 .font(.system(size: 12, design: .rounded))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Color.primary.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
@@ -520,13 +533,14 @@ private struct AccentButtonStyle: ButtonStyle {
     private struct AccentButtonBody: View {
         let configuration: ButtonStyle.Configuration
         @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+        @Environment(\.colorScheme) private var scheme
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
             configuration.label
-                .foregroundStyle(theme.onAccent)
+                .foregroundStyle(theme.onAccent(in: scheme))
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(theme.accent))
+                    .fill(theme.accent(in: scheme)))
                 .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .animation(.easeInOut(duration: 0.2), value: theme)

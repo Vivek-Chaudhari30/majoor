@@ -38,6 +38,17 @@ enum NotchTheme: String, CaseIterable, Identifiable {
     /// Text / icon colour drawn on top of `accent`.
     var onAccent: Color { Color(hex: 0x1F1E1C) } // graphite-900
 
+    /// Accent for surfaces that follow the system appearance (onboarding).
+    /// Graphite's near-white accent vanishes on a light background, so it
+    /// flips to graphite-900 there; Coral and Sky read fine on both.
+    func accent(in scheme: ColorScheme) -> Color {
+        scheme == .light && self == .graphite ? Color(hex: 0x1F1E1C) : accent
+    }
+
+    func onAccent(in scheme: ColorScheme) -> Color {
+        scheme == .light && self == .graphite ? Color(hex: 0xF8F7F4) : onAccent
+    }
+
     /// Light → base → dark, top to bottom, for the listening waveform.
     var gradient: [Color] {
         switch self {
@@ -89,15 +100,16 @@ struct ThemeSwatchPicker: View {
                     VStack(spacing: 6) {
                         Circle()
                             .fill(t.accent)
+                            .overlay(Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
                             .frame(width: size, height: size)
                             .padding(2.5)
                             .overlay(Circle().strokeBorder(
-                                Color.white.opacity(theme == t ? 0.9 : 0), lineWidth: 1.5))
+                                Color.primary.opacity(theme == t ? 0.9 : 0), lineWidth: 1.5))
                         if showsLabel {
                             Text(t.name)
                                 .font(.system(size: 11, weight: theme == t ? .semibold : .regular,
                                               design: .rounded))
-                                .foregroundStyle(.white.opacity(theme == t ? 0.95 : 0.55))
+                                .foregroundStyle(Color.primary.opacity(theme == t ? 0.95 : 0.55))
                         }
                     }
                     .contentShape(Rectangle())

@@ -18,20 +18,45 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://majoor.vercel.app";
+const TITLE = "Majoor: Free MacBook Notch App with Music, Timers & Voice";
+const DESCRIPTION =
+  "Free, open-source MacBook notch app for macOS 14+: now playing, clipboard history, timers and Pomodoro, notes, next meeting, a teleprompter and push-to-talk voice (hold Ctrl+Option).";
+const SHORT_DESCRIPTION =
+  "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do. Free and MIT licensed.";
+
+// The social images come from the file conventions next to this file
+// (opengraph-image.png and twitter-image.png, 1200x630, with .alt.txt).
 export const metadata: Metadata = {
-  title: "Majoor: the super notch for your Mac",
-  description:
-    "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do. Majoor is the super notch for your Mac: free and open source.",
-  metadataBase: new URL("https://majoor.vercel.app"),
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: "Majoor",
+  authors: [{ name: "Vivek Chaudhari", url: "https://github.com/Vivek-Chaudhari30" }],
+  creator: "Vivek Chaudhari",
+  keywords: [
+    "MacBook notch app",
+    "notch app for Mac",
+    "free notch app",
+    "open source notch app",
+    "dynamic island for Mac",
+    "Mac teleprompter",
+    "NotchNook alternative",
+  ],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "Majoor: the super notch for your Mac",
-    description: "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do.",
     type: "website",
+    url: "/",
+    siteName: "Majoor",
+    locale: "en_US",
+    title: TITLE,
+    description: SHORT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Majoor: the super notch for your Mac",
-    description: "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do.",
+    title: TITLE,
+    description: SHORT_DESCRIPTION,
   },
 };
 
