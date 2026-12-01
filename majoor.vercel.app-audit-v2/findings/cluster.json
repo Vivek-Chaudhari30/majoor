@@ -1,0 +1,644 @@
+{
+ "category": "Semantic Clustering & Keyword Gaps",
+ "score": 68,
+ "what_works": [
+  "13 pages, all unique titles/descriptions, none under 300 words, no orphans, no broken links",
+  "Clear hub/spoke URL tree: /features, /compare, /docs plus /changelog and /privacy",
+  "Compare spokes use intent-matched titles ('NotchNook Alternative: Majoor vs NotchNook')",
+  "Distinct differentiator vs notch apps: Claude Code/Codex answer-from-notch, teleprompter, voice, free + open source",
+  "BreadcrumbList on all inner pages, CollectionPage/TechArticle used appropriately"
+ ],
+ "findings": [
+  {
+   "id": "CL-1",
+   "severity": "medium",
+   "title": "Hub-and-spoke structure is sound but link evidence is sitewide-only",
+   "evidence": "Crawl shows every page has exactly 12 outlinks and 12 inlinks (identical nav/footer set); source grep shows few contextual links (e.g. /compare/notchnook 2, /docs/claude-code-setup 2).",
+   "fix": "Add contextual links: features spokes to /docs/install and relevant /compare spoke; docs/claude-code-setup <-> /features/agent-alerts; each compare spoke to the matching feature page and back to /compare hub with descriptive anchors."
+  },
+  {
+   "id": "CL-2",
+   "severity": "medium",
+   "title": "Cannibalization: /docs/claude-code-setup vs /features/agent-alerts",
+   "evidence": "keyword-discovery flags 'claude code', 'claude code codex', 'code codex' in both H1 and title.",
+   "fix": "Split intent: agent-alerts = product/benefit ('Claude Code & Codex notifications in your notch'), docs = how-to ('Set up hooks'). Make docs title lead with 'Setup', cross-link both, and keep the primary query on agent-alerts."
+  },
+  {
+   "id": "CL-3",
+   "severity": "low",
+   "title": "/compare hub vs /compare/* spokes: low risk, keep roles distinct",
+   "evidence": "'notch apps' shared by /compare and /compare/boring-notch; 'majoor vs' shared by both spokes; 'free notch' by boring-notch and teleprompter.",
+   "fix": "Hub targets 'best notch apps for mac' (multi-product); spokes target 'X alternative' / 'majoor vs X'. Don't repeat the full table in spokes; link to hub. Keep teleprompter off 'free notch' generic phrasing."
+  },
+  {
+   "id": "CL-4",
+   "severity": "high",
+   "title": "Alcove covered with unverified claims and no spoke",
+   "evidence": "/compare says 'We haven't verified its full feature list'; search shows Alcove is a well-covered paid competitor.",
+   "fix": "Verify against tryalcove.com, correct the table, then add /compare/alcove and link from hub."
+  },
+  {
+   "id": "CL-5",
+   "severity": "medium",
+   "title": "Weak external authority and unmeasured metrics",
+   "evidence": "No Majoor results in notch roundups; volume, difficulty and position all null (no GSC/DataForSEO).",
+   "fix": "Connect GSC after indexing; pursue listings on AlternativeTo, Product Hunt, MacUpdate, awesome-lists. Note existing FAQPage on homepage; do not add FAQPage/HowTo elsewhere."
+  },
+  {
+   "id": "CL-6",
+   "severity": "low",
+   "title": "Informational top-of-funnel gap",
+   "evidence": "Mined questions (how to use/hide/customize MacBook notch) have no page.",
+   "fix": "One guide under /guides linking to /features and /compare, targeting 'how to use macbook notch'."
+  },
+  {
+   "id": "CL-7",
+   "severity": "low",
+   "title": "Discovery keywords are on-site n-gram noise in places",
+   "evidence": "'code and codex', 'talk voice', 'majoor vs' arose from n-grams; autocomplete gave mostly iPhone-notch noise.",
+   "fix": "Treat n-gram clusters as vocabulary, not demand; validate with GSC."
+  }
+ ],
+ "keyword_opportunities": [
+  {
+   "keyword": "notch app for mac",
+   "cluster": "Category",
+   "intent": "Commercial",
+   "est_difficulty": "high",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "Roundups (MacObserver, MacUpdate), App Store listings, AlternativeTo",
+   "recommended_action": "Keep homepage as the category page; add 'free, open source' proof",
+   "target_url": "https://majoor.vercel.app/"
+  },
+  {
+   "keyword": "best notch apps for mac",
+   "cluster": "Compare",
+   "intent": "Commercial",
+   "est_difficulty": "high",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "Listicles, App Store",
+   "recommended_action": "Hub /compare targets this; add dated update line and verified Alcove row",
+   "target_url": "https://majoor.vercel.app/compare"
+  },
+  {
+   "keyword": "macbook notch app free",
+   "cluster": "Category",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "App Store, AlternativeTo, GitHub",
+   "recommended_action": "Lead homepage/compare with free + open source; add GitHub link as proof",
+   "target_url": "https://majoor.vercel.app/"
+  },
+  {
+   "keyword": "free open source notch app mac",
+   "cluster": "Category",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "GitHub repos, AlternativeTo",
+   "recommended_action": "Add open-source section/license/GitHub link on homepage",
+   "target_url": "https://majoor.vercel.app/"
+  },
+  {
+   "keyword": "notchnook alternative",
+   "cluster": "Compare",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "AlternativeTo, Product Hunt, SourceForge",
+   "recommended_action": "Own this with the spoke; add price/license/feature table with sources",
+   "target_url": "https://majoor.vercel.app/compare/notchnook"
+  },
+  {
+   "keyword": "notchnook vs majoor",
+   "cluster": "Compare",
+   "intent": "Commercial",
+   "est_difficulty": "low",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "none expected",
+   "recommended_action": "Keep H1/title on 'Majoor vs NotchNook'",
+   "target_url": "https://majoor.vercel.app/compare/notchnook"
+  },
+  {
+   "keyword": "boring notch alternative",
+   "cluster": "Compare",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "GitHub, AlternativeTo",
+   "recommended_action": "Add 'alternative' phrasing to H2 and meta",
+   "target_url": "https://majoor.vercel.app/compare/boring-notch"
+  },
+  {
+   "keyword": "majoor vs boring notch",
+   "cluster": "Compare",
+   "intent": "Commercial",
+   "est_difficulty": "low",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "none expected",
+   "recommended_action": "Keep",
+   "target_url": "https://majoor.vercel.app/compare/boring-notch"
+  },
+  {
+   "keyword": "alcove vs notchnook / alcove alternative",
+   "cluster": "Compare",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "AlternativeTo, reviews (iMore, TechRadar)",
+   "recommended_action": "No Alcove spoke: verify facts, then add /compare/alcove",
+   "target_url": "https://majoor.vercel.app/compare"
+  },
+  {
+   "keyword": "claude code notifications mac",
+   "cluster": "Agents",
+   "intent": "Informational/Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "DEV posts, vendor guides (vibeisland.app), GitHub notch repos",
+   "recommended_action": "Strengthen with working-hook screenshot and allow/deny demo",
+   "target_url": "https://majoor.vercel.app/features/agent-alerts"
+  },
+  {
+   "keyword": "claude code permission prompt notification",
+   "cluster": "Agents",
+   "intent": "Informational",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "Blog posts, docs",
+   "recommended_action": "Answer directly in docs page; link from agent-alerts",
+   "target_url": "https://majoor.vercel.app/docs/claude-code-setup"
+  },
+  {
+   "keyword": "codex notifications mac",
+   "cluster": "Agents",
+   "intent": "Informational",
+   "est_difficulty": "low",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "vendor guide, few",
+   "recommended_action": "Add Codex-specific section/H2 (hooks.json, no Notification hook)",
+   "target_url": "https://majoor.vercel.app/features/agent-alerts"
+  },
+  {
+   "keyword": "claude code notch",
+   "cluster": "Agents",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "GitHub (Vibe Notch, ClaudeNotch, Coucou)",
+   "recommended_action": "Differentiate: answer from notch, usage meter, free",
+   "target_url": "https://majoor.vercel.app/features/agent-alerts"
+  },
+  {
+   "keyword": "approve claude code from notch",
+   "cluster": "Agents",
+   "intent": "Commercial",
+   "est_difficulty": "low",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "GitHub repos",
+   "recommended_action": "Include in agent-alerts H2 and docs",
+   "target_url": "https://majoor.vercel.app/features/agent-alerts"
+  },
+  {
+   "keyword": "mac notch file shelf / drag and drop shelf",
+   "cluster": "Shelf",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "App Store, Droppy, Yoink",
+   "recommended_action": "Add comparison to Yoink/Droppy; show AirDrop and expiry",
+   "target_url": "https://majoor.vercel.app/features/file-shelf"
+  },
+  {
+   "keyword": "mac notch teleprompter",
+   "cluster": "Teleprompter",
+   "intent": "Commercial",
+   "est_difficulty": "low",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "few dedicated pages",
+   "recommended_action": "Add demo gif and use-case (Zoom eye contact)",
+   "target_url": "https://majoor.vercel.app/features/teleprompter"
+  },
+  {
+   "keyword": "free teleprompter app mac",
+   "cluster": "Teleprompter",
+   "intent": "Commercial",
+   "est_difficulty": "high",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "App Store, Teleprompter Premium",
+   "recommended_action": "Position as free/under-camera",
+   "target_url": "https://majoor.vercel.app/features/teleprompter"
+  },
+  {
+   "keyword": "mac push to talk voice assistant",
+   "cluster": "Voice",
+   "intent": "Commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "Apps, YouTube",
+   "recommended_action": "Clarify OpenAI key/cost and privacy",
+   "target_url": "https://majoor.vercel.app/features/voice"
+  },
+  {
+   "keyword": "voice control mac open apps hotkey",
+   "cluster": "Voice",
+   "intent": "Informational",
+   "est_difficulty": "high",
+   "opportunity": "low",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "Apple docs",
+   "recommended_action": "Lower priority",
+   "target_url": "https://majoor.vercel.app/features/voice"
+  },
+  {
+   "keyword": "how to use macbook notch",
+   "cluster": "Informational",
+   "intent": "Informational",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "Listicles, Apple forums, PAA",
+   "recommended_action": "New guide: make the notch useful",
+   "target_url": "https://majoor.vercel.app/features"
+  },
+  {
+   "keyword": "how to install majoor / permissions accessibility",
+   "cluster": "Docs",
+   "intent": "Navigational/Informational",
+   "est_difficulty": "low",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "none",
+   "recommended_action": "Keep; add troubleshooting for hotkey permission",
+   "target_url": "https://majoor.vercel.app/docs/install"
+  },
+  {
+   "keyword": "majoor changelog / release notes",
+   "cluster": "Brand",
+   "intent": "Navigational",
+   "est_difficulty": "low",
+   "opportunity": "low",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "none",
+   "recommended_action": "Keep",
+   "target_url": "https://majoor.vercel.app/changelog"
+  },
+  {
+   "keyword": "is majoor safe / privacy",
+   "cluster": "Brand",
+   "intent": "Informational",
+   "est_difficulty": "low",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unmeasured",
+   "serp_features": "none",
+   "recommended_action": "Link from install and voice",
+   "target_url": "https://majoor.vercel.app/privacy"
+  }
+ ],
+ "paa_and_questions": [
+  {
+   "question": "What is the best notch app for Mac?",
+   "source_type": "autocomplete_or_forum",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "partial",
+   "target_url": "https://majoor.vercel.app/compare",
+   "serp_format": "list + table",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "How do I make the MacBook notch useful?",
+   "source_type": "autocomplete_or_forum",
+   "intent": "Informational",
+   "funnel_stage": "Awareness",
+   "answered_on_site": "partial",
+   "target_url": "https://majoor.vercel.app/features",
+   "serp_format": "guide",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Is there a free alternative to NotchNook?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/compare/notchnook",
+   "serp_format": "comparison table",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Is Boring Notch safe / how does it compare?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/compare/boring-notch",
+   "serp_format": "comparison table",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Does Alcove cost money?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "partial (unverified)",
+   "target_url": "https://majoor.vercel.app/compare",
+   "serp_format": "table row",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "How do I get Claude Code permission notifications on Mac?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/docs/claude-code-setup",
+   "serp_format": "step list",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Can I approve Claude Code prompts from the notch?",
+   "source_type": "inferred_question",
+   "intent": "Commercial",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/features/agent-alerts",
+   "serp_format": "feature page",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Does Codex support notifications/hooks?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "partial",
+   "target_url": "https://majoor.vercel.app/features/agent-alerts",
+   "serp_format": "section",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "How do I use the MacBook notch as a file shelf / AirDrop?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Consideration",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/features/file-shelf",
+   "serp_format": "feature page",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Do I need an OpenAI key for voice?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Decision",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/features/voice",
+   "serp_format": "short answer",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Why do I need Accessibility permission?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Decision",
+   "answered_on_site": "yes",
+   "target_url": "https://majoor.vercel.app/docs/install",
+   "serp_format": "docs",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Does Majoor work on Macs without a notch?",
+   "source_type": "inferred_question",
+   "intent": "Informational",
+   "funnel_stage": "Decision",
+   "answered_on_site": "unknown",
+   "target_url": "https://majoor.vercel.app/docs/install",
+   "serp_format": "short answer",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  },
+  {
+   "question": "Why does the MacBook have a notch?",
+   "source_type": "autocomplete_or_forum",
+   "intent": "Informational",
+   "funnel_stage": "Awareness",
+   "answered_on_site": "no",
+   "target_url": null,
+   "serp_format": "skip, low relevance",
+   "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+  }
+ ],
+ "competitor_comparison": {
+  "selection_method": "Organic and roundup results for 'best notch app for Mac', 'NotchNook alternative free', 'Alcove Mac notch app'; plus site's own /compare claims. Verified only via search snippets, not deep fetches.",
+  "dimensions": [
+   "pricing/licence",
+   "landing pages",
+   "coding-agent alerts",
+   "file shelf",
+   "teleprompter/voice",
+   "proof/third-party coverage"
+  ],
+  "competitors": [
+   {
+    "name": "NotchNook",
+    "notes": "Paid (one-time ~US$25 per iMore headline/older article; SourceForge listing says free, conflicting). Most-cited 'best' in roundups (MacObserver, MacUpdate). Has shelf/tray, widgets, music. Heavy third-party coverage."
+   },
+   {
+    "name": "Boring Notch",
+    "notes": "Free, open source, GitHub. Music, shelf, calendar. Named by AlternativeTo as free option. No known coding-agent alerts or teleprompter (unverified)."
+   },
+   {
+    "name": "Alcove",
+    "notes": "Paid one-time, proprietary (AlternativeTo); Dynamic-Island animations, live activities, HUDs, lock screen, AirPods/battery. Homebrew cask 1.2.5, macOS 14+. Majoor's /compare admits Alcove unverified."
+   },
+   {
+    "name": "Majoor (target)",
+    "notes": "13 pages, 12 identical sitewide outlinks, unique titles, BreadcrumbList on all inner pages, no competitor-style third-party reviews found. Unique: Claude Code/Codex answer-from-notch, teleprompter, voice, free + open source."
+   }
+  ],
+  "other_serp_players": "Agent-notch niche has GitHub projects: Vibe Notch, ClaudeNotch, Notch So Good, Coucou, plus vendor guide vibeisland.app. Majoor needs a differentiator vs these on agent-alerts."
+ },
+ "content_gaps": [
+  {
+   "topic": "Alcove comparison (verified)",
+   "gap_type": "Competitor/commercial",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Alcove is a named competitor on /compare with unverified claims; accuracy and a dedicated spoke capture 'alcove alternative'",
+   "recommended_format": "Spoke page /compare/alcove with sourced table",
+   "priority": "high",
+   "effort": "low"
+  },
+  {
+   "topic": "Third-party proof (GitHub stars, license, reviews, demo video)",
+   "gap_type": "E-E-A-T",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Roundups dominate SERPs; no external citations of Majoor found",
+   "recommended_format": "Homepage proof block + GitHub link + submit to AlternativeTo/Product Hunt/MacUpdate",
+   "priority": "high",
+   "effort": "medium"
+  },
+  {
+   "topic": "Claude Code vs Codex hook behaviour and troubleshooting",
+   "gap_type": "Informational depth",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Competes with DIY hook blogs and GitHub notch apps; docs and feature page overlap in titles",
+   "recommended_format": "Docs troubleshooting section; separate intent: feature=why, docs=how",
+   "priority": "high",
+   "effort": "medium"
+  },
+  {
+   "topic": "How to use / make the MacBook notch useful",
+   "gap_type": "Top-of-funnel",
+   "funnel_stage": "Awareness",
+   "why_it_matters": "Large question set (hide, use, customize) with no matching page",
+   "recommended_format": "Guide /guides/make-notch-useful",
+   "priority": "medium",
+   "effort": "medium"
+  },
+  {
+   "topic": "Notch for Macs without a notch / compatibility",
+   "gap_type": "Pre-purchase objection",
+   "funnel_stage": "Decision",
+   "why_it_matters": "Unanswered question on site (unverified)",
+   "recommended_format": "Section in /docs/install",
+   "priority": "medium",
+   "effort": "low"
+  },
+  {
+   "topic": "Teleprompter use-case page (Zoom/recording)",
+   "gap_type": "Use case",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Low competition niche",
+   "recommended_format": "Extend /features/teleprompter with demo and use cases",
+   "priority": "medium",
+   "effort": "low"
+  },
+  {
+   "topic": "Voice cost/privacy (OpenAI key, what is sent)",
+   "gap_type": "Trust",
+   "funnel_stage": "Decision",
+   "why_it_matters": "Bring-your-own-key friction",
+   "recommended_format": "Section in /features/voice linking /privacy",
+   "priority": "medium",
+   "effort": "low"
+  },
+  {
+   "topic": "Shelf vs Yoink/Droppy",
+   "gap_type": "Competitor",
+   "funnel_stage": "Consideration",
+   "why_it_matters": "Shelf SERP is standalone apps",
+   "recommended_format": "Comparison section in /features/file-shelf",
+   "priority": "low",
+   "effort": "low"
+  }
+ ],
+ "hub_spoke": {
+  "hubs": {
+   "/features": [
+    "/features/agent-alerts",
+    "/features/file-shelf",
+    "/features/teleprompter",
+    "/features/voice"
+   ],
+   "/compare": [
+    "/compare/notchnook",
+    "/compare/boring-notch",
+    "(proposed) /compare/alcove"
+   ],
+   "/docs": [
+    "/docs/install",
+    "/docs/claude-code-setup"
+   ]
+  },
+  "note": "No /docs index or /guides hub; /docs/* reachable via nav only."
+ },
+ "data_source": "unmeasured_discovery + 4 WebSearches (snippets only); live PAA unavailable; volumes/difficulty/positions null",
+ "websearch_count": 4
+}

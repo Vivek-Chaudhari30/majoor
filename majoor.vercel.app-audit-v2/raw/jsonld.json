@@ -1,0 +1,183 @@
+{
+  "block_count": 1,
+  "processed_count": 1,
+  "total_bytes": 6746,
+  "truncated": false,
+  "blocks": [
+    {
+      "index": 1,
+      "size_bytes": 6746,
+      "valid": true,
+      "types": [
+        "Answer",
+        "FAQPage",
+        "Offer",
+        "Person",
+        "Question",
+        "SoftwareApplication",
+        "WebSite"
+      ],
+      "types_truncated": false,
+      "data": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://majoor.vercel.app/#website",
+            "url": "https://majoor.vercel.app/",
+            "name": "Majoor",
+            "description": "Majoor is a free, open-source notch app for macOS 14+: now playing, a file shelf, clipboard history, notes, timers, a teleprompter, live Claude Code and Codex agent status, and push-to-talk voice on ⌃⌥.",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://majoor.vercel.app/#person"
+            },
+            "about": {
+              "@id": "https://majoor.vercel.app/#software"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://majoor.vercel.app/#person",
+            "name": "Vivek Chaudhari",
+            "url": "https://github.com/Vivek-Chaudhari30",
+            "sameAs": [
+              "https://github.com/Vivek-Chaudhari30"
+            ]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://majoor.vercel.app/#software",
+            "name": "Majoor",
+            "alternateName": "Majoor notch app",
+            "url": "https://majoor.vercel.app/",
+            "description": "Majoor is a free, open-source notch app for macOS 14+: now playing, a file shelf, clipboard history, notes, timers, a teleprompter, live Claude Code and Codex agent status, and push-to-talk voice on ⌃⌥.",
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "Notch app",
+            "operatingSystem": "macOS 14.0 or later",
+            "processorRequirements": "Apple Silicon or Intel (universal)",
+            "featureList": [
+              "Claude Code and Codex agent status, permission prompts and usage limits",
+              "File shelf with drag out, AirDrop and Quick Look",
+              "Now playing for Spotify and Apple Music",
+              "Clipboard history",
+              "Quick notes, to-dos and reminders",
+              "Timers and Pomodoro",
+              "Next meeting with one-click Join",
+              "Keep awake",
+              "Live system stats",
+              "Under-camera teleprompter with voice pacing",
+              "Recording mode hidden from screen sharing",
+              "Push-to-talk voice assistant on Control+Option",
+              "Automatic updates"
+            ],
+            "softwareVersion": "1.6.0",
+            "datePublished": "2026-12-01",
+            "releaseNotes": "https://github.com/Vivek-Chaudhari30/my_majoor/releases/tag/v1.6.0",
+            "fileSize": "5MB",
+            "downloadUrl": "https://github.com/Vivek-Chaudhari30/my_majoor/releases/download/v1.6.0/Majoor-v1.6.0.dmg",
+            "installUrl": "https://github.com/Vivek-Chaudhari30/my_majoor/releases/download/v1.6.0/Majoor-v1.6.0.dmg",
+            "image": "https://majoor.vercel.app/screens/home.png",
+            "screenshot": [
+              "https://majoor.vercel.app/screens/home.png",
+              "https://majoor.vercel.app/screens/stats.png",
+              "https://majoor.vercel.app/screens/prompter.png",
+              "https://majoor.vercel.app/screens/pill.png"
+            ],
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@id": "https://majoor.vercel.app/#person"
+            },
+            "codeRepository": "https://github.com/Vivek-Chaudhari30/my_majoor",
+            "sameAs": [
+              "https://github.com/Vivek-Chaudhari30/my_majoor"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://majoor.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Majoor?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Majoor is a free, open-source notch app for macOS 14 and later. It turns the MacBook notch into a small island with now playing, a file shelf, clipboard history, notes and to-dos, timers, your next meeting, live system stats, an under-camera teleprompter, live Claude Code and Codex agent status, and a push-to-talk voice assistant on Control+Option. It has no Dock or menu-bar icon."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Majoor really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Majoor is free and open source under the MIT license. There's no paid tier, no trial and no account. The only thing that can cost money is voice, which uses your own OpenAI key."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can Majoor show my Claude Code or Codex sessions?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Agents tab shows every Claude Code and Codex session as working, needs you or done. Claude Code permission prompts and questions appear in the notch, where you can allow, always allow, deny with a reason or type an answer, while Claude's own prompt stays up too. An optional meter shows your 5-hour and weekly usage limits. Connecting adds hooks to ~/.claude/settings.json and ~/.codex/hooks.json (with a backup), and Disconnect removes them."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Majoor have a file shelf?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, since v1.6.0. Drop files, folders, images, links or text on the notch, then drag them out, AirDrop them, share them or open them in Quick Look. Files you already have are referenced instead of copied, copies are capped at 1 GB and 100 items, and items expire after a day by default."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work on Intel Macs or Macs without a notch?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Release builds are universal (Apple Silicon and Intel) and need macOS 14 or later. On Macs and displays without a notch, Majoor draws its own island at the top of the screen, as tall as the menu bar. It's mainly tested on an Apple Silicon MacBook Air with a notch."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does voice need an API key, and what is sent to OpenAI?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Only voice needs a key. Holding Control+Option uses your own OpenAI key: gpt-4o-mini-transcribe turns your speech into text, gpt-4o-mini decides what to do, and gpt-4o-mini-tts speaks the short reply. So the audio of the request, the transcript and the reply text go to OpenAI, and nothing else. You pay OpenAI directly, roughly $0.05 to $0.15 a day at light use. Music, the shelf, clipboard, notes, timers, stats, agent alerts and the teleprompter all work without a key."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it safe to install? It's not notarized.",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Right-click Majoor, choose Open and confirm once (or click Open Anyway in System Settings → Privacy & Security). All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the Control+Option shortcut."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is it different from NotchNook?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "NotchNook is a paid app ($25 lifetime or a monthly plan). Majoor is free and open source, has a file shelf with AirDrop too, and adds an under-camera teleprompter, a recording mode that hides from screen shares, live system stats, push-to-talk voice and live Claude Code and Codex agent status. NotchNook is older and more polished."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Majoor update itself?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Since v1.5.0 Majoor checks for a new version once a day, downloads it quietly and verifies its signature. An Update now button appears in the Home tab; otherwise the update installs the next time Majoor quits."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

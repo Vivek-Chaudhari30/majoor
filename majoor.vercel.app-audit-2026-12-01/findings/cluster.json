@@ -1,0 +1,691 @@
+{
+ "meta": {
+  "data_source": "WebSearch",
+  "searches_run": 10,
+  "volume_note": "search_volume, difficulty_score, current_position are null. No GSC/DataForSEO. est_difficulty and opportunity are qualitative from SERP composition; current_ranking not checked.",
+  "autocomplete_used": false
+ },
+ "keyword_opportunities": [
+  {
+   "keyword": "claude code notifications mac",
+   "cluster": "Agent alerts",
+   "intent": "informational/commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "blog/dev guides, vendor guide (vibeisland), PyPI/GitHub tools",
+   "recommended_action": "Optimize existing page; add a hooks-vs-notch explainer section",
+   "target_url": "/features/agent-alerts",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "claude code notification when done",
+   "cluster": "Agent alerts",
+   "intent": "informational",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "dev.to/blog how-tos, gists",
+   "recommended_action": "Add 'how to get notified' guide targeting the how-to query",
+   "target_url": "/blog/claude-code-notifications-mac (new) or /docs/claude-code-setup",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "codex cli notification mac",
+   "cluster": "Agent alerts",
+   "intent": "informational",
+   "est_difficulty": "low-medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "OpenAI community threads, GitHub issues, vendor guide",
+   "recommended_action": "New how-to page covering notify key vs hooks vs Majoor",
+   "target_url": "/docs/codex-setup (new)",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "claude code stop hook notification",
+   "cluster": "Agent alerts",
+   "intent": "informational",
+   "est_difficulty": "low-medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "blogs, docs, gists",
+   "recommended_action": "Add hook snippet + explanation to setup doc",
+   "target_url": "/docs/claude-code-setup",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "claude code permission prompt notification",
+   "cluster": "Agent alerts",
+   "intent": "informational",
+   "est_difficulty": "low",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "dev.to posts",
+   "recommended_action": "Section on PermissionRequest hook and answer-from-notch",
+   "target_url": "/features/agent-alerts",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "vibe island alternative",
+   "cluster": "Agent alerts / comparison",
+   "intent": "commercial",
+   "est_difficulty": "low-medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "vendor pages; no neutral comparison seen",
+   "recommended_action": "New comparison page (notch-based agent monitor, free/open source)",
+   "target_url": "/compare/vibe-island (new)",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "notch app for mac",
+   "cluster": "Notch apps (head)",
+   "intent": "commercial",
+   "est_difficulty": "high",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "App Store listings dominate, Setapp, review sites",
+   "recommended_action": "Keep homepage as target; strengthen with comparison hub links",
+   "target_url": "/",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "best notch apps for mac",
+   "cluster": "Notch apps (head)",
+   "intent": "commercial",
+   "est_difficulty": "high",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "listicles (MacObserver, MacUpdate), AlternativeTo",
+   "recommended_action": "Refresh hub with dated criteria table and honest pros/cons",
+   "target_url": "/compare",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "free macbook notch app",
+   "cluster": "Notch apps (head)",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "App Store, GitHub, listicles",
+   "recommended_action": "Lead with free/MIT in title and hub copy",
+   "target_url": "/",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "open source macos notch app",
+   "cluster": "Notch apps (head)",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "GitHub repos (Atoll, DynamicNotch, NotchIsland, Boring Notch)",
+   "recommended_action": "Add 'open source notch apps compared' section; license column (MIT vs GPL)",
+   "target_url": "/compare",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "boring notch alternative",
+   "cluster": "Comparison",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "AlternativeTo pages, GitHub forks, Product Hunt",
+   "recommended_action": "Retitle/H1 with 'alternative' phrasing; keep honest",
+   "target_url": "/compare/boring-notch",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "notchnook alternative free",
+   "cluster": "Comparison",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "AlternativeTo, MacUpdate and MacObserver affiliate comparisons",
+   "recommended_action": "Already targeted; add pricing table (NotchNook paid) and screenshots",
+   "target_url": "/compare/notchnook",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "alcove alternative mac",
+   "cluster": "Comparison",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "AlternativeTo (Alcove top alt for most apps)",
+   "recommended_action": "New comparison page",
+   "target_url": "/compare/alcove (new)",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "notchnook vs alcove vs boring notch",
+   "cluster": "Comparison",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "AlternativeTo, MacUpdate, MacObserver",
+   "recommended_action": "Add three-way table on hub; do not make a separate page yet",
+   "target_url": "/compare",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "atoll vs boring notch (open source notch apps)",
+   "cluster": "Comparison",
+   "intent": "commercial",
+   "est_difficulty": "low-medium",
+   "opportunity": "low-medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "GitHub repos only",
+   "recommended_action": "Cover Atoll/DynamicNotch in hub table",
+   "target_url": "/compare",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "notch teleprompter mac",
+   "cluster": "Teleprompter",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "App Store (Notchie, CueNotch), NotchPrompter (MIT), Korben, heise",
+   "recommended_action": "Add free vs paid/screen-share visibility comparison and demo",
+   "target_url": "/features/teleprompter",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "free teleprompter mac under camera",
+   "cluster": "Teleprompter",
+   "intent": "informational/commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "App Store, Product Hunt, GitHub",
+   "recommended_action": "Use eye-contact framing; add 'how to use for Zoom/recording' steps",
+   "target_url": "/features/teleprompter",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "push to talk voice assistant mac",
+   "cluster": "Voice",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "Apple Voice Control docs, dictation apps, OpenClaw docs",
+   "recommended_action": "Clarify 'open apps/URLs by voice' vs dictation; mention BYO OpenAI key",
+   "target_url": "/features/voice",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "open apps by voice mac",
+   "cluster": "Voice",
+   "intent": "informational",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "Apple Voice Control support pages",
+   "recommended_action": "Add Voice Control vs Majoor explainer to voice page",
+   "target_url": "/features/voice",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "macbook notch file shelf airdrop",
+   "cluster": "File shelf",
+   "intent": "informational/commercial",
+   "est_difficulty": "medium",
+   "opportunity": "high",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "NotchDrop, NotchNook, NotchBox, DropNotch, Dropover",
+   "recommended_action": "Add comparison snippet vs NotchDrop/Dropover",
+   "target_url": "/features/file-shelf",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "notch clipboard history mac",
+   "cluster": "Utilities",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "NotchNest, NotchThings listings",
+   "recommended_action": "Add clipboard/notes feature section or page",
+   "target_url": "/features (new /features/clipboard)",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "notch timer pomodoro mac",
+   "cluster": "Utilities",
+   "intent": "commercial",
+   "est_difficulty": "medium",
+   "opportunity": "low-medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "NotchNest, NotchThings",
+   "recommended_action": "Fold into features hub; low priority",
+   "target_url": "/features",
+   "data_source": "WebSearch"
+  },
+  {
+   "keyword": "how to install unsigned mac app permissions accessibility majoor",
+   "cluster": "Docs / branded",
+   "intent": "navigational/informational",
+   "est_difficulty": "low",
+   "opportunity": "medium",
+   "search_volume": null,
+   "difficulty_score": null,
+   "current_position": null,
+   "current_ranking": "unknown (not checked; no GSC)",
+   "serp_features": "none observed",
+   "recommended_action": "Keep install doc; add troubleshooting FAQ (Gatekeeper, Accessibility re-grant)",
+   "target_url": "/docs/install",
+   "data_source": "WebSearch"
+  }
+ ],
+ "paa_and_questions": {
+  "data_source": "question-mining fallback",
+  "note": "Live Google PAA boxes are hidden from WebSearch. All questions are a question-mining fallback (how/what/is/does searches, forum/community titles seen in SERPs, plus keyword_discover.py inferred_question output). None is a verified live_serp_paa.",
+  "items": [
+   {
+    "question": "How do I get notified when Claude Code finishes a task on Mac?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "informational",
+    "funnel_stage": "awareness",
+    "answered_on_site": "yes",
+    "target_url": "/features/agent-alerts",
+    "serp_format": "how-to/list"
+   },
+   {
+    "question": "Does Claude Code show a desktop notification in Terminal.app?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "informational",
+    "funnel_stage": "awareness",
+    "answered_on_site": "partial",
+    "target_url": "/docs/claude-code-setup",
+    "serp_format": "short answer"
+   },
+   {
+    "question": "How do I make Codex CLI send a notification when it is done?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "informational",
+    "funnel_stage": "awareness",
+    "answered_on_site": "partial",
+    "target_url": "/docs/codex-setup (new)",
+    "serp_format": "how-to/code snippet"
+   },
+   {
+    "question": "What is the best free notch app for Mac?",
+    "source_type": "inferred_question",
+    "intent": "commercial",
+    "funnel_stage": "consideration",
+    "answered_on_site": "yes",
+    "target_url": "/compare",
+    "serp_format": "list"
+   },
+   {
+    "question": "Is Boring Notch free?",
+    "source_type": "inferred_question",
+    "intent": "commercial",
+    "funnel_stage": "consideration",
+    "answered_on_site": "yes",
+    "target_url": "/compare/boring-notch",
+    "serp_format": "short answer"
+   },
+   {
+    "question": "Is NotchNook free or paid?",
+    "source_type": "inferred_question",
+    "intent": "commercial",
+    "funnel_stage": "consideration",
+    "answered_on_site": "yes",
+    "target_url": "/compare/notchnook",
+    "serp_format": "short answer (NotchNook reported $25 license or $3/mo)"
+   },
+   {
+    "question": "What is the best Alcove alternative?",
+    "source_type": "inferred_question",
+    "intent": "commercial",
+    "funnel_stage": "consideration",
+    "answered_on_site": "no",
+    "target_url": "/compare/alcove (new)",
+    "serp_format": "list"
+   },
+   {
+    "question": "Does a notch teleprompter show up in Zoom/Loom screen share?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "informational",
+    "funnel_stage": "consideration",
+    "answered_on_site": "partial",
+    "target_url": "/features/teleprompter",
+    "serp_format": "short answer/forum"
+   },
+   {
+    "question": "What is the best free teleprompter for Mac?",
+    "source_type": "inferred_question",
+    "intent": "commercial",
+    "funnel_stage": "consideration",
+    "answered_on_site": "partial",
+    "target_url": "/features/teleprompter",
+    "serp_format": "list"
+   },
+   {
+    "question": "Can I open apps on Mac with my voice using push-to-talk?",
+    "source_type": "inferred_question",
+    "intent": "informational",
+    "funnel_stage": "awareness",
+    "answered_on_site": "yes",
+    "target_url": "/features/voice",
+    "serp_format": "short answer"
+   },
+   {
+    "question": "How do I AirDrop files from the MacBook notch?",
+    "source_type": "autocomplete_or_forum",
+    "intent": "informational",
+    "funnel_stage": "consideration",
+    "answered_on_site": "yes",
+    "target_url": "/features/file-shelf",
+    "serp_format": "how-to"
+   },
+   {
+    "question": "Does Majoor work on Macs without a notch?",
+    "source_type": "inferred_question",
+    "intent": "informational",
+    "funnel_stage": "decision",
+    "answered_on_site": "unverified",
+    "target_url": "/docs/install",
+    "serp_format": "short answer"
+   },
+   {
+    "question": "Is Majoor safe / what data does it send to OpenAI?",
+    "source_type": "inferred_question",
+    "intent": "informational",
+    "funnel_stage": "decision",
+    "answered_on_site": "yes",
+    "target_url": "/privacy",
+    "serp_format": "short answer"
+   },
+   {
+    "question": "Why does the hotkey stop working after reinstall (Accessibility)?",
+    "source_type": "inferred_question",
+    "intent": "informational",
+    "funnel_stage": "retention",
+    "answered_on_site": "yes",
+    "target_url": "/docs/install",
+    "serp_format": "troubleshooting"
+   }
+  ]
+ },
+ "competitor_comparison": {
+  "selection_method": "Organic and listing results repeatedly surfacing across 'notch app for mac', 'Boring Notch alternative', 'NotchNook vs Boring Notch vs Alcove', and agent-notification queries (WebSearch; first-party sites not fetched, claims come from SERP snippets and are unverified).",
+  "dimensions": [
+   "landing/comparison pages",
+   "depth/guides",
+   "proof (reviews/listings)",
+   "schema",
+   "tools/assets",
+   "pricing clarity"
+  ],
+  "competitors": [
+   {
+    "name": "NotchNook",
+    "type": "paid, closed",
+    "notes": {
+     "landing/comparison pages": "Wins third-party listicles (MacObserver, MacUpdate, Digital Trends); owns 'best notch app' framing",
+     "depth/guides": "Little first-party guide content seen; coverage is affiliate-style",
+     "proof": "Strong independent endorsement",
+     "pricing clarity": "Reported $25 license or $3/mo (third-party, unverified)",
+     "tools/assets": "File tray + AirDrop, calendar, media"
+    }
+   },
+   {
+    "name": "The Boring Notch",
+    "type": "free, open source",
+    "notes": {
+     "landing/comparison pages": "Listed on AlternativeTo/Product Hunt/Korben; many GitHub forks dilute branded results",
+     "depth/guides": "Music-centric; no agent/voice/teleprompter",
+     "proof": "High GitHub/Product Hunt presence",
+     "pricing clarity": "Free",
+     "tools/assets": "Music visualizer and controls"
+    }
+   },
+   {
+    "name": "Vibe Island",
+    "type": "commercial, notch agent monitor",
+    "notes": {
+     "landing/comparison pages": "Publishes per-agent guides (claude-code-notifications-mac, codex-notifications-mac) that rank for the agent-notification queries",
+     "depth/guides": "Vendor how-to guides = direct competitor to Majoor's Agent alerts",
+     "proof": "Vendor claims only",
+     "pricing clarity": "Not verified",
+     "tools/assets": "Session monitor, jump back to terminal tab"
+    }
+   }
+  ],
+  "target_site": {
+   "name": "Majoor",
+   "notes": {
+    "landing/comparison pages": "13 pages: hub + 2 comparisons + 4 features + 2 docs + changelog + privacy",
+    "depth/guides": "700-1000 words per page; no blog or per-agent guides yet",
+    "proof": "No independent reviews or listicle presence detected; ranking positions unchecked",
+    "schema": "SoftwareApplication and FAQPage present on site (per source)",
+    "tools/assets": "Unique mix: notch + agent alerts + voice + teleprompter + file shelf",
+    "pricing clarity": "Free, MIT"
+   }
+  },
+  "takeaway": "Majoor's differentiator is Claude Code/Codex agent alerts plus free/MIT. Vibe Island is the only SERP competitor with dedicated how-to guides in that niche; the notch-app head terms are dominated by App Store listings and AlternativeTo/listicles that are hard to outrank."
+ },
+ "content_gaps": [
+  {
+   "topic": "Codex CLI notification how-to (notify key, hooks, Majoor)",
+   "gap_type": "missing page",
+   "funnel_stage": "awareness",
+   "why_it_matters": "Codex notification queries answered by forums and a vendor guide; Majoor covers Codex only inside a combined doc",
+   "recommended_format": "How-to doc with config snippets",
+   "priority": "high",
+   "effort": "low"
+  },
+  {
+   "topic": "Claude Code notifications on Mac (hooks vs notch)",
+   "gap_type": "depth gap",
+   "funnel_stage": "awareness",
+   "why_it_matters": "Vendor and dev.to guides own the query; Majoor's page is a feature page, not a how-to",
+   "recommended_format": "Guide + code snippets, link to features/agent-alerts",
+   "priority": "high",
+   "effort": "low"
+  },
+  {
+   "topic": "Majoor vs Vibe Island",
+   "gap_type": "missing comparison",
+   "funnel_stage": "consideration",
+   "why_it_matters": "Closest functional competitor for agent alerts; no neutral comparison exists",
+   "recommended_format": "Comparison page with table",
+   "priority": "high",
+   "effort": "medium"
+  },
+  {
+   "topic": "Majoor vs Alcove / alternatives to Alcove",
+   "gap_type": "missing comparison",
+   "funnel_stage": "consideration",
+   "why_it_matters": "Alcove is AlternativeTo's top alternative for most notch apps",
+   "recommended_format": "Comparison page",
+   "priority": "medium",
+   "effort": "medium"
+  },
+  {
+   "topic": "Open-source notch apps compared (Atoll, DynamicNotch, NotchIsland, Boring Notch, Majoor)",
+   "gap_type": "missing page / hub depth",
+   "funnel_stage": "consideration",
+   "why_it_matters": "Open-source intent is served only by GitHub repos; license differences (MIT vs GPL) are a clear angle",
+   "recommended_format": "Section or page on /compare with license column",
+   "priority": "high",
+   "effort": "medium"
+  },
+  {
+   "topic": "Teleprompter vs Notchie / NotchPrompter / CueNotch",
+   "gap_type": "depth gap",
+   "funnel_stage": "consideration",
+   "why_it_matters": "Paid ($29.99 reported) and free competitors; screen-share visibility is a key question",
+   "recommended_format": "Comparison table + demo clip on teleprompter page",
+   "priority": "medium",
+   "effort": "low"
+  },
+  {
+   "topic": "Voice assistant vs Apple Voice Control and dictation apps",
+   "gap_type": "depth gap",
+   "funnel_stage": "awareness",
+   "why_it_matters": "SERP is Apple support and dictation tools; clarify what Majoor does (open apps/URLs, search)",
+   "recommended_format": "FAQ + comparison block on voice page",
+   "priority": "medium",
+   "effort": "low"
+  },
+  {
+   "topic": "Clipboard history and notes in the notch",
+   "gap_type": "missing page",
+   "funnel_stage": "consideration",
+   "why_it_matters": "Competitors (NotchNest, NotchThings) advertise these; Majoor has History/Notes but no dedicated page",
+   "recommended_format": "Feature page",
+   "priority": "medium",
+   "effort": "medium"
+  },
+  {
+   "topic": "Install troubleshooting (Accessibility re-grant, Gatekeeper, notch-less Macs)",
+   "gap_type": "FAQ gap",
+   "funnel_stage": "decision/retention",
+   "why_it_matters": "Reduces drop-off; supports FAQ rich results",
+   "recommended_format": "FAQ expansion on docs/install",
+   "priority": "medium",
+   "effort": "low"
+  },
+  {
+   "topic": "Third-party proof (AlternativeTo, Product Hunt, GitHub topics, listicle outreach)",
+   "gap_type": "off-site authority",
+   "funnel_stage": "consideration",
+   "why_it_matters": "Head terms are won by listings and listicles, not first-party pages",
+   "recommended_format": "Submissions/outreach",
+   "priority": "high",
+   "effort": "medium"
+  },
+  {
+   "topic": "Blog / guides section",
+   "gap_type": "structural",
+   "funnel_stage": "awareness",
+   "why_it_matters": "Needed to host agent how-tos; site currently has docs only",
+   "recommended_format": "Add /blog or /guides",
+   "priority": "medium",
+   "effort": "medium"
+  }
+ ],
+ "hub_spoke": {
+  "applicable": true,
+  "note": "Site has docs and multi-topic feature content, so a light hub/spoke is warranted.",
+  "clusters": [
+   {
+    "hub": "/features/agent-alerts",
+    "spokes": [
+     "/docs/claude-code-setup",
+     "/docs/codex-setup (new)",
+     "/guides/claude-code-notifications-mac (new)",
+     "/compare/vibe-island (new)"
+    ]
+   },
+   {
+    "hub": "/compare",
+    "spokes": [
+     "/compare/boring-notch",
+     "/compare/notchnook",
+     "/compare/alcove (new)"
+    ]
+   },
+   {
+    "hub": "/features",
+    "spokes": [
+     "/features/voice",
+     "/features/file-shelf",
+     "/features/teleprompter",
+     "/features/clipboard (new)"
+    ]
+   }
+  ]
+ },
+ "cannibalization": {
+  "findings": [
+   "Agent-alert queries are split between /features/agent-alerts and /docs/claude-code-setup (both match title/H1 on 'claude code'; keyword_discover flagged it). Assign: features page = 'claude code notifications mac' (commercial/overview), docs page = 'claude code setup/hooks' (how-to). Differentiate titles and H1s.",
+   "'free notch' appears in titles of /compare/boring-notch and /features/teleprompter; make teleprompter title lead with 'teleprompter' and boring-notch lead with 'alternative'.",
+   "'mac notch'/'notch apps' appears in /features and /compare titles; /compare = 'best notch apps', /features = capabilities."
+  ],
+  "data_source": "keyword_discover.py cannibalization_candidates + manual review"
+ },
+ "categories": {
+  "keyword_coverage": "Good branded and feature coverage; weak on agent-alert how-to and head-term proof",
+  "content_gaps_count": 11,
+  "competitor_risk": "Vibe Island owns agent-notification guides"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "category": "Schema / Structured Data",
+ "score": 88,
+ "baseline_score_2026-11-30": 5,
+ "what_works": [
+  "All 13 pages carry exactly one valid JSON-LD block (0 syntax errors), @context https://schema.org, @graph, absolute URLs, ISO dates",
+  "Home: WebSite + Person + SoftwareApplication + FAQPage linked by stable @id (#website, #person, #software, #faq)",
+  "SoftwareApplication softwareVersion 1.6.0 matches latest GitHub release v1.6.0 (published 2026-12-01); downloadUrl DMG returns 200; fileSize 5MB matches 4.9MB asset; free Offer price 0 matches content",
+  "BreadcrumbList on all 12 subpages, correct positions and URLs, consistent with URL hierarchy",
+  "Cross-page @id references (#software, #website) resolve to nodes defined on home page",
+  "Changelog ItemList of 10 releases matches visible release list; features CollectionPage lists 4 child pages",
+  "FAQPage answers match visible content (universal build, MIT, 1 GB/100 item shelf cap)"
+ ],
+ "findings": [
+  {"id":"SCH-01","severity":"low","title":"@id references to #software/#website/#person are cross-document","evidence":"Subpages (features, docs, privacy) use about:{@id:https://majoor.vercel.app/#software} but the node is only defined in the home page's JSON-LD. Google does not resolve cross-page @id references.","fix":"Acceptable for entity linking, but for crawlers that parse one page in isolation, include a minimal inline node on key pages, e.g. about:{@type:SoftwareApplication,@id:...#software,name:Majoor,url:https://majoor.vercel.app/}."},
+  {"id":"SCH-02","severity":"low","title":"SoftwareApplication lacks aggregateRating/review (intentionally) and Google rich result eligibility","evidence":"No rating data present; Software App rich result requires offers plus aggregateRating or review. Correctly not fabricated.","fix":"Add only if real, verifiable reviews exist (TO CONFIRM). Do not invent."},
+  {"id":"SCH-03","severity":"low","title":"Publisher is a Person, no Organization entity","evidence":"WebSite.publisher and SoftwareApplication.author reference Person Vivek Chaudhari; sameAs only GitHub. Person.url points to GitHub, not a site-owned page.","fix":"Fine for a solo project. Optionally add sameAs for other verified profiles (X, LinkedIn) if they exist (TO CONFIRM)."},
+  {"id":"SCH-04","severity":"low","title":"Hard-coded dates/version risk drifting","evidence":"softwareVersion 1.6.0, datePublished 2026-12-01 and dateModified 2026-12-01 on every page are static; version currently matches release. datePublished is the release date, not first publication of the app (v1.0.0 existed earlier).","fix":"Derive softwareVersion/downloadUrl/fileSize from the release at build time (site.ts) so they cannot go stale; make dateModified per-page rather than a global date."},
+  {"id":"SCH-05","severity":"low","title":"Compare pages have breadcrumbs only","evidence":"/compare, /compare/boring-notch, /compare/notchnook emit BreadcrumbList only, no WebPage/Article node.","fix":"Optionally add WebPage with about #software and dateModified (as the feature pages do) for consistency."},
+  {"id":"SCH-06","severity":"low","title":"WebSite has no SearchAction (correct) and no WebPage node on home","evidence":"Site has no search so no SearchAction is right. Home has no WebPage node linking isPartOf #website.","fix":"Optional: add WebPage #webpage with isPartOf #website, primaryImageOfPage."},
+  {"id":"SCH-07","severity":"info","title":"FAQPage present on home","evidence":"FAQPage @id #faq with questions. Google retired FAQ rich results 2026-05-07: no SERP benefit; AI/GEO benefit unconfirmed.","fix":"None required; leave in place. No new FAQPage recommended."},
+  {"id":"SCH-08","severity":"info","title":"SoftwareApplication property notes","evidence":"applicationCategory UtilitiesApplication is valid; screenshots and image URLs return 200; license is a URL (valid); releaseNotes and installUrl valid. No missing required properties (name, offers; plus image).","fix":"None."}
+ ],
+ "unconfirmed_facts": ["aggregateRating/reviews (none exist)", "additional sameAs profiles for the Person"],
+ "fix_files": []
+}

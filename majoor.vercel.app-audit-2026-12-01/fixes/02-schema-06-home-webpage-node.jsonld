@@ -1,0 +1,23 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://majoor.vercel.app/#webpage",
+      "url": "https://majoor.vercel.app/",
+      "name": "Majoor: Free MacBook Notch App with Music, Timers & Voice",
+      "description": "Free, open-source notch app for macOS 14+: music, a file shelf, Claude Code and Codex alerts, timers, notes, a teleprompter and push-to-talk voice.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://majoor.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://majoor.vercel.app/#software"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://majoor.vercel.app/screens/home.png"
+      }
+    }
+  ]
+}

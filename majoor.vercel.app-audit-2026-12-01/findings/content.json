@@ -1,0 +1,131 @@
+{
+ "score": 87,
+ "content_quality": {
+  "score": 87,
+  "eeat": {
+   "experience": 78,
+   "expertise": 82,
+   "authoritativeness": 62,
+   "trustworthiness": 92
+  },
+  "ai_citation_readiness": 88,
+  "pages": 13,
+  "word_counts": {
+   "min": 548,
+   "max": 1523
+  },
+  "content_quality_py": {
+   "home": 92,
+   "privacy": 83,
+   "features_voice": 84,
+   "compare_notchnook": 92,
+   "compare_boring_notch": 93,
+   "features_agent_alerts": 87,
+   "filler": 0,
+   "ai_patterns": 0,
+   "note": "advisory, not an AI detector"
+  },
+  "metadata_template": {
+   "site_risk": "none",
+   "templated_ratio": 0,
+   "shared_cta_phrases": []
+  }
+ },
+ "what_works": [
+  "No filler/AI-pattern hits on any page tested (content_quality overall 83-93); high information density on compare pages (0.81-0.87)",
+  "Voice/privacy facts consistent across 7 surfaces and with README (gpt-4o-mini-transcribe/mini/tts; audio, transcript, reply text to OpenAI; cache path; no-key fallback)",
+  "Compare pages are balanced: 'Where X is better' sections, dated 'Checked' notes, sources named, '\u2014' defined as unconfirmed, non-affiliation disclaimers",
+  "Specific, verifiable operational detail (hook files, ~/.majoor/agent.sock 0600, backup file, 1 GB / 100 item caps, $0.05-$0.15/day) repeated identically on all pages: no numeric contradictions found",
+  "Honest disclosures (not notarized, mostly tested on one MacBook Air, solo maintainer)",
+  "All 13 pages 548-1523 words, none thin; unique titles and descriptions"
+ ],
+ "fact_contradictions": [],
+ "fact_consistency_notes": [
+  "No hard contradictions across the 13 live pages: version v1.6.0, 4.7 MB, macOS 14+, 1 GB / 100 items / 1 day, 30 clips, $0.05-$0.15/day, models all agree.",
+  "Soft tension only: 'Only voice requests leave your Mac' (home, privacy lead) vs daily update check (privacy). Repo CLAUDE.md is stale vs site/README (Whisper, say, opt-in answer mode, 25 s)."
+ ],
+ "to_confirm_competitor_claims": [
+  "NotchNook price/trial/2 Macs",
+  "NotchNook company, 'reviewed widely', refund window",
+  "NotchNook works without a notch",
+  "Boring Notch ~11.5k stars",
+  "Boring Notch not notarized",
+  "Boring Notch Homebrew cask skips warning",
+  "Boring Notch battery stats, keyboard backlight HUD",
+  "Alcove paid / animations / 'only one here' exclusivity"
+ ],
+ "findings": [
+  {
+   "title": "Compare hub claims Majoor is 'the only one here' with agent alerts while admitting Alcove is unverified",
+   "severity": "medium",
+   "description": "compare: table footnote says '\u2014 means we couldn't confirm it', and the Alcove section says 'We haven't verified its full feature list', yet How to choose says 'It's the only one here that shows agent status and lets you allow or deny permission prompts'. Also intro: 'tools you won't find together anywhere else'. Absolute exclusivity claims cannot be verified for Alcove.",
+   "recommendation": "Reword to 'the only one of these we found that...' or 'among the apps listed whose own pages we checked', or verify Alcove and fill the column.",
+   "effort": "low",
+   "surface": "/compare",
+   "verify_check": "grep 'only one here' on /compare; confirm Alcove feature list from its own site before keeping the claim"
+  },
+  {
+   "title": "Competitor claims that need confirmation (TO CONFIRM)",
+   "severity": "medium",
+   "description": "Not verifiable from this audit (no external fetch of competitor sites): NotchNook '$25 lifetime (2 Macs) or ~$3/month, 48-hour trial' (compare, compare/notchnook, home FAQ); NotchNook 'a company behind it', 'reviewed widely', 'a refund window' (compare/notchnook); NotchNook 'Macs without a notch: Yes'; Boring Notch 'about 11.5k GitHub stars' (time-sensitive), 'GPL-3.0', 'Notarized: No', 'Homebrew cask skips the first-launch warning', 'Battery and charging' stats, 'keyboard backlight' HUD; Alcove 'Paid' and 'Dynamic-Island-style animations'. Pages do cite sources and dated checks, which is good practice.",
+   "recommendation": "Re-verify each against lo.cafe/notchnook and the Boring Notch README/repo before publishing; drop 'reviewed widely' and 'refund window' unless sourced; replace star count with 'thousands of stars' or add a retrieval date next to the number; link each source inline.",
+   "effort": "low",
+   "surface": "/compare, /compare/notchnook, /compare/boring-notch, /",
+   "verify_check": "Open each cited source and match price, license, notarization, features; log date in a comment next to each claim"
+  },
+  {
+   "title": "'Only voice requests leave your Mac' omits the daily update check",
+   "severity": "low",
+   "description": "home (benefit card): 'MIT licensed. Only voice requests leave your Mac.' and privacy lead: 'Only voice requests leave your Mac' vs privacy 'Other network requests. Update checks. Once a day Majoor downloads the update feed (appcast.xml) from GitHub Releases.' Home FAQ also says 'the audio of the request, the transcript and the reply text go to OpenAI, and nothing else' while privacy adds recent conversation turns and remembered facts are sent to gpt-4o-mini. Not contradictory in substance, but the short forms are absolute.",
+   "recommendation": "Short form: 'No analytics or telemetry. Voice requests go to OpenAI; the only other request is the daily update check.' In the home FAQ add 'recent conversation and remembered facts' to match privacy.",
+   "effort": "low",
+   "surface": "/, /privacy",
+   "verify_check": "Compare home FAQ text with privacy table rows 'Deciding what to do'"
+  },
+  {
+   "title": "Voice/privacy facts are consistent with current app behaviour (no stale Whisper claims)",
+   "severity": "info",
+   "description": "Live pages (home FAQ, features/voice, privacy, install, changelog, llms.txt) all say gpt-4o-mini-transcribe + gpt-4o-mini + gpt-4o-mini-tts and state that audio, transcript and reply text go to OpenAI. No 'Whisper' string on any of the 13 live pages or llms.txt. Matches README.md (STT/TTS rows, $0.05-$0.15/day). The stale source is repo CLAUDE.md (still says Whisper, /usr/bin/say, answer-from-notch off by default, 25 s wait) while site/README say TTS via OpenAI, answer-from-notch on by default, 30 s unattended wait over a Unix socket.",
+   "recommendation": "Update CLAUDE.md so contributors and AI tools do not reintroduce stale facts onto the site.",
+   "effort": "low",
+   "surface": "CLAUDE.md (repo)",
+   "verify_check": "grep -ri whisper site/ public llms.txt returns nothing; CLAUDE.md lines on STT/TTS updated"
+  },
+  {
+   "title": "Uniform 'Updated Dec 1, 2026' on every page weakens freshness signal",
+   "severity": "low",
+   "description": "All 13 pages show 'Updated Dec 1, 2026' and sitemap ROUTES all have updated 2026-12-01 (site.ts), generated by a single constant rather than per-page edits. Changelog also lists v1.5.2, v1.5.1 as Dec 1 and v1.2.0/1.1.0 as Jun 8 2026.",
+   "recommendation": "Drive per-page dates from real last-edit dates (git log) so sitemap lastmod and on-page dates stay honest.",
+   "effort": "low",
+   "surface": "site/app/site.ts ROUTES",
+   "verify_check": "Compare ROUTES dates with git log per page"
+  },
+  {
+   "title": "Changelog older entries describe superseded product (menu-bar, orb, 'Whisper-era' voice-first)",
+   "severity": "low",
+   "description": "changelog v1.0.0 'voice-first macOS menu-bar assistant', v1.2.0 'Iconic orb', v1.0.1 'menu bar'. Historical and dated, so accurate, but it conflicts with the current 'No Dock, no menu bar' pitch for skimmers; page is a GitHub-API-driven summary so wording is not controllable on-site.",
+   "recommendation": "Accept as history, or add one line under the heading: 'Since v1.4.0 Majoor lives only in the notch'.",
+   "effort": "low",
+   "surface": "/changelog",
+   "verify_check": "Read /changelog entries v1.0.0-v1.2.0"
+  },
+  {
+   "title": "Experience/authority signals thin: solo-author bio and no third-party proof",
+   "severity": "medium",
+   "description": "Author is a single linked name ('Built by Vivek Chaudhari') in the footer; no About page, no author bio with credentials, no user testimonials, no press or review citations; the on-page demo mockups are illustrative ('Codex api Done: all 42 tests pass'). Mitigated by open source, GitHub link, specific operational detail (exact hook files, paths, socket perms) which is strong first-hand evidence.",
+   "recommendation": "Add a short About/Why-I-built-this block (who, why, how tested; 'mainly tested on an Apple Silicon MacBook Air' already stated on home FAQ), link to GitHub stars/issues activity, and label mockups as illustrative.",
+   "effort": "medium",
+   "surface": "/, footer",
+   "verify_check": "Check for About page or author byline on each page"
+  },
+  {
+   "title": "Metadata clean; two titles are weak/short, brand missing on most",
+   "severity": "low",
+   "description": "metadata_template.py: site_risk none, 0 templated, no shared CTA across 13 pages, no duplicates. Titles 31-57 chars, descriptions 136-159 chars (none truncated at ~160). /changelog title (31 chars) is generic; only /compare and the home carry brand text; /privacy title lacks keyword. Optional improvements in fixes CSV.",
+   "recommendation": "Apply the optional rows in 04-titles-and-descriptions.csv (low priority).",
+   "effort": "low",
+   "surface": "titles/descriptions",
+   "verify_check": "Re-run metadata_template.py --pairs-file raw/metadata.json"
+  }
+ ]
+}

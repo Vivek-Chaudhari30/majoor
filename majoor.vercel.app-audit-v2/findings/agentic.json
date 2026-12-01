@@ -1,0 +1,7 @@
+{"category":"AI Search Readiness (agentic)","score":null,"score_note":"Lighthouse Agentic fraction unavailable (PSI 429, no key). Agent-UX heuristic 100/100 complete.",
+"what_works":["Server-rendered, 1523 words without JS","Agent-UX heuristic 100/100, 0 unnamed interactive elements","Download for Mac CTA is a named link to the .dmg","robots.txt explicit Allow for 10 AI agents (training, search, user-triggered)","llms.txt valid (200, 3477 bytes)","Proper 404s"],
+"findings":[
+{"id":"agentic-lighthouse-unavailable","severity":"Info","title":"Lighthouse Agentic fraction not measured","evidence":"PSI HTTP 429 quota exceeded for mobile and desktop","fix":"Add a PSI API key or run Lighthouse locally"},
+{"id":"agentic-content-signal","severity":"Low","title":"No Content-Signal declared (draft proposal, checked 2026-09-23)","evidence":"robots.txt has no Content-Signal; AI training bots are allowed","fix":"Optionally add Content-Signal: search=yes, ai-input=yes, ai-train=<your choice> per group"},
+{"id":"agentic-markdown","severity":"Low","title":"No Markdown delivery (opportunity)","evidence":"Accept: text/markdown returns text/html; /index.md 404","fix":"Optional: serve Markdown via negotiation with Vary: Accept or a rel=alternate link"},
+{"id":"agentic-webmcp-wellknown","severity":"Low","title":"No WebMCP or /.well-known agent documents (drafts; opportunity)","evidence":"0 forms, 0 registerTool; api-catalog, ai-catalog.json, agent-card, ucp, oauth all 404","fix":"None needed for a static download site"}]}

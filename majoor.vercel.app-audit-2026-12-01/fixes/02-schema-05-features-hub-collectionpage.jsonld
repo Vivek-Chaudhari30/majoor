@@ -1,0 +1,55 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://majoor.vercel.app/features#webpage",
+      "url": "https://majoor.vercel.app/features",
+      "name": "Majoor features",
+      "description": "Every Majoor feature: Claude Code and Codex alerts, file shelf, teleprompter, push-to-talk voice, music, clipboard history, timers, notes and system stats.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://majoor.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://majoor.vercel.app/#software"
+      },
+      "breadcrumb": {
+        "@id": "https://majoor.vercel.app/features#breadcrumb"
+      },
+      "dateModified": "2026-12-01",
+      "hasPart": [
+        {
+          "@id": "https://majoor.vercel.app/features/agent-alerts#webpage"
+        },
+        {
+          "@id": "https://majoor.vercel.app/features/file-shelf#webpage"
+        },
+        {
+          "@id": "https://majoor.vercel.app/features/teleprompter#webpage"
+        },
+        {
+          "@id": "https://majoor.vercel.app/features/voice#webpage"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://majoor.vercel.app/features#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://majoor.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Features",
+          "item": "https://majoor.vercel.app/features"
+        }
+      ]
+    }
+  ]
+}

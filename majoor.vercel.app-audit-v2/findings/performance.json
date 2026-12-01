@@ -1,0 +1,7 @@
+{"category":"Performance","score":99,"data_type":"lab_only","scores":{"/":99,"/features":100,"/compare/notchnook":100},"baseline_2026_11_30":88,"field_data":"unavailable (no PSI/CrUX keys); INP not measurable in lab",
+"what_works":["Immutable 1-year cache on /audio, /screens, /_next/static, /_next/image","next/image WebP resizing with width/height and sizes","Self-hosted preloaded woff2 fonts","TTFB ~0.12s on edge cache","No third-party scripts","Non-blocking JS (~206 KB compressed)"],
+"findings":[
+{"id":"perf-lcp-lazy-images","severity":"low","title":"Above-the-fold images are loading=lazy","evidence":"Homepage HTML: first screenshot imgs and pill.png have loading=\"lazy\" with no priority/preload; Lighthouse 99","fix":"Add priority to the first visible image (LCP candidate) in site/app/page.tsx"},
+{"id":"perf-audio-weight","severity":"low","title":"Three 1.2 MB m4a files","evidence":"public/audio/*.m4a 1.16-1.23 MB each, immutable cache","fix":"Ensure preload=\"none\"; lower the bitrate"},
+{"id":"perf-css-js-size","severity":"info","title":"57.7 KB CSS and ~206 KB compressed JS on home","evidence":"9 script chunks, 1 CSS file","fix":"Monitor; no action needed"},
+{"id":"perf-no-field-data","severity":"info","title":"No field data (CrUX/PSI) available","evidence":"No credentials configured","fix":"Configure PSI API key to confirm p75 LCP/INP/CLS"}]}

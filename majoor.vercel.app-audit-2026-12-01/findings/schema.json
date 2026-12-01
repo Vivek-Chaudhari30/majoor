@@ -1,0 +1,117 @@
+{
+  "score": 84,
+  "summary": "13 pages crawled, 13 have valid JSON-LD (0 parse errors). Single consistent @id graph (#website, #person, #software), HTTPS context, absolute URLs, ISO dates, facts match visible content and GitHub release v1.6.0. Remaining gaps are graph-linking polish, not errors.",
+  "what_works": [
+    "Valid JSON-LD on all 13 sitemap URLs, https://schema.org context, no deprecated types (no HowTo)",
+    "Rich SoftwareApplication: offers price 0 USD, license MIT, version 1.6.0, downloadUrl, screenshot x4, featureList, operatingSystem; matches visible page and release",
+    "Consistent @id references (website.publisher/about, article.about -> #software, #person)",
+    "BreadcrumbList on every non-home page, positions and absolute URLs correct, labels match visible",
+    "TechArticle on both docs pages; CollectionPage and WebPage with dateModified elsewhere",
+    "Changelog ItemList of 10 releases matches visible list; no invented ratings or reviews"
+  ],
+  "findings": [
+    {
+      "title": "Compare pages have only BreadcrumbList, no WebPage/about node",
+      "severity": "Low",
+      "description": "/compare, /compare/notchnook and /compare/boring-notch emit a bare BreadcrumbList. They are not tied to the #website/#software graph and there is no page entity.",
+      "recommendation": "Add WebPage (CollectionPage for /compare) with isPartOf, about, breadcrumb @id link, mentions (name only for competitors). See fixes 01-03.",
+      "effort": "Low",
+      "surface": "/compare/*",
+      "verify_check": "Rich Results Test shows valid Breadcrumbs; page node resolves isPartOf/about @ids"
+    },
+    {
+      "title": "BreadcrumbList nodes have no @id and are not linked from the page node",
+      "severity": "Low",
+      "description": "Feature, docs and privacy pages have both BreadcrumbList and WebPage/TechArticle, but the breadcrumb is not referenced via `breadcrumb`, so the graph is disconnected.",
+      "recommendation": "Give each BreadcrumbList an @id (page#breadcrumb) and add `breadcrumb` to the page node. Pattern in fix 04, apply to file-shelf, teleprompter, voice, privacy, docs.",
+      "effort": "Low",
+      "surface": "/features/*, /docs/*, /privacy",
+      "verify_check": "Each page's WebPage.breadcrumb @id matches a BreadcrumbList @id"
+    },
+    {
+      "title": "/features hub lists children as anonymous WebPage objects",
+      "severity": "Low",
+      "description": "CollectionPage hasPart/mainEntity items duplicate url and name without @id, though child pages define #webpage ids.",
+      "recommendation": "Reference children by @id (fix 05).",
+      "effort": "Low",
+      "surface": "/features",
+      "verify_check": "Child @ids match those in child pages"
+    },
+    {
+      "title": "Homepage has no WebPage node",
+      "severity": "Info",
+      "description": "Homepage graph is WebSite + Person + SoftwareApplication + FAQPage; no WebPage with primaryImageOfPage.",
+      "recommendation": "Optional WebPage node (fix 06).",
+      "effort": "Low",
+      "surface": "/",
+      "verify_check": "@id #webpage resolves"
+    },
+    {
+      "title": "TechArticle lacks datePublished, image and publisher",
+      "severity": "Low",
+      "description": "Docs TechArticles have headline, author, dateModified, about but no datePublished (recommended), image or publisher. dateModified 2026-12-01 matches visible 'Updated' stamps.",
+      "recommendation": "Add datePublished only once the real first-publish date is confirmed (TO CONFIRM); add publisher {@id #person} and image (e.g. /screens/home.png).",
+      "effort": "Low",
+      "surface": "/docs/*",
+      "verify_check": "Article validation in Rich Results/validator shows no missing recommended fields"
+    },
+    {
+      "title": "SoftwareApplication.datePublished = latest release date",
+      "severity": "Low",
+      "description": "datePublished 2026-12-01 equals the v1.6.0 release date (verified: GitHub published 2026-12-01T06:59Z), but the app existed since v1.0.0, so this understates initial publication. Also downloadUrl/installUrl and fileSize are hard-pinned to v1.6.0 (dmg is 4,935,447 bytes, about 4.7 MiB; '5MB' is acceptable rounding).",
+      "recommendation": "Confirm v1.0.0 release date and use it for datePublished, or drop it in favour of dateModified. Keep downloadUrl generated from site.ts at release time.",
+      "effort": "Low",
+      "surface": "/ (SoftwareApplication)",
+      "verify_check": "Version, URL and size match latest GitHub release asset"
+    },
+    {
+      "title": "Existing FAQPage on homepage",
+      "severity": "Info",
+      "description": "9-question FAQPage matches visible FAQ content. Google retired FAQ rich results on May 7 2026, so no SERP benefit; AI/GEO benefit is unconfirmed. No action needed.",
+      "recommendation": "Leave as is; do not add FAQPage elsewhere.",
+      "effort": "None",
+      "surface": "/",
+      "verify_check": "n/a"
+    },
+    {
+      "title": "SoftwareApplication has no aggregateRating or review (correct)",
+      "severity": "Info",
+      "description": "Google's software app rich result needs rating/review data. None is published and none exists to verify, so correctly omitted. Do not add ratings without real, visible user reviews.",
+      "recommendation": "Do not invent ratings. If real reviews are collected later, add them visibly first.",
+      "effort": "None",
+      "surface": "/",
+      "verify_check": "n/a"
+    }
+  ],
+  "unconfirmed_facts": [
+    "First-publish date of the app/docs (v1.0.0 release date) for datePublished",
+    "Competitor URLs (NotchNook, Boring Notch) for mentions.url/sameAs",
+    "Any author image or social profiles beyond GitHub for Person"
+  ],
+  "fixes": [
+    {
+      "file": "fixes/01-compare-notchnook-webpage.jsonld",
+      "purpose": "WebPage+Breadcrumb"
+    },
+    {
+      "file": "fixes/02-compare-boring-notch-webpage.jsonld",
+      "purpose": "WebPage+Breadcrumb"
+    },
+    {
+      "file": "fixes/03-compare-index-collectionpage.jsonld",
+      "purpose": "CollectionPage+Breadcrumb"
+    },
+    {
+      "file": "fixes/04-feature-page-breadcrumb-link-agent-alerts.jsonld",
+      "purpose": "pattern for 4 feature pages"
+    },
+    {
+      "file": "fixes/05-features-hub-collectionpage.jsonld",
+      "purpose": "hub hasPart by @id"
+    },
+    {
+      "file": "fixes/06-home-webpage-node.jsonld",
+      "purpose": "home WebPage node"
+    }
+  ]
+}

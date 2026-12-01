@@ -1,0 +1,27 @@
+{
+"category":"AI Search Readiness (GEO)","score":64,"baseline":38,
+"dimensions":{"citability":78,"structural_readability":82,"multi_modal":50,"authority_brand":30,"technical_accessibility":92},
+"what_works":["robots.txt explicitly allows OAI-SearchBot, Claude-SearchBot, PerplexityBot and user agents","llms.txt valid and lists all 13 pages","SSR pages with FAQ question headings and 23-56 word direct answers","Balanced comparison pages","No AI-directive text on site","GitHub description, topics, MIT licence and homepage consistent with site","No fact contradictions across site, llms.txt, JSON-LD, GitHub"],
+"findings":[
+{"id":"GEO-1","severity":"high","title":"Brand not found in any of 6 search/entity queries","evidence":"0/6 appeared, 0/6 domain cited (WebSearch Proxy, 2026-12-01); engines state no app called Majoor found. Site ~1 day old; recheck 2026-12-30","fix":"Submit to Search Console and Bing Webmaster; get listed on AlternativeTo, Product Hunt, awesome lists"},
+{"id":"GEO-2","severity":"high","title":"No off-site entity footprint","evidence":"No LinkedIn, YouTube, Reddit, Product Hunt, AlternativeTo, Wikidata found; GitHub profile blog empty and bio does not mention Majoor; repo has 4 stars","fix":"Link site from GitHub profile, pin repo, publish demo video and community posts"},
+{"id":"GEO-3","severity":"medium","title":"Thin sameAs and software schema","evidence":"Person.sameAs contains only the GitHub profile; no codeRepository, downloadUrl or softwareVersion linkage","fix":"Add repo, X and other real profiles to sameAs; add downloadUrl, softwareVersion, codeRepository"},
+{"id":"GEO-4","severity":"medium","title":"Unique use-case gap unclaimed","evidence":"Query 'Mac notch music timer teleprompter app' returned CueNotch, NotchThings, NotchNest and the engine said no single app does all three","fix":"Add a direct 40-60 word answer on home/features naming the combination; get third-party mentions"},
+{"id":"GEO-5","severity":"low","title":"Citability polish","evidence":"Lead paragraphs 6-9 words; no dated stats; competitor prices lack verification date; 2 images per page missing alt; llms.txt has no Optional section or releases link","fix":"Open sections with a direct answer, add 'verified on' dates, fix alts, extend llms.txt"},
+{"id":"GEO-6","severity":"low","title":"Repo name differs from brand","evidence":"Repo my_majoor vs brand Majoor; X account @Chaudhar1Vivek not linked from site","fix":"Mention both names in README first line; consider renaming repo or link profiles"}
+],
+"assistant_visibility":{"source":"Search & Entity Grounding Check (WebSearch Proxy)","disclaimer":"Point-in-time; varies by model, session, location","recheck_date":"2026-12-30","queries":[
+{"query":"Majoor Mac app notch","query_type":"brand","appeared":"No","domain_cited":"No","sources_cited":["apps.apple.com","macrumors.com"],"factual_errors":"none"},
+{"query":"Majoor notch island macOS open source","query_type":"brand","appeared":"No","domain_cited":"No","sources_cited":["github.com (Atoll forks)","producthunt.com","mac.softpedia.com"],"factual_errors":"none"},
+{"query":"free open source notch app for Mac","query_type":"category","appeared":"No","domain_cited":"No","sources_cited":["github.com/monuk7735/mew-notch","softpedia","sourceforge","korben.info"],"factual_errors":"n/a"},
+{"query":"Mac notch music timer teleprompter app","query_type":"use-case","appeared":"No","domain_cited":"No","sources_cited":["apps.apple.com (CueNotch, NotchThings, NotchNest)","setapp.com"],"factual_errors":"n/a"},
+{"query":"dynamic island for Mac free","query_type":"category","appeared":"No","domain_cited":"No","sources_cited":["github.com Atoll","techradar.com","t3.com","producthunt.com"],"factual_errors":"n/a"},
+{"query":"\"Majoor\" Vivek-Chaudhari30 my_majoor","query_type":"brand","appeared":"No","domain_cited":"No","sources_cited":["unrelated Vivek profiles"],"factual_errors":"none"}]},
+"offsite_entity":{"matrix":[
+{"platform":"GitHub repo","url":"https://github.com/Vivek-Chaudhari30/my_majoor","links_to_site":"Yes","name_match":"Yes","facts_status":"consistent","notes":"MIT, v1.6.0, 18 topics, 4 stars"},
+{"platform":"GitHub profile","url":"https://github.com/Vivek-Chaudhari30","links_to_site":"No","name_match":"Yes","facts_status":"bio does not mention Majoor","notes":"blog empty"},
+{"platform":"X","url":"@Chaudhar1Vivek","links_to_site":"unknown","name_match":"unverified","facts_status":"unverified","notes":"not in sameAs"},
+{"platform":"LinkedIn/YouTube/Reddit/ProductHunt/AlternativeTo/Wikidata","url":"none found","links_to_site":"n/a","name_match":"n/a","facts_status":"n/a","notes":"absent"}],
+"fact_contradictions":[]},
+"crawler_access":{"allowed_search":["OAI-SearchBot","Claude-SearchBot","PerplexityBot"],"allowed_training":["GPTBot","ClaudeBot","Google-Extended","Applebot-Extended"],"llms_txt":"present, valid, lists all 13 pages","rsl":"absent"}
+}

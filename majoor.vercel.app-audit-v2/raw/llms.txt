@@ -1,0 +1,40 @@
+# Majoor
+
+> Majoor is a free, open-source (MIT) notch app for macOS 14 or later. It turns the MacBook notch into a utility island: now playing, a file shelf, clipboard history, notes and to-dos, timers, the next meeting, live system stats, an under-camera teleprompter, live Claude Code and Codex agent status, and a push-to-talk voice assistant on Control+Option. It lives only in the notch: no Dock icon, no menu-bar icon.
+
+Features:
+
+- Claude Code and Codex agent status: every session as working, needs you or done. Allow, always allow or deny Claude Code permission prompts from the notch, answer its questions, and see 5-hour and weekly usage limits
+- File shelf: drop files, folders, images, links or text on the notch; drag out, AirDrop, share or Quick Look. Referenced not copied when possible, 1 GB / 100-item cap, expires after 1 day by default
+- Now playing: artwork, seekable progress and controls for Spotify and Apple Music
+- Clipboard history: the last 30 copies, pinning and click-to-paste
+- Keep awake: for a while, forever, or while an app is running
+- Quick notes, to-dos and reminders that drop out of the notch
+- Timers and Pomodoro, with a chime
+- Next meeting, with one-click Join for Zoom, Meet, Teams, Webex, Whereby and FaceTime
+- Live system stats: CPU, memory, GPU, network, disk and battery
+- Under-camera teleprompter: any note scrolls in the notch, with optional on-device voice pacing
+- Recording mode: hides the notch from screen shares and times your take
+- Push-to-talk voice: hold Ctrl+Option, speak, release. Uses your own OpenAI key (gpt-4o-mini-transcribe, gpt-4o-mini and gpt-4o-mini-tts). Only voice requests (the audio, the transcript and the reply text) are sent to OpenAI
+- Automatic updates (Sparkle), three accent themes: Graphite, Coral and Sky
+
+Install: download the DMG from GitHub Releases and drag Majoor into Applications. The app is code-signed but not notarized yet, so open it the first time with right-click → Open. Onboarding asks for Microphone and Accessibility access.
+
+Macs without a notch (including Intel Macs): release builds are universal, and Majoor draws its own island at the top of the screen.
+
+## Pages
+
+- [Majoor home](https://majoor.vercel.app/): features, interactive notch demo, FAQ and download
+- [All features](https://majoor.vercel.app/features)
+- [Claude Code & Codex alerts](https://majoor.vercel.app/features/agent-alerts): agent status, permission prompts and usage limits in the notch
+- [File shelf](https://majoor.vercel.app/features/file-shelf)
+- [Notch teleprompter](https://majoor.vercel.app/features/teleprompter): teleprompter and recording mode
+- [Push-to-talk voice](https://majoor.vercel.app/features/voice): what you can say, cost, what is sent
+- [Notch apps compared](https://majoor.vercel.app/compare): Majoor, NotchNook, Boring Notch, Alcove
+- [Majoor vs NotchNook](https://majoor.vercel.app/compare/notchnook)
+- [Majoor vs Boring Notch](https://majoor.vercel.app/compare/boring-notch)
+- [Install guide](https://majoor.vercel.app/docs/install): download, Gatekeeper, permissions, API key, troubleshooting
+- [Claude Code & Codex setup](https://majoor.vercel.app/docs/claude-code-setup): exactly what Connect writes and how to undo it
+- [Privacy](https://majoor.vercel.app/privacy): what stays on your Mac and what goes to OpenAI
+- [Changelog](https://majoor.vercel.app/changelog): every release
+- [Source code](https://github.com/Vivek-Chaudhari30/my_majoor): repository and README

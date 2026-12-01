@@ -1,0 +1,78 @@
+ Notch File Shelf for Mac: Drop, AirDrop, Drag Out 
+ Majoor v1.6.0 
+ Features Compare Docs 
+ GitHub 
+ Download for Mac Download 
+ Home 
+ / Features 
+ / File shelf 
+ a parking spot for files
+ A file shelf in your notch.
+ Drag anything onto the MacBook notch to park it: files, folders, images, links or text. Drag it back out where you need it, AirDrop it, or open it in Quick Look. Items expire on their own, and the shelf never grows past 1 GB.
+ Updated Dec 1, 2026
+ Shelf · 5 items AirDrop all 1 day ◷ 
+ PDF Invoice-Nov.pdf 
+ PNG Screenshot 09.41 
+ URL github.com/… 
+ TXT Meeting notes 
+ DIR Design assets 
+ Drop files, links or text here
+ Why a shelf
+ Moving a file between two apps often means two windows side by side, or a desktop full of things you meant to put away. A shelf is a middle step: drop the file on the notch, go find the place it belongs, and drag it out there. The notch is reachable from every app, every Space and full-screen windows, so the shelf is always one move away.
+ Drop anything in
+ Start dragging and move toward the top of the screen. The drop zone around the notch is generous, and the shelf opens as soon as your drag gets close. It accepts:
+ Files and folders from Finder or any app
+ Images dragged out of Safari, Preview or Photos
+ Links from Safari or Chrome (kept as links, not as .webloc files)
+ Selected text from any app (up to 100,000 characters)
+ Use it from the shelf
+ The Shelf tab sits right after Home. Tiles work like Finder icons:
+ Action How 
+ Select Click. ⌘-click toggles, ⇧-click extends, ⌘A selects all. 
+ Drag out Drag the selection into any app. It sends real files and URLs, so Finder, Mail, Slack and browsers all accept it. 
+ Quick Look Press Space, or right-click → Quick Look. 
+ AirDrop One click from the header or the right-click menu. Text goes as a .txt file. “AirDrop all” sends everything. 
+ Share The standard macOS share sheet: Messages, Mail, Notes and more. 
+ Copy / Reveal ⌘C copies. Reveal in Finder shows where the original lives. 
+ Remove Press ⌫, or Clear to empty the shelf. 
+ Dragging out always copies. A file you parked from a folder is never moved out of that folder by accident. The notch stays open while you drag out or while Quick Look is up.
+ Bounded on purpose
+ Some notch shelves copy every file you drop and keep it forever, which quietly eats disk space. Majoor's shelf is built to stay small:
+ No copy when it isn't needed. Files already somewhere stable on disk are referenced, not copied, and the reference follows renames.
+ Copies only for temporary files , such as screenshots in a temp folder, images dragged from a browser, or files that an app hands over only during the drag.
+ 1 GB hard cap on copied files. The oldest copies go first, and a single file bigger than the cap is refused.
+ 100 items at most. 
+ Expiry : 1 hour, 1 day (default), 1 week or never, from the clock menu in the Shelf tab.
+ On launch Majoor drops expired items and items whose originals were deleted, and cleans up any leftover copies and thumbnails. There is no background polling: one timer fires when the next item is due.
+ Recording mode hides the shelf. When you share your screen or record with Majoor's recording mode on, the shelf contents are hidden until you choose “Show anyway”.
+ When the notch is closed
+ While the shelf has items, the closed notch shows a small tray icon with a count on the right side, so you know something is waiting.
+ Questions
+ Where are shelf files stored?
+ Copies live in ~/Library/Application Support/Majoor/Shelf/ and thumbnails in ~/Library/Caches/Majoor/Shelf/ . Nothing on the shelf is uploaded anywhere. See privacy .
+ Does it work on Macs without a notch?
+ Yes. On Macs without a notch, Majoor draws its own island at the top of the screen and the shelf works the same way. See the install guide .
+ How is it different from NotchNook's shelf?
+ Both let you drop files on the notch and AirDrop them. Majoor is free and open source, caps its storage, and comes with agent alerts, a teleprompter and voice. NotchNook is paid and more mature. Details in Majoor vs NotchNook .
+ Give your notch a job.
+ Free, open source, no account. Updates itself.
+ Download Majoor for Mac v1.6.0 · released Dec 1, 2026 · macOS 14 or later · Apple Silicon & Intel · 4.7 MB
+ Majoor A free, open-source notch app for macOS 14+. Built by Vivek Chaudhari . MIT licensed.
+ Source on GitHub 
+ Features
+ Claude Code & Codex alerts 
+ File shelf 
+ Notch teleprompter 
+ Push-to-talk voice 
+ All features 
+ Compare
+ Notch apps compared 
+ Majoor vs NotchNook 
+ Majoor vs Boring Notch 
+ Docs
+ Install & permissions 
+ Claude Code & Codex setup 
+ Privacy 
+ Changelog 
+ Majoor
+ 

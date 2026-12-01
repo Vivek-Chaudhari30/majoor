@@ -1,0 +1,28 @@
+{
+ "category":"Technical SEO",
+ "score":90,
+ "what_works":[
+  "robots.txt live (200): allow-all plus explicit Allow for 10 AI crawlers, Sitemap directive present and validated by sitemap_discovery",
+  "sitemap.xml live and valid (urlset, application/xml): 13 URLs = exactly the 13 crawled URLs, 0 uncrawled, 0 orphans",
+  "Per-page canonicals are self-referencing, unique, absolute, no trailing slash, on all 13 pages (homepage canonical is https://majoor.vercel.app, equivalent to /)",
+  "13/13 pages 200; 0 duplicate titles/descriptions/H1s, 0 missing, 0 thin pages, 0 broken links, 0 redirect chains; titles 50-60 chars, descriptions 136-159 chars",
+  "Trailing-slash consistent: /features/ /compare/ /changelog/ 308 to no-slash in one hop; http -> https 308 one hop; /index.html 404",
+  "Internal linking flat: every page depth 1 from home, 12 inlinks each (site-wide nav/footer)",
+  "Security headers now sent site-wide: HSTS 2y preload, nosniff, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, CSP Report-Only (frame-ancestors none)",
+  "Immutable 1-year cache on /audio/* and /screens/* (verified: public, max-age=31536000, immutable); HTML is prerendered and served from Vercel edge cache (x-vercel-cache HIT)",
+  "Fully server-rendered (prerendered HTML, H1 and copy in raw HTML); viewport, lang, JSON-LD (SoftwareApplication, WebSite, FAQPage, Person) on all pages",
+  "True 404 status for unknown URLs with noindex; llms.txt served 200 text/plain"
+ ],
+ "findings":[
+  {"id":"T-01","severity":"Medium","title":"CSP is Report-Only, not enforced, and allows 'unsafe-inline' scripts","evidence":"content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' ... on every response; no enforcing content-security-policy header","fix":"Add a report endpoint/review reports, then switch to enforcing. Replace 'unsafe-inline' for scripts with nonces/hashes (inline theme script in layout.tsx, Next inline scripts) when feasible."},
+  {"id":"T-02","severity":"Medium","title":"Hero/first screenshot is still loading=lazy","evidence":"Homepage <img> for /screens/home.png (1320x754) has loading=lazy; no priority/preload on it (only font preloads). Risk to LCP (not measured; lab data required)","fix":"Add priority (preload) and a precise sizes prop to the first above-the-fold <Image> in site/app/page.tsx; keep lazy for below-fold shots."},
+  {"id":"T-03","severity":"Low","title":"404 page carries conflicting robots meta and the homepage title","evidence":"/nope returns 404 with both <meta name=robots content=noindex> and <meta name=robots content='index, follow'>, plus a second <title> equal to the homepage title","fix":"Set robots metadata in not-found.tsx only / avoid layout-level robots index,follow duplicating; harmless because status is 404 and noindex is the most restrictive, but clean it up."},
+  {"id":"T-04","severity":"Low","title":"Sitemap lastmod is identical (build date) for all URLs","evidence":"All 13 <lastmod> = 2026-12-01; no changefreq/priority","fix":"Use real per-page last-modified dates (e.g. changelog from latest release, others from git/content date) so lastmod stays a trustworthy signal."},
+  {"id":"T-05","severity":"Low","title":"One image missing alt on homepage","evidence":"crawl-summary: homepage images_total 6, images_missing_alt 1","fix":"Add alt (or alt=\"\" if decorative) to the offending <Image>."},
+  {"id":"T-06","severity":"Low","title":"HTML cache-control is max-age=0, must-revalidate","evidence":"Pages served with public, max-age=0, must-revalidate (Vercel default); edge HIT with ETag so it is cheap","fix":"Optional: add s-maxage/stale-while-revalidate for static pages. No SEO impact."},
+  {"id":"T-07","severity":"Low","title":"Hosting on vercel.app subdomain; ?query URLs return 200 (self-canonical protects)","evidence":"/?utm=x returns 200 with canonical to bare URL","fix":"Long-term custom domain with 308 from vercel.app; update metadataBase."}
+ ],
+ "resolved_since_baseline":["robots.txt (was 404)","XML sitemap (was 404)","rel=canonical (was missing)","Security headers (only HSTS before)","Structured data (none before; now 4 types)","Single-page site -> 13 indexable pages"],
+ "notes":["CWV not measured (source/header inspection only). INP risk: client JS (notch demo, audio player). LCP risk: T-02.","No browser sandbox issues; no Playwright render used."],
+ "scores":{"crawlability":100,"indexability":98,"security":88,"url_structure":100,"mobile":90,"rendering":100,"structured_data":90}
+}

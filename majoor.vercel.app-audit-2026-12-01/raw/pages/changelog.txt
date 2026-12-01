@@ -1,0 +1,82 @@
+ Majoor Changelog: Every Release 
+ Majoor v1.6.0 
+ Features Compare Docs 
+ GitHub 
+ Download for Mac Download 
+ Home 
+ / Changelog 
+ what's new
+ Changelog
+ The latest version is v1.6.0, released Dec 1, 2026. Majoor updates itself, so you get each release automatically.
+ Updated Dec 1, 2026
+ v1.6.0 — File shelf & instant agent approvals
+ Dec 1, 2026 · Full notes and downloads 
+ File shelf, instant agent approvals, and a voice that runs the notch
+ File shelf. Drop files, images, links or text on the notch to park them, then drag them back out wherever you need them. Space opens Quick Look, ⌫ removes, ⌘A / ⌘C work, and AirDrop is one click away.
+ Approve your coding agents from the notch. Claude Code permission requests and questions show up instantly in the notch. Allow or deny them there (Return / Esc), or type an answer. The Agents tab also shows 5-hour and weekly usage meters for Claude Code…
+ v1.5.2 — Natural voice
+ Dec 1, 2026 · Full notes and downloads 
+ A better voice, and the new icon everywhere
+ Majoor sounds much better. Replies are now spoken with OpenAI's natural gpt-4o-mini-tts voice instead of the robotic macOS voice.
+ Short replies you hear often are cached on your Mac, so they play instantly and cost nothing the second time
+ v1.5.1 — New icon
+ Dec 1, 2026 · Full notes and downloads 
+ Majoor has a new icon: Eclipse. It's the notch, lit from behind: a black pill with a cyan-to-violet glow around its edge.
+ New app icon in Finder, Launchpad, System Settings and the install window
+ Matching icon and favicon on the website
+ v1.5.0 — Automatic updates
+ Nov 30, 2026 · Full notes and downloads 
+ Majoor now updates itself. This is the last version you need to download by hand.
+ Automatic updates: Majoor checks for a new version once a day, downloads it quietly, and verifies its signature. When it's ready, an Update now button shows up in the notch's Home tab. One click installs it and relaunches Majoor. If you ignore it, the…
+ Check for updates: click the version label (v1.5.0 ↻) at the bottom left of the Home tab.
+ v1.4.0 — Notch themes
+ Nov 30, 2026 · Full notes and downloads 
+ Make the notch yours. Majoor now lives entirely in the notch, with a color theme you pick.
+ Notch themes: pick Graphite (default), Coral or Sky from the dots in the Home tab or on the first onboarding screen. The theme colors the selected tab, active buttons, the listening waveform and a soft tint on the opened panel. The collapsed notch always…
+ Notch-only: the menu-bar icon is gone. Recording, Launch at login, Login Items, Onboarding and Quit are all in the notch's Home tab.
+ v1.3.0 — Notch island
+ Nov 29, 2026 · Full notes and downloads 
+ Your notch, put to work. The pill under your notch is now a full notch island with eight built-in utilities — and Majoor now ships as a DMG.
+ Hover the pill and it expands into Home, Clipboard, Notes and Prompter tabs. It follows whichever display your cursor is on.
+ Now playing — Spotify and Apple Music with artwork, seekable progress and play / pause / next / previous.
+ v1.2.0 — Iconic orb + onboarding fix
+ Jun 8, 2026 · Full notes and downloads 
+ The orb under your notch is now a living, breathing version of the app icon — same radial gradient, same specular highlight, same recessed pill. Plus a meaningful bug fix on the onboarding step that was blocking first-time users.
+ Iconic orb — the orb IS the app icon
+ Until now, the orb pill was a generic dark capsule with a flat gradient circle inside. Pretty, but anonymous — it didn't communicate "this is Majoor." v1.2.0 fixes that.
+ v1.1.0 — Onboarding
+ Jun 8, 2026 · Full notes and downloads 
+ First launch now walks new users through everything in one window. No more "wait, how do I configure this?" — Majoor asks for what it needs, when it needs it, and refreshes itself live.
+ Guided 5-step onboarding flow
+ On first launch (when ~/.majoor/.onboarded doesn't exist yet), Majoor opens a centered 520×480 window with:
+ v1.0.1 — App icon
+ Jun 7, 2026 · Full notes and downloads 
+ A small but visible release: the app finally has its own icon. Everything else is identical to v1.0.0 — same agent-loop brain, same notch-anchored UI, same memory.
+ App icon — a dark capsule with a glowing cyan-to-blue dot inside it. Designed to mirror Majoor's actual on-screen Dynamic-Island pill, so the icon and the running UI feel like one product. Cyan-blue palette matches Majoor's "Listening" state in the menu bar.
+ v1.0.0 — Majoor goes conversational
+ Jun 7, 2026 · Full notes and downloads 
+ Majoor is a voice-first macOS menu-bar assistant. Hold ⌃⌥, speak, get things done. Now with a Dynamic-Island-style notch pill, an agent-loop brain that knows when to act vs. when to just talk back, and persistent memory.
+ This is a major release — the architecture, UX, and capability set all changed. v0.1 was a single-shot tool router that Googled "Thanks Majoor". v1.0 is conversational, remembers you across sessions, and lives flush under your notch.
+ Older notes and every download are on GitHub Releases .
+ Give your notch a job.
+ Free, open source, no account. Updates itself.
+ Download Majoor for Mac v1.6.0 · released Dec 1, 2026 · macOS 14 or later · Apple Silicon & Intel · 4.7 MB
+ Majoor A free, open-source notch app for macOS 14+. Built by Vivek Chaudhari . MIT licensed.
+ Source on GitHub 
+ Features
+ Claude Code & Codex alerts 
+ File shelf 
+ Notch teleprompter 
+ Push-to-talk voice 
+ All features 
+ Compare
+ Notch apps compared 
+ Majoor vs NotchNook 
+ Majoor vs Boring Notch 
+ Docs
+ Install & permissions 
+ Claude Code & Codex setup 
+ Privacy 
+ Changelog 
+ Majoor
+ 

@@ -1,0 +1,49 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://majoor.vercel.app/compare#webpage",
+      "url": "https://majoor.vercel.app/compare",
+      "name": "Notch apps for Mac, compared",
+      "description": "Majoor, NotchNook, Boring Notch and Alcove side by side: price, license, file shelf, music, teleprompter, voice and coding-agent alerts.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://majoor.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://majoor.vercel.app/#software"
+      },
+      "breadcrumb": {
+        "@id": "https://majoor.vercel.app/compare#breadcrumb"
+      },
+      "dateModified": "2026-12-01",
+      "hasPart": [
+        {
+          "@id": "https://majoor.vercel.app/compare/notchnook#webpage"
+        },
+        {
+          "@id": "https://majoor.vercel.app/compare/boring-notch#webpage"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://majoor.vercel.app/compare#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://majoor.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Compare",
+          "item": "https://majoor.vercel.app/compare"
+        }
+      ]
+    }
+  ]
+}

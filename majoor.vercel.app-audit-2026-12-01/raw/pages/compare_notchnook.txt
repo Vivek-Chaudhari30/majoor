@@ -1,0 +1,79 @@
+ NotchNook Alternative: Majoor vs NotchNook 
+ Majoor v1.6.0 
+ Features Compare Docs 
+ GitHub 
+ Download for Mac Download 
+ Home 
+ / Compare 
+ / Majoor vs NotchNook 
+ notchnook alternative
+ Majoor vs NotchNook.
+ Short answer: NotchNook is a polished paid app ($25 lifetime or about $3 a month). Majoor is free and open source, has a file shelf too, and adds a teleprompter, a recording mode, live Claude Code / Codex status and push-to-talk voice. Pick NotchNook for maturity and support; pick Majoor for price, source code and the extra tools.
+ Updated Dec 1, 2026
+ Both apps turn the MacBook notch into a panel that opens when you hover it. They overlap on the basics: music controls, a place to park files, and your calendar. They differ on price, on who builds them, and on what else lives in the notch.
+ At a glance
+ Majoor NotchNook 
+ Price Free, no account $25 lifetime (2 Macs) or ~$3/month, 48-hour trial 
+ Source code Open source, MIT Closed source 
+ Maker Solo open-source project lo.cafe 
+ File shelf Yes: AirDrop, Quick Look, auto-expiry, 1 GB / 100-item cap Yes: file tray with AirDrop 
+ Now playing Spotify and Apple Music, seekable Yes 
+ Calendar Next meeting with one-click Join Yes 
+ Widgets Built-in tabs (Home, Shelf, Stats, Agents, Notes, Prompter) Yes 
+ Clipboard history Last 30 copies, pinning — 
+ Notes, to-dos, reminders Yes — 
+ Timers & Pomodoro Yes — 
+ Teleprompter Under the camera, voice pacing — 
+ Hide from screen shares Recording mode — 
+ Claude Code / Codex Live status, answer permission prompts, usage meters — 
+ Voice Hold ⌃⌥, own OpenAI key — 
+ Macs without a notch Yes, draws its own island Yes 
+ Updates Automatic (Sparkle) Included with license 
+ Checked: Dec 1, 2026. Source: lo.cafe/notchnook and Majoor's feature list . “—” means NotchNook's own page doesn't list it.
+ Where NotchNook is better
+ Maturity and polish. NotchNook has been around longer, has a company behind it and has been reviewed widely. Majoor is newer and built by one person.
+ Paid support. You're a customer, with a refund window and a developer whose job is the app.
+ Install friction. Majoor is signed but not notarized yet, so the first launch needs right-click → Open (see install ).
+ Where Majoor is better
+ Price. Free, with no trial, account or subscription. The only optional cost is voice, which uses your own OpenAI key (roughly $0.05–$0.15 a day at light use).
+ Open source. The whole app is on GitHub under MIT. You can read it, build it in Xcode or change it.
+ A bounded file shelf. Majoor's file shelf references files where they already are, copies only temporary ones, caps copies at 1 GB and 100 items, and clears items after a day by default (1 hour, 1 week or never are options).
+ Coding agents. The Agents tab shows every Claude Code and Codex session as working, needs you or done. Claude Code permission prompts drop out of the notch, and you can allow or deny them there.
+ Creator tools. An under-camera teleprompter and a recording mode that hides the notch from Zoom, OBS and screen shares.
+ Voice. Hold ⌃⌥ and ask: open an app, start a timer, add a note, skip a song.
+ Choose NotchNook if…
+ you want a proven, supported product, you mostly need music and a file tray, and $25 is fine. It's a good app and a safe pick.
+ Choose Majoor if…
+ you'd rather not pay, you like open source, or you want more than music and files in the notch: a teleprompter, timers, notes, clipboard history, live system stats, voice, or a way to keep an eye on Claude Code and Codex while you work in another window.
+ Questions
+ Is Majoor a free NotchNook alternative?
+ Yes. Majoor is free and open source under the MIT license, and it covers NotchNook's core: now playing, a file shelf with AirDrop and your calendar. It doesn't try to copy NotchNook's widgets one for one.
+ Does Majoor have a file shelf like NotchNook?
+ Yes, since v1.6.0. Drop files, folders, images, links or text on the notch, then drag them out again, AirDrop them or open them in Quick Look.
+ Can I run both?
+ Technically yes, but both want the same hover area at the top of the screen, so they'll fight over it. Quit one while you try the other.
+ Does Majoor work on a Mac without a notch?
+ Yes. Release builds are universal (Apple Silicon and Intel) and need macOS 14 or later. Without a notch, Majoor draws its own island at the top of the screen.
+ NotchNook is a product of lo.cafe and is named here only to compare. Majoor isn't affiliated with it. Prices and features are from NotchNook's own page on Dec 1, 2026; check there for current details. See all apps on the comparison page .
+ Give your notch a job.
+ Free, open source, no account. Updates itself.
+ Download Majoor for Mac v1.6.0 · released Dec 1, 2026 · macOS 14 or later · Apple Silicon & Intel · 4.7 MB
+ Majoor A free, open-source notch app for macOS 14+. Built by Vivek Chaudhari . MIT licensed.
+ Source on GitHub 
+ Features
+ Claude Code & Codex alerts 
+ File shelf 
+ Notch teleprompter 
+ Push-to-talk voice 
+ All features 
+ Compare
+ Notch apps compared 
+ Majoor vs NotchNook 
+ Majoor vs Boring Notch 
+ Docs
+ Install & permissions 
+ Claude Code & Codex setup 
+ Privacy 
+ Changelog 
+ Majoor
+ 

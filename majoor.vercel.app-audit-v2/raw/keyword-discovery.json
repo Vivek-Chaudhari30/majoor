@@ -1,0 +1,1873 @@
+{
+  "data_source": "unmeasured_discovery",
+  "note": "Free discovery (on-site n-grams + optional autocomplete). Search volume and difficulty are unmeasured; connect GSC, DataForSEO, or Ahrefs for measured metrics.",
+  "autocomplete_status": "ok",
+  "keywords": [
+    {
+      "keyword": "claude code",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 12,
+      "doc_frequency": 7,
+      "relevance_score": 64.62,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook",
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "file shelf",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 8,
+      "doc_frequency": 6,
+      "relevance_score": 37.5,
+      "cluster": "shelf",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/notchnook",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/file-shelf"
+      ]
+    },
+    {
+      "keyword": "push to talk",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 3,
+      "relevance_score": 17.11,
+      "cluster": "talk",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "keyword": "majoor vs",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 16.5,
+      "cluster": "majoor",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "code and codex",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 4,
+      "relevance_score": 16.1,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "boring notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 5,
+      "doc_frequency": 2,
+      "relevance_score": 15.75,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "notch apps",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 15.0,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "talk voice",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 3,
+      "relevance_score": 14.88,
+      "cluster": "voice",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "keyword": "claude code codex",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 2,
+      "relevance_score": 14.66,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "free notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 3,
+      "relevance_score": 13.12,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/features/teleprompter"
+      ]
+    },
+    {
+      "keyword": "code codex",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 2,
+      "relevance_score": 12.75,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "apps for mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 2,
+      "relevance_score": 12.07,
+      "cluster": "mac",
+      "urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 3,
+      "relevance_score": 10.5,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features/agent-alerts",
+        "https://majoor.vercel.app/features/file-shelf"
+      ]
+    },
+    {
+      "keyword": "notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 2,
+      "relevance_score": 9.0,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog"
+      ]
+    },
+    {
+      "keyword": "mac notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 9.0,
+      "cluster": "mac",
+      "urls": [
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "install majoor",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 1,
+      "relevance_score": 8.75,
+      "cluster": "majoor",
+      "urls": [
+        "https://majoor.vercel.app/docs/install"
+      ]
+    },
+    {
+      "keyword": "code codex setup",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 7.91,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup"
+      ]
+    },
+    {
+      "keyword": "majoor vs boring",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 7.91,
+      "cluster": "majoor",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "majoor vs notchnook",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 7.91,
+      "cluster": "majoor",
+      "urls": [
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "talk voice assistant",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 7.91,
+      "cluster": "voice",
+      "urls": [
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "keyword": "vs boring notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 7.91,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "open source",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 3,
+      "relevance_score": 7.88,
+      "cluster": "open",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "codex setup",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 6.88,
+      "cluster": "codex",
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup"
+      ]
+    },
+    {
+      "keyword": "voice assistant",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 6.88,
+      "cluster": "voice",
+      "urls": [
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "keyword": "vs boring",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 6.88,
+      "cluster": "vs",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "vs notchnook",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 6.88,
+      "cluster": "vs",
+      "urls": [
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "notchnook alternative",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 1,
+      "relevance_score": 5.62,
+      "cluster": "notchnook",
+      "urls": [
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "agent alerts",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 5.25,
+      "cluster": "alerts",
+      "urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "claude code alerts",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 5.17,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "open source notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 5.17,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "voice and claude",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 5.17,
+      "cluster": "voice",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "code alerts",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "keyword": "codex alerts",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "alerts",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features"
+      ]
+    },
+    {
+      "keyword": "macos 14",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "macos",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/docs/install"
+      ]
+    },
+    {
+      "keyword": "openai key",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "openai",
+      "urls": [
+        "https://majoor.vercel.app/docs/install",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "keyword": "permission prompts",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "prompts",
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "source notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 2,
+      "doc_frequency": 2,
+      "relevance_score": 4.5,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "app with music",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "music",
+      "urls": [
+        "https://majoor.vercel.app/"
+      ]
+    },
+    {
+      "keyword": "assistant for mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "mac",
+      "urls": [
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "keyword": "best notch apps",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/compare"
+      ]
+    },
+    {
+      "keyword": "code codex notifications",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "code",
+      "urls": [
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "keyword": "everything your mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "mac",
+      "urls": [
+        "https://majoor.vercel.app/features"
+      ]
+    },
+    {
+      "keyword": "free macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/"
+      ]
+    },
+    {
+      "keyword": "free notch apps",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "free notch teleprompter",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/features/teleprompter"
+      ]
+    },
+    {
+      "keyword": "mac compared 2026",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "mac",
+      "urls": [
+        "https://majoor.vercel.app/compare"
+      ]
+    },
+    {
+      "keyword": "macbook notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/"
+      ]
+    },
+    {
+      "keyword": "notch apps compared",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "keyword": "notch file shelf",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "notch",
+      "urls": [
+        "https://majoor.vercel.app/features/file-shelf"
+      ]
+    },
+    {
+      "keyword": "setup for majoor",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 1,
+      "doc_frequency": 1,
+      "relevance_score": 4.31,
+      "cluster": "majoor",
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup"
+      ]
+    },
+    {
+      "keyword": "best mac notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best mac notch app free",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best mac notch app reddit",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best mac notch apps",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best mac os notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook air notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook charger",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook cheap",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook chip",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook notch app reddit",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook notch apps",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook notch apps free",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best macbook pro notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "best notch app mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code desktop notifications mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code mac notification hook",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code macos terminal notification",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code notification mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code notification macos",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code notification when done mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code notify macos",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "claude code sound notification mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island mac app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island mac free",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macbook",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macbook air",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macbook app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macbook free",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macbook neo",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macbook pro",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "dynamic island macos",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "free notch app for mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to change macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to customize macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to get macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to get notch apples",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to hide macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to hide notch macbook air",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to make a notch apple",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to make macbook notch useful",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to remove macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to show macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to show notch macbook pro",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "how to use macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app download",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app dynamic island",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app free",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app github",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app open source",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch app review",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch apple",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch application",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch apps",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "mac notch apps reddit",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "macbook air m5 notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "macbook air notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "macbook notch dynamic island",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "macbook notch for windows",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "macbook pro notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "new macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "notch app for mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "notch box for mac",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "pro notch on iphone",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "top notch mac app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "top notch macbook",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what are notch apples",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what do notch apples do",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what is a notch apple",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what is a notch apple minecraft",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what is a notch on iphone",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what is notch working on",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "what is the best mac notch app",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why does macbook have a notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why is macbook pro notch so big",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why macbook air has notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why macbook has notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why macbook notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why macbook notch so big",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why macbook pro has notch",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    },
+    {
+      "keyword": "why notch apple",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_suggestion",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null
+    }
+  ],
+  "questions": [
+    {
+      "question": "How does claude code work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook",
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "question": "What is claude code?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook",
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "question": "How does file shelf work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/notchnook",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/file-shelf"
+      ]
+    },
+    {
+      "question": "What is file shelf?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/changelog",
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/notchnook",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/file-shelf"
+      ]
+    },
+    {
+      "question": "How does code and codex work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "question": "What is code and codex?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ]
+    },
+    {
+      "question": "How does push to talk work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "question": "How does talk voice work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "question": "What is push to talk?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "question": "What is talk voice?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/",
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/voice"
+      ]
+    },
+    {
+      "question": "How does boring notch work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "question": "How does majoor vs work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "question": "How does notch apps work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "question": "What is boring notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "question": "What is majoor vs?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ]
+    },
+    {
+      "question": "What is notch apps?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ]
+    },
+    {
+      "question": "how to change macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to customize macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to get macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to get notch apples?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to hide macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to hide notch macbook air?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to make a notch apple?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to make macbook notch useful?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to remove macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to show macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to show notch macbook pro?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "how to use macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what are notch apples?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what do notch apples do?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what is a notch apple?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what is a notch apple minecraft?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what is a notch on iphone?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what is notch working on?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "what is the best mac notch app?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why does macbook have a notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why is macbook pro notch so big?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why macbook air has notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why macbook has notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why macbook notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why macbook notch so big?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why macbook pro has notch?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    },
+    {
+      "question": "why notch apple?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "autocomplete_or_forum",
+      "related_urls": []
+    }
+  ],
+  "cannibalization_candidates": [
+    {
+      "phrase": "claude code",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "claude code codex",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "code codex",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/docs/claude-code-setup",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "free notch",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/features/teleprompter"
+      ],
+      "matched_in": [
+        "title"
+      ]
+    },
+    {
+      "phrase": "mac notch",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/features",
+        "https://majoor.vercel.app/features/agent-alerts"
+      ],
+      "matched_in": [
+        "title"
+      ]
+    },
+    {
+      "phrase": "majoor vs",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/compare/boring-notch",
+        "https://majoor.vercel.app/compare/notchnook"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "notch apps",
+      "page_count": 2,
+      "urls": [
+        "https://majoor.vercel.app/compare",
+        "https://majoor.vercel.app/compare/boring-notch"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    }
+  ]
+}

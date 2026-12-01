@@ -1,0 +1,46 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://majoor.vercel.app/features/agent-alerts#webpage",
+      "url": "https://majoor.vercel.app/features/agent-alerts",
+      "name": "Claude Code & Codex notifications in your Mac notch",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://majoor.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://majoor.vercel.app/#software"
+      },
+      "breadcrumb": {
+        "@id": "https://majoor.vercel.app/features/agent-alerts#breadcrumb"
+      },
+      "dateModified": "2026-12-01"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://majoor.vercel.app/features/agent-alerts#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://majoor.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Features",
+          "item": "https://majoor.vercel.app/features"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Agent alerts",
+          "item": "https://majoor.vercel.app/features/agent-alerts"
+        }
+      ]
+    }
+  ]
+}

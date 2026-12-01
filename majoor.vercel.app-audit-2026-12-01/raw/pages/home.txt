@@ -1,0 +1,186 @@
+ Majoor: Free MacBook Notch App with Music, Timers & Voice 
+ Majoor v1.6.0 
+ Features Compare Docs 
+ GitHub 
+ Download for Mac Download 
+ Free, open-source notch app for macOS
+ The super notch 
+for your Mac.
+ Majoor is a free, open-source notch app for macOS 14+: now playing, a file shelf, clipboard history, notes, timers, a teleprompter, live Claude Code and Codex agent status, and push-to-talk voice on ⌃⌥.
+ Download for Mac 
+ Star on GitHub Free 
+ v1.6.0 · released Dec 1, 2026 · macOS 14+ · Apple Silicon & Intel · MIT licensed
+ Finder File Edit View Go Window Help 
+ Mon Nov 30 9:41 AM 
+ Golden Hour Drive 
+ CPU 14 % RAM 19.4 G 
+ Mon Nov 30
+ 9:41
+ Try voice ⌃⌥ 
+ Psst… hover the notch. Play a song, start a timer, or hold ⌃⌥.
+ Everything you need.
+ Right where you look. 
+ Claude Code
+& Codex
+ Agent status in the notch. Approve prompts and watch usage limits.
+ Learn more about Claude Code and Codex → 
+ File
+shelf
+ Drop files, links or text on the notch. Drag out, AirDrop, Quick Look.
+ Learn more about File shelf → 
+ Now
+playing
+ Artwork, seekable progress and controls for Spotify and Apple Music.
+ Clipboard
+history
+ Your last 30 copies, pinning and click-to-paste.
+ Keep
+awake
+ For a while, forever, or while an app is running.
+ Notes &
+to-dos
+ A searchable scratchpad, plus to-dos with reminders that drop out of the notch.
+ Timers &
+Pomodoro
+ Countdowns and focus cycles with a chime.
+ Next
+meeting
+ One-click Join for Zoom, Meet, Teams and Webex.
+ Live system
+stats
+ CPU, memory, GPU, network, disk and battery.
+ Under-camera
+teleprompter
+ Scripts scroll right below the lens.
+ Learn more about Under-camera teleprompter → 
+ Recording
+mode
+ Hidden from screen shares, with a take timer.
+ Push-to-talk
+voice
+ Hold ⌃⌥, ask, and it gets done.
+ Learn more about Push-to-talk voice → 
+ Updates
+itself
+ Checks daily, verifies the signature, one click to install.
+ Three
+themes
+ Graphite, Coral and Sky accents.
+ No Dock,
+no menu bar
+ Majoor lives only in the notch, on every display.
+ Free &
+ open source 
+ MIT licensed. Only voice requests leave your Mac.
+ See every feature → 
+ for people who code with agents
+ Claude Code and Codex, in your notch. 
+ See every agent session at a glance: working, needs you or done. Allow, deny or answer Claude Code's permission prompts right from the notch, and keep an eye on your 5-hour and weekly usage limits.
+ Allow ⏎ · Deny ⎋ from the notch
+ Answer Claude's questions
+ 5-hour & weekly limits
+ Quiet when you're already looking
+ How agent alerts work → 
+ Agents 1 needs you 1 done 
+ Claude Code · my-app now 
+ Allow Bash?
+ npm run test -- --watch=false
+ Allow ⏎ Always Deny ⎋ 
+ Codex · api Done: all 42 tests pass 
+ 5-hour 38 % 
+ Week 61 % 
+ Shelf · 5 items AirDrop all 1 day ◷ 
+ PDF Invoice-Nov.pdf 
+ PNG Screenshot 09.41 
+ URL github.com/… 
+ TXT Meeting notes 
+ DIR Design assets 
+ Drop files, links or text here
+ a parking spot for files
+ Drop it on the notch. 
+ Park files, images, links or text in the notch, then drag them out wherever they belong, AirDrop them or Quick Look them. Files you already have are only referenced, so the shelf stays under 1 GB and clears itself after a day.
+ Drag out to any app
+ One-click AirDrop
+ Space for Quick Look
+ 1 GB cap, auto-expiry
+ More about the file shelf → 
+ no mockups here
+ The real thing.
+ Home . Now playing, your next meeting, timers and Keep Awake in one glance. 
+ Stats . Live CPU per core, memory pressure, GPU, network, disk and battery health. 
+ Always show CPU and RAM. One switch puts a live readout on the closed notch. 
+ for creators
+ A teleprompter, right under your camera. 
+ Any note scrolls in the notch so your eyes stay on the lens. Voice pacing only scrolls while you talk. Recording mode hides the notch from screen shares and times your take.
+ 3-2-1 countdown
+ [Stage directions] in color
+ On-device voice pacing
+ Invisible to Zoom & OBS
+ More about the teleprompter → 
+ Hey everyone, welcome back.
+ Today I want to show you how I turned
+ my notch into the best part of my screen.
+ [smile, look at camera]
+ Let's start with the teleprompter…
+ REC 02:41 Voice pacing · on 
+ ⌃ control + ⌥ option 
+ Hold. Talk. Done. 
+ Push-to-talk, no wake word, no always-on mic. Majoor opens what you asked for, answers your question, or remembers what you told it.
+ “ Open gmail.com in Safari ” → Safari opens Gmail 
+ “ What does API stand for? ” → “Application Programming Interface.” 
+ “ Toggle dark mode ” → theme flips 
+ “ My name is Vivek ” → remembered, across reboots 
+ “ Lock my Mac ” → screen locks 
+ Voice uses your own OpenAI key · roughly $0.05–$0.15 a day at light use
+ Everything you can say → 
+ Up and running in a minute.
+ 1 Download
+ Grab the DMG, open it, and drag Majoor into Applications.
+ 2 Open once
+ Right-click Majoor → Open → confirm. It's signed but not notarized yet.
+ 3 Grant access
+ Onboarding walks you through Microphone and Accessibility. Add a key for voice, or skip it.
+ Full install guide and troubleshooting → 
+ fair questions
+ Asked and answered.
+ What is Majoor?
+ + Majoor is a free, open-source notch app for macOS 14 and later. It turns the MacBook notch into a small island with now playing, a file shelf, clipboard history, notes and to-dos, timers, your next meeting, live system stats, an under-camera teleprompter, live Claude Code and Codex agent status, and a push-to-talk voice assistant on Control+Option. It has no Dock or menu-bar icon.
+ Is Majoor really free?
+ + Yes. Majoor is free and open source under the MIT license. There's no paid tier, no trial and no account. The only thing that can cost money is voice, which uses your own OpenAI key.
+ Can Majoor show my Claude Code or Codex sessions?
+ + Yes. The Agents tab shows every Claude Code and Codex session as working, needs you or done. Claude Code permission prompts and questions appear in the notch, where you can allow, always allow, deny with a reason or type an answer, while Claude's own prompt stays up too. An optional meter shows your 5-hour and weekly usage limits. Connecting adds hooks to ~/.claude/settings.json and ~/.codex/hooks.json (with a backup), and Disconnect removes them.
+ Does Majoor have a file shelf?
+ + Yes, since v1.6.0. Drop files, folders, images, links or text on the notch, then drag them out, AirDrop them, share them or open them in Quick Look. Files you already have are referenced instead of copied, copies are capped at 1 GB and 100 items, and items expire after a day by default.
+ Does it work on Intel Macs or Macs without a notch?
+ + Yes. Release builds are universal (Apple Silicon and Intel) and need macOS 14 or later. On Macs and displays without a notch, Majoor draws its own island at the top of the screen, as tall as the menu bar. It's mainly tested on an Apple Silicon MacBook Air with a notch.
+ Does voice need an API key, and what is sent to OpenAI?
+ + Only voice needs a key. Holding Control+Option uses your own OpenAI key: gpt-4o-mini-transcribe turns your speech into text, gpt-4o-mini decides what to do, and gpt-4o-mini-tts speaks the short reply. So the audio of the request, the transcript and the reply text go to OpenAI, and nothing else. You pay OpenAI directly, roughly $0.05 to $0.15 a day at light use. Music, the shelf, clipboard, notes, timers, stats, agent alerts and the teleprompter all work without a key.
+ Is it safe to install? It's not notarized.
+ + Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Right-click Majoor, choose Open and confirm once (or click Open Anyway in System Settings → Privacy & Security). All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the Control+Option shortcut.
+ How is it different from NotchNook?
+ + NotchNook is a paid app ($25 lifetime or a monthly plan). Majoor is free and open source, has a file shelf with AirDrop too, and adds an under-camera teleprompter, a recording mode that hides from screen shares, live system stats, push-to-talk voice and live Claude Code and Codex agent status. NotchNook is older and more polished.
+ Does Majoor update itself?
+ + Yes. Since v1.5.0 Majoor checks for a new version once a day, downloads it quietly and verifies its signature. An Update now button appears in the Home tab; otherwise the update installs the next time Majoor quits.
+ Give your notch a job.
+ Download for Mac 
+ macOS 14 or later · Apple Silicon & Intel · 4.7 MB
+ or get the .zip 
+ Majoor A free, open-source notch app for macOS 14+. Built by Vivek Chaudhari . MIT licensed.
+ Source on GitHub 
+ Features
+ Claude Code & Codex alerts 
+ File shelf 
+ Notch teleprompter 
+ Push-to-talk voice 
+ All features 
+ Compare
+ Notch apps compared 
+ Majoor vs NotchNook 
+ Majoor vs Boring Notch 
+ Docs
+ Install & permissions 
+ Claude Code & Codex setup 
+ Privacy 
+ Changelog 
+ Majoor
+ 

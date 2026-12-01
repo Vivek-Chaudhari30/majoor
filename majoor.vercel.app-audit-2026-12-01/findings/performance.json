@@ -1,0 +1,91 @@
+{
+  "category": "Performance",
+  "score": 88,
+  "data_basis": "LAB ONLY (local Lighthouse 13.5.0 via claude-seo wrapper, simulated throttling, 2026-12-01). No field/CrUX data; PSI returned 429 and was not retried. Score is a judgement from lab runs, not a CWV pass/fail.",
+  "metrics_lab": {
+    "home_mobile_runs": [
+      {"perf": 100, "lcp_s": 1.7, "tbt_ms": 30, "cls": 0},
+      {"perf": 92, "lcp_s": 2.6, "tbt_ms": 270, "cls": 0},
+      {"perf": 95, "lcp_s": 2.3, "tbt_ms": 190, "cls": 0},
+      {"perf": 61, "note": "first cold run via wrapper, metrics not captured; outlier or noise"}
+    ],
+    "home_desktop": {"perf": 100, "lcp_s": 0.4, "tbt_ms": 0, "cls": 0, "fcp_s": 0.3},
+    "features_mobile": {"perf": 98, "lcp_s": 2.3, "tbt_ms": 0, "cls": 0},
+    "compare_notchnook_mobile": {"perf": 98, "lcp_s": 2.4, "tbt_ms": 50, "cls": 0},
+    "inp": "not measurable in lab; TBT used as proxy only (30-270 ms on mobile home, 0 on desktop)",
+    "ttfb_ms": "60-160 (edge cached, x-vercel cache age>0)",
+    "page_weight_kib": {"home_mobile": 683, "home_desktop": 719, "features_mobile": 700},
+    "requests": {"home": 19, "features": 29}
+  },
+  "what_works": [
+    "CLS 0 on every page tested; img tags carry width/height",
+    "Fast TTFB (60-160 ms) from Vercel edge/prerendered HTML",
+    "LCP element is text (header wordmark), not an image; no image LCP discovery problem",
+    "3 woff2 fonts preloaded via next/font, font-display insight passes",
+    "Screenshots served through next/image (srcset, lazy), static assets immutable 1y",
+    "Audio is not fetched on load (lazy; chunk sets preload=metadata); ~3.4 MB total audio never hits initial weight",
+    "Hashed JS served brotli, immutable cache",
+    "Total initial weight ~0.7 MB, DOM size insight passes"
+  ],
+  "findings": [
+    {
+      "title": "Favicon /icon.png is a 338 KiB 1024x1024 PNG fetched on every page",
+      "severity": "medium",
+      "description": "The largest request in the initial load (338 KiB, 49% of 683 KiB) is the metadata icon (/icon.png?icon.*.png, sizes=1024x1024), cache-control max-age=0 must-revalidate. It is not render-blocking but competes for bandwidth on mobile and inflates weight.",
+      "recommendation": "Replace with a 32/48/180 px optimised PNG plus the existing /icon.svg (7.7 KB) as rel=icon; keep a 1024 original out of app/icon.png. Expect weight to drop to ~350 KiB.",
+      "effort": "low",
+      "surface": "site/app/icon.png (Next metadata file convention) / layout.tsx icons",
+      "verify_check": "Re-run Lighthouse: total-byte-weight home mobile < 400 KiB and no request >100 KiB other than fonts/JS"
+    },
+    {
+      "title": "Mobile TBT/LCP variance: demo JS hydrates on the main thread (TBT up to 270 ms)",
+      "severity": "medium",
+      "description": "Three mobile home runs gave TBT 30/190/270 ms and LCP 1.7/2.3/2.6 s (one slightly over 2.5 s). Features page TBT 0. Interactive notch demo client JS (chunks 70 KiB + 40 KiB + 19 KiB) is the likely cause; Lighthouse flags 26 KiB unused JS and 14 KiB legacy JS. Lab proxy only; real INP unknown.",
+      "recommendation": "Load the notch demo with next/dynamic after idle/intersection (ssr stays for static shell), split audio logic into a lazily imported module, set browserslist to modern targets to drop legacy polyfills.",
+      "effort": "medium",
+      "surface": "site/app/page.tsx, site/app/mockups.tsx, next.config.ts / package.json browserslist",
+      "verify_check": "5 mobile Lighthouse runs: median TBT < 150 ms, LCP < 2.5 s in all"
+    },
+    {
+      "title": "LCP element render delay (180-250 ms) caused by render-blocking CSS",
+      "severity": "low",
+      "description": "LCP breakdown: TTFB 136 ms + element render delay 253 ms. One 11 KiB stylesheet blocks render (render-blocking insight; est. 140 ms savings on /features).",
+      "recommendation": "Acceptable for 11 KiB; optionally enable experimental.inlineCss in next.config.ts to inline it.",
+      "effort": "low",
+      "surface": "site/next.config.ts",
+      "verify_check": "render-blocking-insight no longer lists the CSS; LCP -100 ms"
+    },
+    {
+      "title": "Audio files are large (1.1-1.2 MB each, m4a) and HTML/icon assets use must-revalidate",
+      "severity": "low",
+      "description": "Three audio files total ~3.4 MB; immutable 1y caching and Range support are correct and preload=metadata (not auto) is good. Risk: metadata preload on mobile cellular if the demo mounts early; icon.svg and icon.png are not immutable.",
+      "recommendation": "Keep preload=none until the user presses play (or on first pointerdown near the demo); re-encode to ~96 kbps AAC/ Opus (~0.5 MB). Give icon assets a longer cache or hashed names.",
+      "effort": "low",
+      "surface": "site/public/audio/*.m4a, demo component audio element",
+      "verify_check": "Network panel: zero /audio requests before first user gesture; each file < 600 KB"
+    },
+    {
+      "title": "Screenshot PNGs not served as AVIF/WebP source, 3840w fallback src",
+      "severity": "info",
+      "description": "next/image requests were not observed in the initial load (lazy, below fold) so no cost today; default src falls back to w=3840. Source PNGs are small (16-156 KB). Formats config not verified live.",
+      "recommendation": "Set images.formats ['image/avif','image/webp'] and lower sizes to what is rendered (560 px max) via the sizes prop already present.",
+      "effort": "low",
+      "surface": "site/next.config.ts",
+      "verify_check": "Content-Type of /_next/image responses is image/avif for Chrome"
+    },
+    {
+      "title": "/docs index returns 404 (sitemap lists /docs/install and /docs/claude-code-setup only)",
+      "severity": "info",
+      "description": "An attempted Lighthouse run against /docs failed (HTTP 404). Not a performance issue; flagged for crawlers and internal links.",
+      "recommendation": "Add a /docs index or redirect to /docs/install.",
+      "effort": "low",
+      "surface": "site/app/docs/",
+      "verify_check": "curl -I /docs returns 200 or 308"
+    }
+  ],
+  "caveats": [
+    "Lab only; simulated mobile throttling on a developer Mac, high run-to-run variance",
+    "Local source in site/ may be ahead of the deployed build; only live behaviour was measured",
+    "Browser sandbox status was not reported by the wrapper; no warning observed"
+  ]
+}

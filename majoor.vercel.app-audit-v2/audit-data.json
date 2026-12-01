@@ -1,0 +1,1659 @@
+{
+  "meta": {
+    "domain": "majoor.vercel.app",
+    "url": "https://majoor.vercel.app/",
+    "audit_date": "2026-12-01",
+    "baseline_audit_date": "2026-11-30",
+    "baseline_health_score": 64.3,
+    "pages_crawled": 13,
+    "html_pages": 13,
+    "sitemap_urls": 13,
+    "data_sources": [
+      "render_page",
+      "crawl_site",
+      "sitemap_discovery",
+      "keyword_discover",
+      "curl",
+      "local Lighthouse 13.5 (lab, mobile)",
+      "accessibility-tree heuristic",
+      "commoncrawl_graph",
+      "WebSearch",
+      "gh api",
+      "lipo (release binary)",
+      "lo.cafe/notchnook snapshot",
+      "Playwright screenshots"
+    ],
+    "unavailable": [
+      "GSC",
+      "GA4",
+      "CrUX",
+      "PageSpeed Insights (HTTP 429)",
+      "Lighthouse Agentic Browsing fraction",
+      "DataForSEO",
+      "Moz",
+      "Bing Webmaster"
+    ]
+  },
+  "summary": {
+    "health_score": 83.4,
+    "business_type": "Software product (free, open-source macOS app)",
+    "top_findings": [
+      "Competitor pages are wrong about NotchNook: it now lists Claude Code/Codex approvals and clipboard history, and costs $19 Pro / $15 Classic, not $25; /compare claims Majoor is 'the only one' with agent approvals",
+      "Install copy says 'right-click → Open'; on macOS 15+ that no longer bypasses Gatekeeper (README correctly says Open Anyway in Privacy & Security)",
+      "Zero off-site footprint and 0/6 grounding visibility (expected one day after launch; recheck 2026-12-30)",
+      "SERP-type mismatches: 'claude code notification mac' is tutorial-led; 'notchnook alternative' is directory-led",
+      "CSP is Report-Only with 'unsafe-inline'; first homepage screenshot still lazy-loaded"
+    ],
+    "quick_wins": [
+      "Correct NotchNook facts and the 'only one' sentence on /compare and /compare/notchnook",
+      "Change first-launch copy to 'System Settings → Privacy & Security → Open Anyway'",
+      "Add priority to the first visible screenshot; add alt to the missing images",
+      "GitHub profile: site link in blog field, bio mention, pin repo",
+      "Differentiate /features/agent-alerts (notifications) vs /docs/claude-code-setup (setup)",
+      "Submit sitemap in Search Console and Bing Webmaster Tools"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 90,
+      "weight": 22,
+      "what_works": [
+        "robots.txt live (200): allow-all plus explicit Allow for 10 AI crawlers, Sitemap directive present and validated by sitemap_discovery",
+        "sitemap.xml live and valid (urlset, application/xml): 13 URLs = exactly the 13 crawled URLs, 0 uncrawled, 0 orphans",
+        "Per-page canonicals are self-referencing, unique, absolute, no trailing slash, on all 13 pages (homepage canonical is https://majoor.vercel.app, equivalent to /)",
+        "13/13 pages 200; 0 duplicate titles/descriptions/H1s, 0 missing, 0 thin pages, 0 broken links, 0 redirect chains; titles 50-60 chars, descriptions 136-159 chars",
+        "Trailing-slash consistent: /features/ /compare/ /changelog/ 308 to no-slash in one hop; http -> https 308 one hop; /index.html 404",
+        "Internal linking flat: every page depth 1 from home, 12 inlinks each (site-wide nav/footer)",
+        "Security headers now sent site-wide: HSTS 2y preload, nosniff, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, CSP Report-Only (frame-ancestors none)",
+        "Immutable 1-year cache on /audio/* and /screens/* (verified: public, max-age=31536000, immutable); HTML is prerendered and served from Vercel edge cache (x-vercel-cache HIT)",
+        "Fully server-rendered (prerendered HTML, H1 and copy in raw HTML); viewport, lang, JSON-LD (SoftwareApplication, WebSite, FAQPage, Person) on all pages",
+        "True 404 status for unknown URLs with noindex; llms.txt served 200 text/plain"
+      ],
+      "findings": [
+        {
+          "id": "T-01",
+          "severity": "Medium",
+          "title": "CSP is Report-Only, not enforced, and allows 'unsafe-inline' scripts",
+          "description": "content-security-policy-report-only: default-src 'self'; script-src 'self' 'unsafe-inline' ... on every response; no enforcing content-security-policy header",
+          "recommendation": "Add a report endpoint/review reports, then switch to enforcing. Replace 'unsafe-inline' for scripts with nonces/hashes (inline theme script in layout.tsx, Next inline scripts) when feasible.",
+          "source": "technical"
+        },
+        {
+          "id": "T-06",
+          "severity": "Low",
+          "title": "HTML cache-control is max-age=0, must-revalidate",
+          "description": "Pages served with public, max-age=0, must-revalidate (Vercel default); edge HIT with ETag so it is cheap",
+          "recommendation": "Optional: add s-maxage/stale-while-revalidate for static pages. No SEO impact.",
+          "source": "technical"
+        },
+        {
+          "id": "T-07",
+          "severity": "Low",
+          "title": "Hosting on vercel.app subdomain; ?query URLs return 200 (self-canonical protects)",
+          "description": "/?utm=x returns 200 with canonical to bare URL",
+          "recommendation": "Long-term custom domain with 308 from vercel.app; update metadataBase.",
+          "source": "technical"
+        },
+        {
+          "id": "SM-1",
+          "severity": "Low",
+          "title": "All 13 lastmod values identical (2026-12-01)",
+          "description": "lastmod_identical_share=1.0. Source site/app/site.ts ROUTES has hand-set `updated` per route (not build time), so it is now a real date; all are 2026-12-01 because every page was added/rewritten that day.",
+          "recommendation": "Keep the per-route `updated` values and bump only the route whose content changed. Do not revert to new Date() at build time. Values will diversify naturally.",
+          "source": "sitemap"
+        },
+        {
+          "id": "SM-2",
+          "severity": "Info",
+          "title": "Homepage loc uses trailing slash, page canonical does not",
+          "description": "sitemap loc https://majoor.vercel.app/ vs canonical https://majoor.vercel.app. Equivalent per URL normalization (root path is always /), so no real mismatch. All other 12 locs match canonicals exactly.",
+          "recommendation": "None required. Optionally emit the same form in both places.",
+          "source": "sitemap"
+        },
+        {
+          "id": "SM-3",
+          "severity": "Info",
+          "title": "Manual lastmod needs a maintenance habit",
+          "description": "ROUTES.updated is edited by hand; it can go stale or be bumped without real change.",
+          "recommendation": "Add a note in the release checklist, or derive from git log date per page file.",
+          "source": "sitemap"
+        },
+        {
+          "id": "SM-4",
+          "severity": "Info",
+          "title": "No priority/changefreq tags",
+          "description": "Sitemap only has loc and lastmod.",
+          "recommendation": "None, this is correct.",
+          "source": "sitemap"
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 74,
+      "weight": 23,
+      "what_works": [
+        "Every page opens with a short-answer paragraph, tables and FAQs: highly citable",
+        "Privacy page now accurate and specific (baseline contradiction resolved)",
+        "Compare pages carry 'where they are better' sections, disclaimers, dated check stamps and source links",
+        "Version, notarization and shelf-cap facts match repo (v1.6.0, CURRENT_PROJECT_VERSION 9, unnotarized)",
+        "Docs pages describe exact hooks written and how to undo, strong experience signal",
+        "No thin or duplicate-metadata pages across 13 URLs"
+      ],
+      "findings": [
+        {
+          "id": "C1",
+          "severity": "High",
+          "title": "Competitor table is materially stale/wrong for NotchNook: it now ships Pro and Classic, and Pro lists Claude Code and Codex approvals",
+          "description": "lo.cafe/notchnook (fetched 2026-12-01): 'AI Agents: Approve Claude Code and Codex from the notch'; Pro has Pomodoro and to-dos; both tiers have camera mirror, clipboard history, notes, timers; join buttons for Meet, Zoom, Teams, Webex. Site marks NotchNook '-' for Claude Code/Codex, clipboard, notes, timers, camera mirror, and /compare says Majoor is 'the only one here' that shows agent status and allows/denies prompts. 'Checked: Dec 1, 2026' stamp makes the error worse.",
+          "recommendation": "Re-check every cell against lo.cafe/notchnook and fix: NotchNook has agent approvals, clipboard history, notes, timers, camera mirror. Delete 'only one here' on /compare and the 'Claude Code/Codex: -' row claims on /compare and /compare/notchnook. Reframe the differentiator honestly (free, MIT, usage meters, answer-from-notch details, teleprompter, Recording mode, voice) and name where NotchNook now matches.",
+          "source": "content"
+        },
+        {
+          "id": "C2",
+          "severity": "High",
+          "title": "NotchNook price, platform and trial facts out of date or incomplete",
+          "description": "Site: '$25 lifetime (2 Macs) or ~$3/month, 48-hour trial', macOS '14 or later'. Official page: Pro $19 lifetime (Black Friday, to Nov 30) / $3 month, Pro Apple silicon only; Classic $15 lifetime / $2 month, runs on Intel; macOS 14.6 or later; 7-day refund; 2 Macs and 48 h trial confirmed. 'Maker: lo.cafe' is OK (lo-fi cafe, LLC).",
+          "recommendation": "Say 'NotchNook has Pro and Classic tiers; prices change, see lo.cafe', give current figures with the date, correct macOS to 14.6+, and note Pro is Apple silicon only. Prefer a range plus link over hard numbers that go stale.",
+          "source": "content"
+        },
+        {
+          "id": "SXO-01",
+          "severity": "High",
+          "title": "Claude Code notification query is tutorial-led; the feature page is product-led with no hook/DIY on-ramp",
+          "description": "SERP for 'claude code notification mac' is dominated by dev.to, GitHub, gist and blog posts showing Stop/Notification hook + osascript/terminal-notifier snippets, plus 'idle_prompt ~60s' caveats. /features/agent-alerts (1,023 words) explains Majoor but has no 'why built-in notifications miss Warp/VS Code terminals' framing and no copy-paste baseline. Docs content lives on /docs/claude-code-setup, a separate page.",
+          "recommendation": "Add a section on agent-alerts titled e.g. 'Why Claude Code's own notifications aren't enough' covering: only Ghostty/Kitty/iTerm2 notify natively, idle_prompt delay, Stop not firing on interrupt, and how Majoor handles each (PermissionRequest is instant). Link prominently to /docs/claude-code-setup for the hooks, and make the docs page target 'claude code hooks notification mac' as the tutorial-intent sibling. Plain prose and tables; no HowTo or FAQ schema.",
+          "source": "sxo"
+        },
+        {
+          "id": "SXO-02",
+          "severity": "High",
+          "title": "/compare/notchnook targets a query whose SERP is aggregator lists; page lacks the alternatives context users scan for",
+          "description": "Top results are AlternativeTo, Product Hunt alternatives, App Store NotchNest, reviews. Users want a shortlist (Alcove, Boring Notch, Droppy, Gojo, NotchNest) with price and free/paid. The page compares only NotchNook; /compare hub (688 words) names Alcove but has no schema beyond Breadcrumb and no Alcove page. Page type: comparison (2-way) vs SERP alternatives list = MEDIUM mismatch.",
+          "recommendation": "Add a compact 'Other NotchNook alternatives' table (Alcove paid, Boring Notch free, Droppy free, Gojo, NotchNest) with one-line verdicts and link to /compare/boring-notch. Keep Majoor first. Also list on AlternativeTo and Product Hunt, since those own the SERP; that is the realistic route to rank and to be cited.",
+          "source": "sxo"
+        },
+        {
+          "id": "SXO-03",
+          "severity": "High",
+          "title": "Teleprompter page lacks a competitor frame and proof against dedicated notch prompters",
+          "description": "SERP: CueNotch (voice-reactive scrolling, memorize mode, script library), Notchie ($29.99, hidden during screen share), NotchPrompter (MIT, free). Users comparing these need to see how Majoor differs. Page (668 words, 5 images, no video) says 'Is the teleprompter free?' in text but doesn't mention alternatives, and a teleprompter is a motion feature shown only by static images. Page type product/feature page: ALIGNED with SERP product pages, but weaker than listings that show screenshots of the real overlay and video.",
+          "recommendation": "Add a short 'Majoor vs dedicated notch teleprompters' table (CueNotch, Notchie, NotchPrompter: price, voice pacing, script library, hidden from capture, other tools). Add a 10-20s muted looping video or GIF of scrolling text with the camera visible, with a poster image. Be honest about gaps (no script library, if true), since Majoor's scripts are notes.",
+          "source": "sxo"
+        },
+        {
+          "id": "CL-4",
+          "severity": "High",
+          "title": "Alcove covered with unverified claims and no spoke",
+          "description": "/compare says 'We haven't verified its full feature list'; search shows Alcove is a well-covered paid competitor.",
+          "recommendation": "Verify against tryalcove.com, correct the table, then add /compare/alcove and link from hub.",
+          "source": "cluster"
+        },
+        {
+          "id": "C3",
+          "severity": "Medium",
+          "title": "Boring Notch claims mostly verified; two small gaps",
+          "description": "Verified via GitHub API/README on 2026-12-01: GPL-3.0, ~11,521 stars ('about 11.5k' OK), macOS 14 Sonoma+, shelf with AirDrop, calendar, mirror, HUD replacement, Homebrew cask bypasses the warning, no Apple Developer account (unnotarized, README confirms). README lists clipboard manager only as commented-out/extension and a 'macOS 15.6 or later' line appears elsewhere in README (contributor requirement, check context). Voice, teleprompter, timers marked '-' are not contradicted.",
+          "recommendation": "Keep, but add the exact README section cited and re-verify the macOS line; keep the star count dated ('about 11.5k as of Dec 2026').",
+          "source": "content"
+        },
+        {
+          "id": "C4",
+          "severity": "Medium",
+          "title": "Unverifiable claims and an uncited cost figure",
+          "description": "'roughly $0.05-$0.15 a day at light use' (voice cost) has no basis shown; Alcove column is almost empty ('we haven't verified'); 'has been reviewed widely' / 'a company behind it' for NotchNook are assertions without a source.",
+          "recommendation": "Show the arithmetic for the voice cost (tokens/minutes x OpenAI list price, with date) or soften to 'a few cents per request'. Either verify Alcove from its site or drop the column. Cite or remove 'reviewed widely'.",
+          "source": "content"
+        },
+        {
+          "id": "C5",
+          "severity": "Medium",
+          "title": "Install guidance inconsistent with README on first launch",
+          "description": "Home step 2, /docs/install step 2 and compare pages say 'right-click -> Open'. README: on current macOS use System Settings -> Privacy & Security -> Open Anyway; right-click Open works only on macOS 14 Sonoma. Install page mentions Open Anyway only in troubleshooting. Notarization (not notarized, signed) is otherwise consistent across home, install, compare, FAQ and README.",
+          "recommendation": "Lead with Open Anyway for macOS 15+ and give right-click Open as the Sonoma path on home, install and compare pages.",
+          "source": "content"
+        },
+        {
+          "id": "C7",
+          "severity": "Medium",
+          "title": "E-E-A-T: no author/about page, no first-hand evidence, claim-heavy comparisons",
+          "description": "Only attribution is footer 'Built by Vivek Chaudhari' (link) on every page; no bio, no dated testing notes, no benchmark/screenshot of own testing, no GitHub star/issue proof beyond a link. Comparison pages are written by the vendor of one party; the neutrality disclosure is good ('Majoor isn't affiliated', 'Where X is better').",
+          "recommendation": "Add a short /about (who, why built, contact, GitHub profile, how comparisons are tested and updated) and add Person sameAs. Add real screenshots/short clips and a 'tested on macOS X, Mac model Y' line to comparisons and the agent docs. Link a public corrections process (issue template).",
+          "source": "content"
+        },
+        {
+          "id": "SXO-05",
+          "severity": "Medium",
+          "title": "Trust and authority gaps versus incumbents",
+          "description": "Compare pages admit 'New, solo maintainer' and not notarized (right-click then Open once), versus Boring Notch ~11.5k stars and NotchNook as a paid product with support. All pages carry no author byline, no datePublished/dateModified in HTML, no review/testimonial or user count, and no screenshot of the real app in context. Pages show only 'Updated Dec 1, 2026', identical on all pages.",
+          "recommendation": "Add a visible 'Not notarized' explanation with a how-to-verify note and GitHub release/checksum link near Download. Add a byline/maker link and a real user quote or GitHub stars/downloads figure once available. Use accurate per-page update dates rather than one shared date, and emit dateModified in the existing WebPage/TechArticle JSON-LD (the compare pages only have BreadcrumbList; consider SoftwareApplication or Article, not FAQ/HowTo).",
+          "source": "sxo"
+        },
+        {
+          "id": "SXO-06",
+          "severity": "Medium",
+          "title": "/compare/boring-notch targets a 'free vs free' decision; query intent is directory and 'why switch'",
+          "description": "SERP for 'boring notch alternative' is AlternativeTo/Product Hunt directories. The page is a fair head-to-head with a big concession (Boring Notch has 11.5k stars, HUD replacement, camera mirror), which is credible but the verdict doesn't give a migration path for a Boring Notch user.",
+          "recommendation": "Add a 'Switching from Boring Notch' note: can run both (already in the FAQ), what you lose (HUD replacement, visualizer) and gain, and import steps if any. Add the page to the 'Alternatives' lists above.",
+          "source": "sxo"
+        },
+        {
+          "id": "CL-5",
+          "severity": "Medium",
+          "title": "Weak external authority and unmeasured metrics",
+          "description": "No Majoor results in notch roundups; volume, difficulty and position all null (no GSC/DataForSEO).",
+          "recommendation": "Connect GSC after indexing; pursue listings on AlternativeTo, Product Hunt, MacUpdate, awesome-lists. Note existing FAQPage on homepage; do not add FAQPage/HowTo elsewhere.",
+          "source": "cluster"
+        },
+        {
+          "id": "C6",
+          "severity": "Low",
+          "title": "Intel/universal claim is repeated on every page but never evidenced",
+          "description": "Verified: dist/Majoor-v1.6.0.zip binary is universal (lipo: x86_64 arm64). Remaining gap: README says tested on M2 only; no Intel hardware test is documented.",
+          "recommendation": "Verify with `lipo -archs` on the released app and say 'universal binary, tested on Apple silicon; Intel reports welcome' unless an Intel test exists. Add the check to release.sh.",
+          "source": "content"
+        },
+        {
+          "id": "C8",
+          "severity": "Low",
+          "title": "Thin/duplicate content: no thin pages, but heavy boilerplate and near-duplicate sections",
+          "description": "All 13 pages 548-1523 words (feature pages 800-1090, compare 770-880, privacy 548); no duplicate titles/descriptions in crawl; every page repeats an identical CTA/footer block (~80 words). Feature pages restate shelf caps (1 GB/100 items/1 day) and the voice-key note across home, features, compare x3, which is consistent but repetitive. /features/notch-alerts returns 404 (page not built; not in sitemap), so Notch Alerts has no dedicated page though it is a headline feature.",
+          "recommendation": "Keep boilerplate out of extracted body copy or reduce it. Vary compare-page FAQs. Build /features/notch-alerts (Bluetooth, charging, downloads, meetings) or leave no links to it.",
+          "source": "content"
+        },
+        {
+          "id": "C9",
+          "severity": "Low",
+          "title": "Changelog and versioning: consistent version, stale early entries",
+          "description": "v1.6.0 on every page matches project.yml MARKETING_VERSION 1.6.0 and gh release (2026-12-01). Changelog still describes 'Iconic orb', 'menu bar' state and a 520x480 window for v1.1-v1.2 (accurate historically, but conflicts with 'notch-only, no menu bar' unless dated). Five releases dated Nov 30-Dec 1 and every page 'Updated Dec 1, 2026' with no per-page change history.",
+          "recommendation": "Mark old entries 'since replaced'. Keep per-page dateModified honest (only when content changes).",
+          "source": "content"
+        },
+        {
+          "id": "C10",
+          "severity": "Low",
+          "title": "Privacy page is now consistent and strong; one residual wording check",
+          "description": "Baseline contradiction (Nothing leaves your Mac vs OpenAI voice) is fixed: privacy page states audio, transcript and reply go to OpenAI with user's key, caches TTS, local socket, update check to GitHub, Vercel logs. Claim 'file isn't kept on disk after the request' and 'OpenAI policy is not to train on API data by default' are unreferenced.",
+          "recommendation": "Link OpenAI's data-usage policy page and confirm the temp-WAV deletion in code; mention that Recents voice history is stored locally in voice-history.json (already listed).",
+          "source": "content"
+        },
+        {
+          "id": "SXO-08",
+          "severity": "Low",
+          "title": "Agent-alerts and teleprompter rely on features that need setup that is not part of the CTA",
+          "description": "Header CTA is only 'Download for Mac'. Agent alerts need Connect hooks; voice needs an OpenAI key. The agent-alerts page does not link visibly to the install/permissions doc (Accessibility) as a next step; only generic footer Docs.",
+          "recommendation": "Add a secondary CTA after the hero on each feature page: 'Set up in 2 minutes' linking to /docs/claude-code-setup (agent-alerts) or /docs/install (teleprompter). Do not use HowTo schema.",
+          "source": "sxo"
+        },
+        {
+          "id": "CL-6",
+          "severity": "Low",
+          "title": "Informational top-of-funnel gap",
+          "description": "Mined questions (how to use/hide/customize MacBook notch) have no page.",
+          "recommendation": "One guide under /guides linking to /features and /compare, targeting 'how to use macbook notch'.",
+          "source": "cluster"
+        },
+        {
+          "id": "CL-7",
+          "severity": "Low",
+          "title": "Discovery keywords are on-site n-gram noise in places",
+          "description": "'code and codex', 'talk voice', 'majoor vs' arose from n-grams; autocomplete gave mostly iPhone-notch noise.",
+          "recommendation": "Treat n-gram clusters as vocabulary, not demand; validate with GSC.",
+          "source": "cluster"
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 86,
+      "weight": 20,
+      "what_works": [
+        "Unique titles (about 50-60 chars) and meta descriptions (136-159 chars) on all 13 pages; homepage description now 147 chars",
+        "Self-referencing canonicals on all 13 pages; one H1 per page; 0 broken links; every page at depth 1"
+      ],
+      "findings": [
+        {
+          "id": "SXO-04",
+          "severity": "Medium",
+          "title": "Homepage is a mixed-intent product page for 'mac notch app' where roundups and App Store listings dominate",
+          "description": "SERP shows NotchNest, MacNotch, Crest listings (price, version, platform, macOS requirement), and Digital Trends/Setapp roundups. Homepage H1 'The super notch for your Mac.' is brand-led; query words appear in title but not in the H1. Homepage has FAQPage already; 1,466 words; 1 image missing alt. Homepage shows 8+ features equally, so the primary use case is diffuse.",
+          "recommendation": "Make the H1 or the subhead state the category plainly: 'Free, open-source notch app for Mac' above the fold with price, macOS 14+, MIT, version and a Download button in one line. Add a 'Best for' row that sends visitors to teleprompter, Claude Code and file shelf pages. Link to /compare near the top, since evaluators search roundups. Fix the missing alt.",
+          "source": "sxo"
+        },
+        {
+          "id": "CL-1",
+          "severity": "Medium",
+          "title": "Hub-and-spoke structure is sound but link evidence is sitewide-only",
+          "description": "Crawl shows every page has exactly 12 outlinks and 12 inlinks (identical nav/footer set); source grep shows few contextual links (e.g. /compare/notchnook 2, /docs/claude-code-setup 2).",
+          "recommendation": "Add contextual links: features spokes to /docs/install and relevant /compare spoke; docs/claude-code-setup <-> /features/agent-alerts; each compare spoke to the matching feature page and back to /compare hub with descriptive anchors.",
+          "source": "cluster"
+        },
+        {
+          "id": "CL-2",
+          "severity": "Medium",
+          "title": "Cannibalization: /docs/claude-code-setup vs /features/agent-alerts",
+          "description": "keyword-discovery flags 'claude code', 'claude code codex', 'code codex' in both H1 and title.",
+          "recommendation": "Split intent: agent-alerts = product/benefit ('Claude Code & Codex notifications in your notch'), docs = how-to ('Set up hooks'). Make docs title lead with 'Setup', cross-link both, and keep the primary query on agent-alerts.",
+          "source": "cluster"
+        },
+        {
+          "id": "T-03",
+          "severity": "Low",
+          "title": "404 page carries conflicting robots meta and the homepage title",
+          "description": "/nope returns 404 with both <meta name=robots content=noindex> and <meta name=robots content='index, follow'>, plus a second <title> equal to the homepage title",
+          "recommendation": "Set robots metadata in not-found.tsx only / avoid layout-level robots index,follow duplicating; harmless because status is 404 and noindex is the most restrictive, but clean it up.",
+          "source": "technical"
+        },
+        {
+          "id": "CL-3",
+          "severity": "Low",
+          "title": "/compare hub vs /compare/* spokes: low risk, keep roles distinct",
+          "description": "'notch apps' shared by /compare and /compare/boring-notch; 'majoor vs' shared by both spokes; 'free notch' by boring-notch and teleprompter.",
+          "recommendation": "Hub targets 'best notch apps for mac' (multi-product); spokes target 'X alternative' / 'majoor vs X'. Don't repeat the full table in spokes; link to hub. Keep teleprompter off 'free notch' generic phrasing.",
+          "source": "cluster"
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 88,
+      "weight": 10,
+      "what_works": [
+        "All 13 pages carry exactly one valid JSON-LD block (0 syntax errors), @context https://schema.org, @graph, absolute URLs, ISO dates",
+        "Home: WebSite + Person + SoftwareApplication + FAQPage linked by stable @id (#website, #person, #software, #faq)",
+        "SoftwareApplication softwareVersion 1.6.0 matches latest GitHub release v1.6.0 (published 2026-12-01); downloadUrl DMG returns 200; fileSize 5MB matches 4.9MB asset; free Offer price 0 matches content",
+        "BreadcrumbList on all 12 subpages, correct positions and URLs, consistent with URL hierarchy",
+        "Cross-page @id references (#software, #website) resolve to nodes defined on home page",
+        "Changelog ItemList of 10 releases matches visible release list; features CollectionPage lists 4 child pages",
+        "FAQPage answers match visible content (universal build, MIT, 1 GB/100 item shelf cap)"
+      ],
+      "findings": [
+        {
+          "id": "SCH-01",
+          "severity": "Low",
+          "title": "@id references to #software/#website/#person are cross-document",
+          "description": "Subpages (features, docs, privacy) use about:{@id:https://majoor.vercel.app/#software} but the node is only defined in the home page's JSON-LD. Google does not resolve cross-page @id references.",
+          "recommendation": "Acceptable for entity linking, but for crawlers that parse one page in isolation, include a minimal inline node on key pages, e.g. about:{@type:SoftwareApplication,@id:...#software,name:Majoor,url:https://majoor.vercel.app/}.",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-02",
+          "severity": "Low",
+          "title": "SoftwareApplication lacks aggregateRating/review (intentionally) and Google rich result eligibility",
+          "description": "No rating data present; Software App rich result requires offers plus aggregateRating or review. Correctly not fabricated.",
+          "recommendation": "Add only if real, verifiable reviews exist (TO CONFIRM). Do not invent.",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-03",
+          "severity": "Low",
+          "title": "Publisher is a Person, no Organization entity",
+          "description": "WebSite.publisher and SoftwareApplication.author reference Person Vivek Chaudhari; sameAs only GitHub. Person.url points to GitHub, not a site-owned page.",
+          "recommendation": "Fine for a solo project. Optionally add sameAs for other verified profiles (X, LinkedIn) if they exist (TO CONFIRM).",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-04",
+          "severity": "Low",
+          "title": "Hard-coded dates/version risk drifting",
+          "description": "softwareVersion 1.6.0, datePublished 2026-12-01 and dateModified 2026-12-01 on every page are static; version currently matches release. datePublished is the release date, not first publication of the app (v1.0.0 existed earlier).",
+          "recommendation": "Derive softwareVersion/downloadUrl/fileSize from the release at build time (site.ts) so they cannot go stale; make dateModified per-page rather than a global date.",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-05",
+          "severity": "Low",
+          "title": "Compare pages have breadcrumbs only",
+          "description": "/compare, /compare/boring-notch, /compare/notchnook emit BreadcrumbList only, no WebPage/Article node.",
+          "recommendation": "Optionally add WebPage with about #software and dateModified (as the feature pages do) for consistency.",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-06",
+          "severity": "Low",
+          "title": "WebSite has no SearchAction (correct) and no WebPage node on home",
+          "description": "Site has no search so no SearchAction is right. Home has no WebPage node linking isPartOf #website.",
+          "recommendation": "Optional: add WebPage #webpage with isPartOf #website, primaryImageOfPage.",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-07",
+          "severity": "Info",
+          "title": "FAQPage present on home",
+          "description": "FAQPage @id #faq with questions. Google retired FAQ rich results 2026-05-07: no SERP benefit; AI/GEO benefit unconfirmed.",
+          "recommendation": "None required; leave in place. No new FAQPage recommended.",
+          "source": "schema"
+        },
+        {
+          "id": "SCH-08",
+          "severity": "Info",
+          "title": "SoftwareApplication property notes",
+          "description": "applicationCategory UtilitiesApplication is valid; screenshots and image URLs return 200; license is a URL (valid); releaseNotes and installUrl valid. No missing required properties (name, offers; plus image).",
+          "recommendation": "None.",
+          "source": "schema"
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 99,
+      "weight": 10,
+      "what_works": [
+        "Immutable 1-year cache on /audio, /screens, /_next/static, /_next/image",
+        "next/image WebP resizing with width/height and sizes",
+        "Self-hosted preloaded woff2 fonts",
+        "TTFB ~0.12s on edge cache",
+        "No third-party scripts",
+        "Non-blocking JS (~206 KB compressed)"
+      ],
+      "findings": [
+        {
+          "id": "perf-audio-weight",
+          "severity": "Low",
+          "title": "Three 1.2 MB m4a files",
+          "description": "public/audio/*.m4a 1.16-1.23 MB each, immutable cache",
+          "recommendation": "Ensure preload=\"none\"; lower the bitrate",
+          "source": "performance"
+        },
+        {
+          "id": "perf-css-js-size",
+          "severity": "Info",
+          "title": "57.7 KB CSS and ~206 KB compressed JS on home",
+          "description": "9 script chunks, 1 CSS file",
+          "recommendation": "Monitor; no action needed",
+          "source": "performance"
+        },
+        {
+          "id": "perf-no-field-data",
+          "severity": "Info",
+          "title": "No field data (CrUX/PSI) available",
+          "description": "No credentials configured",
+          "recommendation": "Configure PSI API key to confirm p75 LCP/INP/CLS",
+          "source": "performance"
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 64,
+      "weight": 10,
+      "what_works": [
+        "robots.txt explicitly allows OAI-SearchBot, Claude-SearchBot, PerplexityBot and user agents",
+        "llms.txt valid and lists all 13 pages",
+        "SSR pages with FAQ question headings and 23-56 word direct answers",
+        "Balanced comparison pages",
+        "No AI-directive text on site",
+        "GitHub description, topics, MIT licence and homepage consistent with site",
+        "No fact contradictions across site, llms.txt, JSON-LD, GitHub"
+      ],
+      "findings": [
+        {
+          "id": "GEO-1",
+          "severity": "High",
+          "title": "Brand not found in any of 6 search/entity queries",
+          "description": "0/6 appeared, 0/6 domain cited (WebSearch Proxy, 2026-12-01); engines state no app called Majoor found. Site ~1 day old; recheck 2026-12-30",
+          "recommendation": "Submit to Search Console and Bing Webmaster; get listed on AlternativeTo, Product Hunt, awesome lists",
+          "source": "geo"
+        },
+        {
+          "id": "GEO-2",
+          "severity": "High",
+          "title": "No off-site entity footprint",
+          "description": "No LinkedIn, YouTube, Reddit, Product Hunt, AlternativeTo, Wikidata found; GitHub profile blog empty and bio does not mention Majoor; repo has 4 stars",
+          "recommendation": "Link site from GitHub profile, pin repo, publish demo video and community posts",
+          "source": "geo"
+        },
+        {
+          "id": "bl-1",
+          "severity": "High",
+          "title": "No measurable external backlinks; no authoritative data source",
+          "description": "Common Crawl (0.50): majoor.vercel.app not in crawl or rankings (release cc-main-2026-sep-oct-nov), same as 2026-11-30 baseline. No Moz/Bing keys (Tier 0). Absence in CC is not proof of zero links.",
+          "recommendation": "Add Moz or Bing Webmaster keys, or use Google Search Console Links report, to get real referring-domain data. Consider a custom domain so authority accrues to an owned host.",
+          "source": "backlinks"
+        },
+        {
+          "id": "GEO-3",
+          "severity": "Medium",
+          "title": "Thin sameAs and software schema",
+          "description": "SoftwareApplication already carries softwareVersion 1.6.0 and a direct .dmg downloadUrl (verified). Gap is Person.sameAs (GitHub only) and no codeRepository/X/LinkedIn links.",
+          "recommendation": "Add repo, X and other real profiles to sameAs; add downloadUrl, softwareVersion, codeRepository",
+          "source": "geo"
+        },
+        {
+          "id": "GEO-4",
+          "severity": "Medium",
+          "title": "Unique use-case gap unclaimed",
+          "description": "Query 'Mac notch music timer teleprompter app' returned CueNotch, NotchThings, NotchNest and the engine said no single app does all three",
+          "recommendation": "Add a direct 40-60 word answer on home/features naming the combination; get third-party mentions",
+          "source": "geo"
+        },
+        {
+          "id": "bl-2",
+          "severity": "Medium",
+          "title": "Shared parent domain vercel.app limits metrics and authority",
+          "description": "vercel.app is a public suffix style shared domain; CC/DA/PageRank at domain level describe Vercel, not Majoor.",
+          "recommendation": "Move to an owned domain (e.g. majoor.app) with 301s from the vercel.app host so future links consolidate.",
+          "source": "backlinks"
+        },
+        {
+          "id": "bl-3",
+          "severity": "Medium",
+          "title": "Few off-site link sources beyond the GitHub repo",
+          "description": "Only confirmed inbound link is from github.com/Vivek-Chaudhari30/my_majoor (homepage field and README). Not independently crawled for rel attributes; GitHub typically marks user content nofollow (inference).",
+          "recommendation": "Earn links from Product Hunt, Hacker News Show HN, awesome-macOS lists, alternative-to pages (Boring Notch, NotchNook), Homebrew cask page, and r/macapps.",
+          "source": "backlinks"
+        },
+        {
+          "id": "GEO-5",
+          "severity": "Low",
+          "title": "Citability polish",
+          "description": "Lead paragraphs 6-9 words; no dated stats; competitor prices lack verification date; 2 images per page missing alt; llms.txt has no Optional section or releases link",
+          "recommendation": "Open sections with a direct answer, add 'verified on' dates, fix alts, extend llms.txt",
+          "source": "geo"
+        },
+        {
+          "id": "GEO-6",
+          "severity": "Low",
+          "title": "Repo name differs from brand",
+          "description": "Repo my_majoor vs brand Majoor; X account @Chaudhar1Vivek not linked from site",
+          "recommendation": "Mention both names in README first line; consider renaming repo or link profiles",
+          "source": "geo"
+        },
+        {
+          "id": "agentic-content-signal",
+          "severity": "Low",
+          "title": "No Content-Signal declared (draft proposal, checked 2026-09-23)",
+          "description": "robots.txt has no Content-Signal; AI training bots are allowed",
+          "recommendation": "Optionally add Content-Signal: search=yes, ai-input=yes, ai-train=<your choice> per group",
+          "source": "agentic"
+        },
+        {
+          "id": "agentic-markdown",
+          "severity": "Low",
+          "title": "No Markdown delivery (opportunity)",
+          "description": "Accept: text/markdown returns text/html; /index.md 404",
+          "recommendation": "Optional: serve Markdown via negotiation with Vary: Accept or a rel=alternate link",
+          "source": "agentic"
+        },
+        {
+          "id": "agentic-webmcp-wellknown",
+          "severity": "Low",
+          "title": "No WebMCP or /.well-known agent documents (drafts; opportunity)",
+          "description": "0 forms, 0 registerTool; api-catalog, ai-catalog.json, agent-card, ucp, oauth all 404",
+          "recommendation": "None needed for a static download site",
+          "source": "agentic"
+        },
+        {
+          "id": "bl-4",
+          "severity": "Low",
+          "title": "GitHub repo links to site (pass)",
+          "description": "gh repo view: homepageUrl=https://majoor.vercel.app; README.md line 10 and 120 link to it.",
+          "recommendation": "Keep canonical URL consistent (no trailing-slash or www variants) across repo, releases and social profiles.",
+          "source": "backlinks"
+        },
+        {
+          "id": "agentic-lighthouse-unavailable",
+          "severity": "Info",
+          "title": "Lighthouse Agentic fraction not measured",
+          "description": "PSI HTTP 429 quota exceeded for mobile and desktop",
+          "recommendation": "Add a PSI API key or run Lighthouse locally",
+          "source": "agentic"
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 85,
+      "weight": 5,
+      "what_works": [
+        "next/image serves WebP with width/height and sizes; /screens immutable-cached"
+      ],
+      "findings": [
+        {
+          "id": "T-02",
+          "severity": "Medium",
+          "title": "Hero/first screenshot is still loading=lazy",
+          "description": "Homepage <img> for /screens/home.png (1320x754) has loading=lazy; no priority/preload on it (only font preloads). Risk to LCP (not measured; lab data required)",
+          "recommendation": "Add priority (preload) and a precise sizes prop to the first above-the-fold <Image> in site/app/page.tsx; keep lazy for below-fold shots.",
+          "source": "technical"
+        },
+        {
+          "id": "V1",
+          "severity": "Medium",
+          "title": "Light theme: accent-coloured text fails AA (2.6-3.0:1)",
+          "description": "Measured with computed colours on #fbf1e4: handwritten eyebrows ('everything in one notch', 'notchnook alternative') 2.92:1 at 26px; 'Right where you look.' 2.99:1; 'Learn more ->' / 'about ...' 2.92:1 at 13px; 'Read more ->' and 'How agent alerts work ->' / 'More about the file shelf ->' 2.63:1 at 14-15px. Cause: --accent #e8664f. The baseline 3.4:1 subtitle and 3.0:1 badge were not reproduced as failures in these pages (hero badge passes), but link-style accent text is worse, 2.6:1. Dark theme accent passes.",
+          "recommendation": "Add a darker light-mode text accent, e.g. --accent-text #b8412c (about 4.6:1 on #fbf1e4), and use it for links and small text; keep #e8664f for fills and large decoration. Large 26px eyebrows need only 3:1, so #d4533c is enough there.",
+          "source": "visual"
+        },
+        {
+          "id": "V2",
+          "severity": "Medium",
+          "title": "No mobile navigation to the new pages from the header",
+          "description": "At 375px the header shows only logo, version, theme toggle and Download. Features / Compare / Docs links are hidden and there is no hamburger. Mobile users reach /features and /compare only via the footer, about 11,600px down on the home page.",
+          "recommendation": "Add a hamburger or a compact menu (Features, Compare, Docs, GitHub), or a horizontally scrolling secondary nav row under the header on <640px.",
+          "source": "visual"
+        },
+        {
+          "id": "T-05",
+          "severity": "Low",
+          "title": "One image missing alt on homepage",
+          "description": "crawl-summary: homepage images_total 6, images_missing_alt 1",
+          "recommendation": "Add alt (or alt=\"\" if decorative) to the offending <Image>.",
+          "source": "technical"
+        },
+        {
+          "id": "perf-lcp-lazy-images",
+          "severity": "Low",
+          "title": "Above-the-fold images are loading=lazy",
+          "description": "Homepage HTML: first screenshot imgs and pill.png have loading=\"lazy\" with no priority/preload; Lighthouse 99",
+          "recommendation": "Add priority to the first visible image (LCP candidate) in site/app/page.tsx",
+          "source": "performance"
+        },
+        {
+          "id": "SXO-07",
+          "severity": "Low",
+          "title": "Media is static across all five pages; no video of a motion-first product",
+          "description": "Crawl: 3 images per feature/compare page (2 missing alt on most), 0 video elements on all four fetched pages. Notch apps are judged by their animation and in-use feel; SERP listings use App Store screenshots and demo video.",
+          "recommendation": "Add alt text to the images flagged by the crawl on every page (2 per page). Add one short demo loop per feature page (agent-alerts: permission prompt appearing and allowed; teleprompter: scroll under camera). Use lightweight, lazy-loaded, muted video with a poster.",
+          "source": "sxo"
+        },
+        {
+          "id": "V3",
+          "severity": "Low",
+          "title": "Small touch targets on mobile",
+          "description": "Below 24x24 height on 375px: 'Learn more' links 86x20, 'More about the file shelf ->' 195x23, footer links 18px tall, breadcrumb 'Home' 36x18, version badge 43x18, inline body links 22px tall, theme toggle 32x32 (passes 24px, below 44-48px guideline). WCAG 2.5.8 is failed by the 18-20px items unless inline-text or spacing exceptions apply (inline body links qualify).",
+          "recommendation": "Give footer and card links py-2.5 or min-h-11, make the theme toggle 44x44, and pad the version badge hit area.",
+          "source": "visual"
+        },
+        {
+          "id": "V4",
+          "severity": "Low",
+          "title": "Comparison table needs 520px on a 375px screen",
+          "description": "/compare/notchnook table has min-w-[520px]; it scrolls sideways inside a wrapper (page itself does not overflow). No visible scroll cue was observed.",
+          "recommendation": "Add a fade or shadow on the scroll edge, or stack rows as cards under 480px.",
+          "source": "visual"
+        },
+        {
+          "id": "V5",
+          "severity": "Low",
+          "title": "Decorative text and tiny mockup text",
+          "description": "Giant 'Majoor' watermark in the footer measures 1.1:1 (decorative, add aria-hidden). Mockup UI text in the hero screenshot is 10-12px with some pairs at 2.1-4.4:1 (illustrative, not real content). 1 to 2 images lack alt text on each page.",
+          "recommendation": "Mark the watermark aria-hidden and the mockup role=img with one aria-label; add alt to the remaining images.",
+          "source": "visual"
+        },
+        {
+          "id": "V6",
+          "severity": "Info",
+          "title": "/docs returns 404",
+          "description": "Header Docs link goes to /docs/install (200) but /docs itself is 404.",
+          "recommendation": "Redirect /docs to /docs/install.",
+          "source": "visual"
+        }
+      ]
+    }
+  ],
+  "keyword_opportunities": {
+    "data_source": "WebSearch (zero-paid-tool fallback)",
+    "note": "Search volume and difficulty unmeasured without GSC or a paid keyword tool.",
+    "items": [
+      {
+        "keyword": "notch app for mac",
+        "cluster": "Category",
+        "intent": "Commercial",
+        "est_difficulty": "high",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "Roundups (MacObserver, MacUpdate), App Store listings, AlternativeTo",
+        "recommended_action": "Keep homepage as the category page; add 'free, open source' proof",
+        "target_url": "https://majoor.vercel.app/"
+      },
+      {
+        "keyword": "best notch apps for mac",
+        "cluster": "Compare",
+        "intent": "Commercial",
+        "est_difficulty": "high",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "Listicles, App Store",
+        "recommended_action": "Hub /compare targets this; add dated update line and verified Alcove row",
+        "target_url": "https://majoor.vercel.app/compare"
+      },
+      {
+        "keyword": "macbook notch app free",
+        "cluster": "Category",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "App Store, AlternativeTo, GitHub",
+        "recommended_action": "Lead homepage/compare with free + open source; add GitHub link as proof",
+        "target_url": "https://majoor.vercel.app/"
+      },
+      {
+        "keyword": "free open source notch app mac",
+        "cluster": "Category",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "GitHub repos, AlternativeTo",
+        "recommended_action": "Add open-source section/license/GitHub link on homepage",
+        "target_url": "https://majoor.vercel.app/"
+      },
+      {
+        "keyword": "notchnook alternative",
+        "cluster": "Compare",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "AlternativeTo, Product Hunt, SourceForge",
+        "recommended_action": "Own this with the spoke; add price/license/feature table with sources",
+        "target_url": "https://majoor.vercel.app/compare/notchnook"
+      },
+      {
+        "keyword": "notchnook vs majoor",
+        "cluster": "Compare",
+        "intent": "Commercial",
+        "est_difficulty": "low",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "none expected",
+        "recommended_action": "Keep H1/title on 'Majoor vs NotchNook'",
+        "target_url": "https://majoor.vercel.app/compare/notchnook"
+      },
+      {
+        "keyword": "boring notch alternative",
+        "cluster": "Compare",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "GitHub, AlternativeTo",
+        "recommended_action": "Add 'alternative' phrasing to H2 and meta",
+        "target_url": "https://majoor.vercel.app/compare/boring-notch"
+      },
+      {
+        "keyword": "majoor vs boring notch",
+        "cluster": "Compare",
+        "intent": "Commercial",
+        "est_difficulty": "low",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "none expected",
+        "recommended_action": "Keep",
+        "target_url": "https://majoor.vercel.app/compare/boring-notch"
+      },
+      {
+        "keyword": "alcove vs notchnook / alcove alternative",
+        "cluster": "Compare",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "AlternativeTo, reviews (iMore, TechRadar)",
+        "recommended_action": "No Alcove spoke: verify facts, then add /compare/alcove",
+        "target_url": "https://majoor.vercel.app/compare"
+      },
+      {
+        "keyword": "claude code notifications mac",
+        "cluster": "Agents",
+        "intent": "Informational/Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "DEV posts, vendor guides (vibeisland.app), GitHub notch repos",
+        "recommended_action": "Strengthen with working-hook screenshot and allow/deny demo",
+        "target_url": "https://majoor.vercel.app/features/agent-alerts"
+      },
+      {
+        "keyword": "claude code permission prompt notification",
+        "cluster": "Agents",
+        "intent": "Informational",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "Blog posts, docs",
+        "recommended_action": "Answer directly in docs page; link from agent-alerts",
+        "target_url": "https://majoor.vercel.app/docs/claude-code-setup"
+      },
+      {
+        "keyword": "codex notifications mac",
+        "cluster": "Agents",
+        "intent": "Informational",
+        "est_difficulty": "low",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "vendor guide, few",
+        "recommended_action": "Add Codex-specific section/H2 (hooks.json, no Notification hook)",
+        "target_url": "https://majoor.vercel.app/features/agent-alerts"
+      },
+      {
+        "keyword": "claude code notch",
+        "cluster": "Agents",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "GitHub (Vibe Notch, ClaudeNotch, Coucou)",
+        "recommended_action": "Differentiate: answer from notch, usage meter, free",
+        "target_url": "https://majoor.vercel.app/features/agent-alerts"
+      },
+      {
+        "keyword": "approve claude code from notch",
+        "cluster": "Agents",
+        "intent": "Commercial",
+        "est_difficulty": "low",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "GitHub repos",
+        "recommended_action": "Include in agent-alerts H2 and docs",
+        "target_url": "https://majoor.vercel.app/features/agent-alerts"
+      },
+      {
+        "keyword": "mac notch file shelf / drag and drop shelf",
+        "cluster": "Shelf",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "App Store, Droppy, Yoink",
+        "recommended_action": "Add comparison to Yoink/Droppy; show AirDrop and expiry",
+        "target_url": "https://majoor.vercel.app/features/file-shelf"
+      },
+      {
+        "keyword": "mac notch teleprompter",
+        "cluster": "Teleprompter",
+        "intent": "Commercial",
+        "est_difficulty": "low",
+        "opportunity": "high",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "few dedicated pages",
+        "recommended_action": "Add demo gif and use-case (Zoom eye contact)",
+        "target_url": "https://majoor.vercel.app/features/teleprompter"
+      },
+      {
+        "keyword": "free teleprompter app mac",
+        "cluster": "Teleprompter",
+        "intent": "Commercial",
+        "est_difficulty": "high",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "App Store, Teleprompter Premium",
+        "recommended_action": "Position as free/under-camera",
+        "target_url": "https://majoor.vercel.app/features/teleprompter"
+      },
+      {
+        "keyword": "mac push to talk voice assistant",
+        "cluster": "Voice",
+        "intent": "Commercial",
+        "est_difficulty": "medium",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "Apps, YouTube",
+        "recommended_action": "Clarify OpenAI key/cost and privacy",
+        "target_url": "https://majoor.vercel.app/features/voice"
+      },
+      {
+        "keyword": "voice control mac open apps hotkey",
+        "cluster": "Voice",
+        "intent": "Informational",
+        "est_difficulty": "high",
+        "opportunity": "low",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "Apple docs",
+        "recommended_action": "Lower priority",
+        "target_url": "https://majoor.vercel.app/features/voice"
+      },
+      {
+        "keyword": "how to use macbook notch",
+        "cluster": "Informational",
+        "intent": "Informational",
+        "est_difficulty": "medium",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "Listicles, Apple forums, PAA",
+        "recommended_action": "New guide: make the notch useful",
+        "target_url": "https://majoor.vercel.app/features"
+      },
+      {
+        "keyword": "how to install majoor / permissions accessibility",
+        "cluster": "Docs",
+        "intent": "Navigational/Informational",
+        "est_difficulty": "low",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "none",
+        "recommended_action": "Keep; add troubleshooting for hotkey permission",
+        "target_url": "https://majoor.vercel.app/docs/install"
+      },
+      {
+        "keyword": "majoor changelog / release notes",
+        "cluster": "Brand",
+        "intent": "Navigational",
+        "est_difficulty": "low",
+        "opportunity": "low",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "none",
+        "recommended_action": "Keep",
+        "target_url": "https://majoor.vercel.app/changelog"
+      },
+      {
+        "keyword": "is majoor safe / privacy",
+        "cluster": "Brand",
+        "intent": "Informational",
+        "est_difficulty": "low",
+        "opportunity": "medium",
+        "search_volume": null,
+        "difficulty_score": null,
+        "current_position": null,
+        "current_ranking": "unmeasured",
+        "serp_features": "none",
+        "recommended_action": "Link from install and voice",
+        "target_url": "https://majoor.vercel.app/privacy"
+      }
+    ]
+  },
+  "paa_and_questions": {
+    "data_source": "Question-mining fallback (live PAA not visible)",
+    "items": [
+      {
+        "question": "What is the best notch app for Mac?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Commercial",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "partial",
+        "target_url": "https://majoor.vercel.app/compare",
+        "serp_format": "list + table",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "How do I make the MacBook notch useful?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "funnel_stage": "Awareness",
+        "answered_on_site": "partial",
+        "target_url": "https://majoor.vercel.app/features",
+        "serp_format": "guide",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Is there a free alternative to NotchNook?",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/compare/notchnook",
+        "serp_format": "comparison table",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Is Boring Notch safe / how does it compare?",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/compare/boring-notch",
+        "serp_format": "comparison table",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Does Alcove cost money?",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "partial (unverified)",
+        "target_url": "https://majoor.vercel.app/compare",
+        "serp_format": "table row",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "How do I get Claude Code permission notifications on Mac?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/docs/claude-code-setup",
+        "serp_format": "step list",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Can I approve Claude Code prompts from the notch?",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/features/agent-alerts",
+        "serp_format": "feature page",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Does Codex support notifications/hooks?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "partial",
+        "target_url": "https://majoor.vercel.app/features/agent-alerts",
+        "serp_format": "section",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "How do I use the MacBook notch as a file shelf / AirDrop?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Consideration",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/features/file-shelf",
+        "serp_format": "feature page",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Do I need an OpenAI key for voice?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Decision",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/features/voice",
+        "serp_format": "short answer",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Why do I need Accessibility permission?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Decision",
+        "answered_on_site": "yes",
+        "target_url": "https://majoor.vercel.app/docs/install",
+        "serp_format": "docs",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Does Majoor work on Macs without a notch?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Decision",
+        "answered_on_site": "unknown",
+        "target_url": "https://majoor.vercel.app/docs/install",
+        "serp_format": "short answer",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      },
+      {
+        "question": "Why does the MacBook have a notch?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "funnel_stage": "Awareness",
+        "answered_on_site": "no",
+        "target_url": null,
+        "serp_format": "skip, low relevance",
+        "data_source": "question-mining fallback (keyword_discover.py questions + 4 WebSearches; live Google PAA not visible)"
+      }
+    ]
+  },
+  "competitor_comparison": {
+    "selection_method": "Organic and roundup results for 'best notch app for Mac', 'NotchNook alternative free', 'Alcove Mac notch app'; plus site's own /compare claims. Verified only via search snippets, not deep fetches.",
+    "dimensions": [
+      "pricing/licence",
+      "landing pages",
+      "coding-agent alerts",
+      "file shelf",
+      "teleprompter/voice",
+      "proof/third-party coverage"
+    ],
+    "competitors": [
+      {
+        "name": "NotchNook",
+        "notes": "Paid (one-time ~US$25 per iMore headline/older article; SourceForge listing says free, conflicting). Most-cited 'best' in roundups (MacObserver, MacUpdate). Has shelf/tray, widgets, music. Heavy third-party coverage."
+      },
+      {
+        "name": "Boring Notch",
+        "notes": "Free, open source, GitHub. Music, shelf, calendar. Named by AlternativeTo as free option. No known coding-agent alerts or teleprompter (unverified)."
+      },
+      {
+        "name": "Alcove",
+        "notes": "Paid one-time, proprietary (AlternativeTo); Dynamic-Island animations, live activities, HUDs, lock screen, AirPods/battery. Homebrew cask 1.2.5, macOS 14+. Majoor's /compare admits Alcove unverified."
+      },
+      {
+        "name": "Majoor (target)",
+        "notes": "13 pages, 12 identical sitewide outlinks, unique titles, BreadcrumbList on all inner pages, no competitor-style third-party reviews found. Unique: Claude Code/Codex answer-from-notch, teleprompter, voice, free + open source."
+      }
+    ],
+    "other_serp_players": "Agent-notch niche has GitHub projects: Vibe Notch, ClaudeNotch, Notch So Good, Coucou, plus vendor guide vibeisland.app. Majoor needs a differentiator vs these on agent-alerts."
+  },
+  "content_gaps": [
+    {
+      "topic": "Alcove comparison (verified)",
+      "gap_type": "Competitor/commercial",
+      "funnel_stage": "Consideration",
+      "why_it_matters": "Alcove is a named competitor on /compare with unverified claims; accuracy and a dedicated spoke capture 'alcove alternative'",
+      "recommended_format": "Spoke page /compare/alcove with sourced table",
+      "priority": "High",
+      "effort": "Low"
+    },
+    {
+      "topic": "Third-party proof (GitHub stars, license, reviews, demo video)",
+      "gap_type": "E-E-A-T",
+      "funnel_stage": "Consideration",
+      "why_it_matters": "Roundups dominate SERPs; no external citations of Majoor found",
+      "recommended_format": "Homepage proof block + GitHub link + submit to AlternativeTo/Product Hunt/MacUpdate",
+      "priority": "High",
+      "effort": "Medium"
+    },
+    {
+      "topic": "Claude Code vs Codex hook behaviour and troubleshooting",
+      "gap_type": "Informational depth",
+      "funnel_stage": "Consideration",
+      "why_it_matters": "Competes with DIY hook blogs and GitHub notch apps; docs and feature page overlap in titles",
+      "recommended_format": "Docs troubleshooting section; separate intent: feature=why, docs=how",
+      "priority": "High",
+      "effort": "Medium"
+    },
+    {
+      "topic": "How to use / make the MacBook notch useful",
+      "gap_type": "Top-of-funnel",
+      "funnel_stage": "Awareness",
+      "why_it_matters": "Large question set (hide, use, customize) with no matching page",
+      "recommended_format": "Guide /guides/make-notch-useful",
+      "priority": "Medium",
+      "effort": "Medium"
+    },
+    {
+      "topic": "Notch for Macs without a notch / compatibility",
+      "gap_type": "Pre-purchase objection",
+      "funnel_stage": "Decision",
+      "why_it_matters": "Unanswered question on site (unverified)",
+      "recommended_format": "Section in /docs/install",
+      "priority": "Medium",
+      "effort": "Low"
+    },
+    {
+      "topic": "Teleprompter use-case page (Zoom/recording)",
+      "gap_type": "Use case",
+      "funnel_stage": "Consideration",
+      "why_it_matters": "Low competition niche",
+      "recommended_format": "Extend /features/teleprompter with demo and use cases",
+      "priority": "Medium",
+      "effort": "Low"
+    },
+    {
+      "topic": "Voice cost/privacy (OpenAI key, what is sent)",
+      "gap_type": "Trust",
+      "funnel_stage": "Decision",
+      "why_it_matters": "Bring-your-own-key friction",
+      "recommended_format": "Section in /features/voice linking /privacy",
+      "priority": "Medium",
+      "effort": "Low"
+    },
+    {
+      "topic": "Shelf vs Yoink/Droppy",
+      "gap_type": "Competitor",
+      "funnel_stage": "Consideration",
+      "why_it_matters": "Shelf SERP is standalone apps",
+      "recommended_format": "Comparison section in /features/file-shelf",
+      "priority": "Low",
+      "effort": "Low"
+    }
+  ],
+  "ai_readiness": {
+    "summary": "All AI crawlers allowed, llms.txt lists all 13 pages, agent-UX heuristic 100/100; no off-site entity footprint yet.",
+    "score": 64,
+    "dimensions": {
+      "citability": 78,
+      "structural_readability": 82,
+      "multi_modal": 50,
+      "authority_brand": 30,
+      "technical_accessibility": 92
+    },
+    "agentic_fraction": "unavailable (PSI HTTP 429)",
+    "llms_txt": "Present (13 pages)",
+    "crawlers": {
+      "allowed_search": [
+        "OAI-SearchBot",
+        "Claude-SearchBot",
+        "PerplexityBot"
+      ],
+      "allowed_training": [
+        "GPTBot",
+        "ClaudeBot",
+        "Google-Extended",
+        "Applebot-Extended"
+      ],
+      "llms_txt": "present, valid, lists all 13 pages",
+      "rsl": "absent"
+    }
+  },
+  "assistant_visibility": {
+    "source": "Search & Entity Grounding Check (WebSearch Proxy)",
+    "disclaimer": "Point-in-time; varies by model, session, location",
+    "recheck_date": "2026-12-30",
+    "queries": [
+      {
+        "query": "Majoor Mac app notch",
+        "query_type": "brand",
+        "appeared": "No",
+        "domain_cited": "No",
+        "sources_cited": [
+          "apps.apple.com",
+          "macrumors.com"
+        ],
+        "factual_errors": "none"
+      },
+      {
+        "query": "Majoor notch island macOS open source",
+        "query_type": "brand",
+        "appeared": "No",
+        "domain_cited": "No",
+        "sources_cited": [
+          "github.com (Atoll forks)",
+          "producthunt.com",
+          "mac.softpedia.com"
+        ],
+        "factual_errors": "none"
+      },
+      {
+        "query": "free open source notch app for Mac",
+        "query_type": "category",
+        "appeared": "No",
+        "domain_cited": "No",
+        "sources_cited": [
+          "github.com/monuk7735/mew-notch",
+          "softpedia",
+          "sourceforge",
+          "korben.info"
+        ],
+        "factual_errors": "n/a"
+      },
+      {
+        "query": "Mac notch music timer teleprompter app",
+        "query_type": "use-case",
+        "appeared": "No",
+        "domain_cited": "No",
+        "sources_cited": [
+          "apps.apple.com (CueNotch, NotchThings, NotchNest)",
+          "setapp.com"
+        ],
+        "factual_errors": "n/a"
+      },
+      {
+        "query": "dynamic island for Mac free",
+        "query_type": "category",
+        "appeared": "No",
+        "domain_cited": "No",
+        "sources_cited": [
+          "github.com Atoll",
+          "techradar.com",
+          "t3.com",
+          "producthunt.com"
+        ],
+        "factual_errors": "n/a"
+      },
+      {
+        "query": "\"Majoor\" Vivek-Chaudhari30 my_majoor",
+        "query_type": "brand",
+        "appeared": "No",
+        "domain_cited": "No",
+        "sources_cited": [
+          "unrelated Vivek profiles"
+        ],
+        "factual_errors": "none"
+      }
+    ]
+  },
+  "offsite_entity": {
+    "matrix": [
+      {
+        "platform": "GitHub repo",
+        "url": "https://github.com/Vivek-Chaudhari30/my_majoor",
+        "links_to_site": "Yes",
+        "name_match": "Yes",
+        "facts_status": "consistent",
+        "notes": "MIT, v1.6.0, 18 topics, 4 stars"
+      },
+      {
+        "platform": "GitHub profile",
+        "url": "https://github.com/Vivek-Chaudhari30",
+        "links_to_site": "No",
+        "name_match": "Yes",
+        "facts_status": "bio does not mention Majoor",
+        "notes": "blog empty"
+      },
+      {
+        "platform": "X",
+        "url": "@Chaudhar1Vivek",
+        "links_to_site": "unknown",
+        "name_match": "unverified",
+        "facts_status": "unverified",
+        "notes": "not in sameAs"
+      },
+      {
+        "platform": "LinkedIn/YouTube/Reddit/ProductHunt/AlternativeTo/Wikidata",
+        "url": "none found",
+        "links_to_site": "n/a",
+        "name_match": "n/a",
+        "facts_status": "n/a",
+        "notes": "absent"
+      }
+    ],
+    "fact_contradictions": []
+  },
+  "fix_kit": {
+    "fixes_dir": "fixes/",
+    "unconfirmed_facts": [
+      "TO CONFIRM: NotchNook prices after Black Friday (Pro was $19 lifetime 'half price' until Nov 30; full price not shown in the snapshot)",
+      "TO CONFIRM: Alcove price and feature list (not verified from its own site)",
+      "TO CONFIRM: the '$0.05–$0.15 a day' voice cost estimate (no measured basis shown)",
+      "TO CONFIRM: Intel hardware test (binary is universal; only M2 testing is documented)"
+    ],
+    "files": [
+      {
+        "filename": "01-compare-corrections.md",
+        "type": "md",
+        "title": "Competitor fact corrections",
+        "target": "site/app/compare/*",
+        "impact": "High",
+        "effort": "Low",
+        "ready_to_paste": false
+      },
+      {
+        "filename": "README.md",
+        "type": "md",
+        "title": "Fix checklist",
+        "target": "-",
+        "impact": "-",
+        "effort": "Low",
+        "ready_to_paste": false
+      }
+    ]
+  },
+  "supplementary": {
+    "baseline_comparison": {
+      "2026-11-30": 64.3,
+      "2026-12-01": 83.4
+    },
+    "sitemap": {
+      "score": 96
+    },
+    "backlinks": {
+      "score": null,
+      "note": "INSUFFICIENT DATA: Tier 0, only 1 of 7 scoring factors has any data (and it is not meaningful for a vercel.app subdomain). No numeric score issued."
+    },
+    "sxo": {
+      "gap_score": 66,
+      "per_page": {
+        "homepage": 62,
+        "compare/notchnook": 78,
+        "compare/boring-notch": 70,
+        "features/agent-alerts": 68,
+        "features/teleprompter": 64
+      },
+      "mismatches": [
+        {
+          "page": "/",
+          "query": "mac notch app",
+          "serp_dominant": "app listing + roundup",
+          "page_type": "product landing",
+          "severity": "MEDIUM"
+        },
+        {
+          "page": "/compare/notchnook",
+          "query": "notchnook alternative",
+          "serp_dominant": "alternatives directory/list",
+          "page_type": "2-way comparison",
+          "severity": "MEDIUM"
+        },
+        {
+          "page": "/compare/boring-notch",
+          "query": "boring notch alternative",
+          "serp_dominant": "directory",
+          "page_type": "2-way comparison",
+          "severity": "MEDIUM"
+        },
+        {
+          "page": "/features/agent-alerts",
+          "query": "claude code notification mac",
+          "serp_dominant": "tutorial/how-to",
+          "page_type": "product feature page",
+          "severity": "HIGH"
+        },
+        {
+          "page": "/features/teleprompter",
+          "query": "teleprompter mac notch",
+          "serp_dominant": "product listing",
+          "page_type": "product feature page",
+          "severity": "ALIGNED"
+        }
+      ],
+      "personas": {
+        "agent_alerts": [
+          {
+            "persona": "Claude Code power user on Warp or VS Code",
+            "relevance": 21,
+            "clarity": 21,
+            "trust": 16,
+            "action": 16,
+            "total": 74,
+            "fix": "Explain the terminal coverage gap and link setup earlier"
+          },
+          {
+            "persona": "Codex user",
+            "relevance": 19,
+            "clarity": 19,
+            "trust": 15,
+            "action": 16,
+            "total": 69,
+            "fix": "State Codex limitations (no Notification hook, no question answering) near the top"
+          },
+          {
+            "persona": "Security-minded developer",
+            "relevance": 18,
+            "clarity": 18,
+            "trust": 13,
+            "action": 13,
+            "total": 62,
+            "fix": "Surface what the hook writes, backups, uninstall and not-notarized status in one block"
+          }
+        ],
+        "notchnook_alternative": [
+          {
+            "persona": "Cost-sensitive NotchNook trial user",
+            "relevance": 23,
+            "clarity": 23,
+            "trust": 17,
+            "action": 20,
+            "total": 83,
+            "fix": "Add other alternatives and migration note"
+          },
+          {
+            "persona": "Evaluator wanting a shortlist",
+            "relevance": 16,
+            "clarity": 18,
+            "trust": 14,
+            "action": 14,
+            "total": 62,
+            "fix": "Alternatives table (SXO-02)"
+          }
+        ],
+        "teleprompter": [
+          {
+            "persona": "Creator or presenter",
+            "relevance": 22,
+            "clarity": 20,
+            "trust": 14,
+            "action": 16,
+            "total": 72,
+            "fix": "Video loop and competitor frame"
+          },
+          {
+            "persona": "Buyer comparing CueNotch / Notchie",
+            "relevance": 16,
+            "clarity": 15,
+            "trust": 12,
+            "action": 13,
+            "total": 56,
+            "fix": "Comparison table (SXO-03)"
+          }
+        ],
+        "homepage": [
+          {
+            "persona": "Roundup browser ('mac notch app')",
+            "relevance": 18,
+            "clarity": 17,
+            "trust": 13,
+            "action": 17,
+            "total": 65,
+            "fix": "Plain category H1, spec line, link to /compare"
+          },
+          {
+            "persona": "Non-technical Mac user",
+            "relevance": 17,
+            "clarity": 16,
+            "trust": 13,
+            "action": 16,
+            "total": 62,
+            "fix": "Primary use cases rather than 8 equal features"
+          }
+        ]
+      }
+    },
+    "visual_mobile": {
+      "score": 84
+    },
+    "agentic": {
+      "score": null,
+      "note": "Lighthouse Agentic fraction unavailable (PSI 429, no key). Agent-UX heuristic 100/100 complete."
+    }
+  },
+  "limitations": [
+    "No GSC/GA4/CrUX: no field LCP/INP/CLS, impressions or indexation status.",
+    "PSI keyless quota returned HTTP 429: Lighthouse Agentic fraction unavailable; performance is local lab Lighthouse (mobile).",
+    "Keyword and SERP evidence from WebSearch snippets; live PAA and AI Overviews not observed.",
+    "Grounding queries ran one day after deployment; zero visibility is expected at this stage.",
+    "On-Page and Images scores are orchestrator-assigned from technical, cluster, SXO and performance evidence (no dedicated sub-agent)."
+  ],
+  "recheck": {
+    "target_date": "2026-12-30",
+    "checks": [
+      "Re-run the 6 grounding queries (success: Majoor or repo appears for >=2 of 3 brand queries)",
+      "Search Console: all 13 URLs indexed with declared canonicals",
+      "Re-verify NotchNook/Alcove facts on their own sites and update 'Checked' dates",
+      "Re-run /seo audit with a PSI API key (target health >= 88)"
+    ]
+  },
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Accuracy fixes",
+        "timeframe": "This week",
+        "items": [
+          "Correct NotchNook facts and the 'only one' claim",
+          "Fix first-launch instructions",
+          "Verify Alcove or drop it from the table",
+          "Priority on first screenshot; missing alts"
+        ]
+      },
+      {
+        "name": "Phase 2: Intent fit",
+        "timeframe": "Weeks 2-3",
+        "items": [
+          "Agent-alerts: 'why native notifications aren't enough' + link to setup docs",
+          "Compare pages: 'other alternatives' table",
+          "Teleprompter vs CueNotch/Notchie/NotchPrompter",
+          "Homepage category subhead + spec line",
+          "Contextual internal links between features, docs and compare",
+          "Enforce CSP after a week of clean reports"
+        ]
+      },
+      {
+        "name": "Phase 3: Authority",
+        "timeframe": "Month 2",
+        "items": [
+          "AlternativeTo, Product Hunt, awesome-macos, Show HN, r/macapps",
+          "60-90 s demo video",
+          "/about page with author bio",
+          "Notarize the build",
+          "Custom domain"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring",
+        "timeframe": "Ongoing",
+        "items": [
+          "Search Console + Bing Webmaster",
+          "30-day grounding recheck",
+          "Per-page lastmod discipline"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/",
+    "fixes_dir": "fixes/"
+  }
+}

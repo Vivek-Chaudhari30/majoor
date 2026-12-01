@@ -1,0 +1,69 @@
+ Free Notch Teleprompter for Mac (Under the Camera) 
+ Majoor v1.6.0 
+ Features Compare Docs 
+ GitHub 
+ Download for Mac Download 
+ Home 
+ / Features 
+ / Teleprompter 
+ for creators and presenters
+ A teleprompter right under your camera.
+ Majoor scrolls any note in the MacBook notch, a few millimetres from the camera, so you can read your script while looking at the lens. Voice pacing scrolls only while you talk, and recording mode hides the notch from screen shares.
+ Updated Dec 1, 2026
+ The Prompter tab: pick a script, set speed, size and font, then press play. Why under the camera
+ On a video call or a recording, reading from a window in the middle of the screen makes your eyes drift down and away. On a MacBook the camera sits inside the notch. Text that scrolls in the notch is as close to the lens as text can get, so you read and keep eye contact at the same time. No glass rig, no second monitor, no phone app.
+ How to use it
+ Write your script as a note in the Notes tab, or paste it in.
+ Press ▶ on the note, or open the Prompter tab and pick it.
+ A 3-2-1 countdown starts, then the text scrolls under the camera.
+ Adjust speed, size and font while it runs. Jump back or restart from the keyboard.
+ You can also start it by voice: hold ⌃ ⌥ and say “start the prompter with my demo script”. See push-to-talk voice .
+ Features
+ Feature What it does 
+ 3-2-1 countdown Gives you a moment to settle before the text moves. 
+ Voice pacing Scrolls only while you're talking and pauses when you stop. Uses an on-device mic level check; no audio leaves your Mac. 
+ Stage directions Text in [brackets] shows in orange italics, so cues like [smile] or [show the demo] stand out. 
+ Speed, size, font Change them live while the script runs. 
+ Keyboard shortcuts Pause, jump back and restart without touching the mouse. 
+ Music controls The strip keeps play and pause within reach if music is part of your setup. 
+ Recording mode
+ Recording mode gets Majoor out of your shot. It doesn't record anything itself; you keep using QuickTime, OBS, Loom, Zoom or whatever you like. Turn it on from the Record button in the Prompter tab and Majoor:
+ hides the notch from screen sharing and screen recordings, so viewers don't see your script,
+ puts a take timer on the closed notch, with ↺ to start a new take and rewind the script,
+ shows voice replies on the notch instead of speaking them, so nothing ends up on your audio track,
+ silences notch alerts and hides your file shelf .
+ Hiding works with apps that respect macOS's window sharing setting, which includes Zoom, OBS, QuickTime and the built-in screenshot tools. The notch is still visible to you on your own screen.
+ Who it's for
+ YouTubers and course creators recording talking-head videos on a MacBook
+ Anyone giving a talk or demo over Zoom, Meet or Teams who wants notes without looking away
+ Job interviews and sales calls where you want key points in view
+ Podcasters reading ad copy or intros
+ Questions
+ Is the teleprompter free?
+ Yes. It's part of Majoor, which is free and MIT licensed, with no account. It needs no API key. Several notch teleprompters are paid apps that only do this one thing; Majoor's comes with the rest of the notch.
+ Does it work on an external monitor or a Mac without a notch?
+ Majoor follows the display your pointer is on. On a screen without a notch it draws its own island at the top, so the prompter sits at the top centre, close to where most webcams are mounted.
+ Is my voice sent anywhere when voice pacing is on?
+ No. Voice pacing only measures how loud the mic is, on your Mac. See privacy .
+ Give your notch a job.
+ Free, open source, no account. Updates itself.
+ Download Majoor for Mac v1.6.0 · released Dec 1, 2026 · macOS 14 or later · Apple Silicon & Intel · 4.7 MB
+ Majoor A free, open-source notch app for macOS 14+. Built by Vivek Chaudhari . MIT licensed.
+ Source on GitHub 
+ Features
+ Claude Code & Codex alerts 
+ File shelf 
+ Notch teleprompter 
+ Push-to-talk voice 
+ All features 
+ Compare
+ Notch apps compared 
+ Majoor vs NotchNook 
+ Majoor vs Boring Notch 
+ Docs
+ Install & permissions 
+ Claude Code & Codex setup 
+ Privacy 
+ Changelog 
+ Majoor
+ 
