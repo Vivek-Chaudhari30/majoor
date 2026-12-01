@@ -26,11 +26,19 @@ HotkeyMonitor (CGEventTap, Ctrl+Option)
 
 `AppState` is an `ObservableObject` enum: `idle / listening / transcribing / thinking / executing / speaking`. The notch's `VoiceWaveform` binds to it (plus `micLevel`, the live mic level while listening). There is no orb — the notch is the only UI.
 
-## Tools (v1 only)
+## Tools
 
-- `open_app(app_name: String)`
-- `open_url(url: String)`
-- `search_web(query: String)` → `https://www.google.com/search?q=...`
+Schemas: `Resources/Tools.json` (strict). Prompt + routing examples: `Resources/SystemPrompt.txt`. Both are read by the app and by `evals/run_eval.py`.
+
+- `open_app(name)`, `open_url(url)`, `open_url_in_app(url, app)`, `search_web(query)` → `https://www.google.com/search?q=...`
+- `remember(fact)` → `~/.majoor/memory.json`
+- `system_command(command)`: dark mode, mute/unmute, lock; `empty_trash` / `sleep` need a spoken "yes" (`RiskyCommandGate`)
+- Notch tools (`Tools/NotchTools.swift`, run on the main actor, call the feature controllers directly so the notch updates):
+  `timer(action: start|focus|stop|pause|resume|status, minutes?, label?)`, `keep_awake(on, duration_minutes?, keep_screen_on?)`, `add_todo(text, remind_in_minutes?, remind_at?)` (`remind_at` is spoken text like "tomorrow 9am", parsed with `NSDataDetector`), `add_note(text)`, `media(action: play|pause|play_pause|next|previous|now_playing)`, `meeting(action: info|join)`, `read_clipboard()` (latest unpinned clip; never reads anything that looks like a key or password), `start_prompter(note_query)`, `agent_status()`.
+
+Every tool returns an honest `ToolResult` summary; the model turns it into the spoken reply. `ToolExecutor.execute` is async. If the model writes a tool call as text instead of calling it, `OpenAIClient.chat` re-asks once and never speaks it. Add an eval case in `evals/cases.json` for every new tool or phrasing (`also_accept` for equally correct routes) and run `python3 evals/run_eval.py`.
+
+Debug (DEBUG builds): `tool:<name> <json args>` runs one tool without the model; `ask:<transcript>` runs model → tools → spoken reply without the mic. Results log as `TOOL …` / `ASK …`.
 
 Common spoken-name aliases (gmail, vs code, linkedin, …) live in `Tools/AppCatalog.swift`.
 

@@ -49,6 +49,12 @@ None of the notch features need an API key or send data off your Mac.
 "Open gmail.com in Safari."     → Safari opens Gmail
 "What does API stand for?"      → "Application Programming Interface."
 "Mute the volume."              → Volume muted
+"Wake me in 20."                → 20-minute timer on the notch
+"Remind me to call mom in half an hour." → To-do with a reminder
+"Keep my Mac awake for 2 hours." → Keep Awake on
+"Skip this song."               → Next track in Spotify / Apple Music
+"What's my next meeting?"       → "Design review, in 40 minutes."
+"How are my agents doing?"      → "1 working, 1 needs you in my_majoor."
 "My name is Vivek."             → Remembered. Survives reboots.
 "What's my name?"               → "Vivek."
 "Thanks Majoor."                → "Anytime."
@@ -63,7 +69,7 @@ None of the notch features need an API key or send data off your Mac.
 | **Hotkey** | `CGEventTap` on Ctrl+Option | Modifier-only push-to-talk — reliable, no global shortcut conflicts |
 | **STT** | OpenAI `gpt-4o-mini-transcribe` | Whisper prompt biasing for app/brand names, language pinned to `en` |
 | **Brain** | OpenAI `gpt-4o-mini`, agent loop | `tool_choice: "auto"`, `strict: true`, `temperature: 0`, bounded at 3 iterations |
-| **Tools** | `open_app` · `open_url` · `open_url_in_app` · `search_web` · `system_command` · `remember` | Compound `open_url_in_app` preserves "X in Y" intent. `remember` writes to persistent memory. |
+| **Tools** | `open_app` · `open_url` · `open_url_in_app` · `search_web` · `system_command` · `remember` · notch tools (`timer` · `keep_awake` · `add_todo` · `add_note` · `media` · `meeting` · `read_clipboard` · `start_prompter` · `agent_status`) | Compound `open_url_in_app` preserves "X in Y" intent. `remember` writes to persistent memory. Notch tools drive Majoor's own features, so the notch updates as if you'd clicked. |
 | **TTS** | macOS `/usr/bin/say` | Free, instant, no paid TTS vendor |
 | **Memory** | 6-turn in-memory buffer + `~/.majoor/memory.json` | Same-session multi-turn AND across-session user facts |
 | **UI** | Native SwiftUI + AppKit, `NSPanel` | Notch island that expands on hover, follows the active display; Graphite, Coral or Sky theme |
@@ -116,11 +122,12 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
   ("Remember I prefer Safari" → recalled forever.)
 - **Same-session multi-turn**: a 6-turn ring buffer rides along.
 - **System commands**: dark mode toggle, mute/unmute, empty trash, sleep, lock.
+- **Control the notch by voice**: timers and Pomodoro focus ("wake me in 20", "focus for 50 minutes", "stop the timer"), Keep Awake ("keep my Mac awake for 2 hours", "keep the screen on"), to-dos with reminders ("remind me tomorrow at 9 to send the report"), quick notes ("take a note…"), music ("pause", "skip this song", "what song is this"), your next meeting ("what's my next meeting", "join my call"), the clipboard ("what did I just copy"; pinned clips and anything that looks like a password or key are never read aloud), the teleprompter ("start the prompter with my demo script") and coding agents ("is Claude done?"). Every tool reports honestly what it did; in Recording mode the reply shows on the pill instead of being spoken.
 - **Launch at Login** via `SMAppService.mainApp`.
 
 ## Tested limits
 
-- Eval harness (`evals/run_eval.py`, 25 labelled cases): **24/25 (96%)** on `gpt-4o-mini` with `tool_choice="auto"`, `strict: true`. Baseline before refactor was 13/25 (52%). The single residual failure is a tool-choice boundary on "open Gmail" (model picks `open_app`, `AppCatalog` redirects to URL — end behavior is correct).
+- Eval harness (`evals/run_eval.py`, 64 labelled cases incl. 39 for the notch tools): **64/64 (100%)** on `gpt-4o-mini` with `tool_choice="auto"`, `strict: true`, in three runs (temperature 0 and 0.2). "Open Gmail" may route to `open_app` or `open_url`; both end at Gmail (`AppCatalog` redirects), so the case accepts either.
 - Tested on MacBook Air M2 (notched), macOS 14+ (Sonoma+).
 
 ## Permissions
@@ -194,7 +201,8 @@ Majoor/
 │   └── Speaker.swift          ← Process wrapper around /usr/bin/say
 └── Tools/
     ├── AppCatalog.swift       ← spoken-name → canonical-app / canonical-URL aliases
-    └── ToolExecutor.swift     ← dispatches each tool to /usr/bin/open or osascript
+    ├── ToolExecutor.swift     ← dispatches each tool to /usr/bin/open, osascript or NotchTools
+    └── NotchTools.swift       ← voice tools that drive the notch features (main actor)
 
 evals/                         ← Python harness (reads SystemPrompt.txt + Tools.json directly)
 MASTER_PLAN.md                 ← researched architecture + UX direction
