@@ -1,66 +1,27 @@
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <!-- squircle clip (Apple Big Sur ~ superellipse, approximated with rounded rect) -->
-    <clipPath id="squircle">
-      <rect x="0" y="0" width="1024" height="1024" rx="225" ry="225"/>
-    </clipPath>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+<defs>
+  <clipPath id="body"><path d="M924.0 512.0 L923.9 615.2 L923.7 648.2 L923.3 672.1 L922.7 691.5 L922.0 708.2 L921.1 722.9 L920.0 736.1 L918.8 748.1 L917.4 759.2 L915.8 769.6 L914.1 779.2 L912.2 788.2 L910.1 796.8 L907.8 804.8 L905.4 812.4 L902.8 819.6 L900.0 826.5 L897.0 833.0 L893.9 839.2 L890.5 845.1 L887.0 850.7 L883.2 856.1 L879.2 861.2 L875.1 866.0 L870.7 870.7 L866.0 875.1 L861.2 879.2 L856.1 883.2 L850.7 887.0 L845.1 890.5 L839.2 893.9 L833.0 897.0 L826.5 900.0 L819.6 902.8 L812.4 905.4 L804.8 907.8 L796.8 910.1 L788.2 912.2 L779.2 914.1 L769.6 915.8 L759.2 917.4 L748.1 918.8 L736.1 920.0 L722.9 921.1 L708.2 922.0 L691.5 922.7 L672.1 923.3 L648.2 923.7 L615.2 923.9 L512.0 924.0 L408.8 923.9 L375.8 923.7 L351.9 923.3 L332.5 922.7 L315.8 922.0 L301.1 921.1 L287.9 920.0 L275.9 918.8 L264.8 917.4 L254.4 915.8 L244.8 914.1 L235.8 912.2 L227.2 910.1 L219.2 907.8 L211.6 905.4 L204.4 902.8 L197.5 900.0 L191.0 897.0 L184.8 893.9 L178.9 890.5 L173.3 887.0 L167.9 883.2 L162.8 879.2 L158.0 875.1 L153.3 870.7 L148.9 866.0 L144.8 861.2 L140.8 856.1 L137.0 850.7 L133.5 845.1 L130.1 839.2 L127.0 833.0 L124.0 826.5 L121.2 819.6 L118.6 812.4 L116.2 804.8 L113.9 796.8 L111.8 788.2 L109.9 779.2 L108.2 769.6 L106.6 759.2 L105.2 748.1 L104.0 736.1 L102.9 722.9 L102.0 708.2 L101.3 691.5 L100.7 672.1 L100.3 648.2 L100.1 615.2 L100.0 512.0 L100.1 408.8 L100.3 375.8 L100.7 351.9 L101.3 332.5 L102.0 315.8 L102.9 301.1 L104.0 287.9 L105.2 275.9 L106.6 264.8 L108.2 254.4 L109.9 244.8 L111.8 235.8 L113.9 227.2 L116.2 219.2 L118.6 211.6 L121.2 204.4 L124.0 197.5 L127.0 191.0 L130.1 184.8 L133.5 178.9 L137.0 173.3 L140.8 167.9 L144.8 162.8 L148.9 158.0 L153.3 153.3 L158.0 148.9 L162.8 144.8 L167.9 140.8 L173.3 137.0 L178.9 133.5 L184.8 130.1 L191.0 127.0 L197.5 124.0 L204.4 121.2 L211.6 118.6 L219.2 116.2 L227.2 113.9 L235.8 111.8 L244.8 109.9 L254.4 108.2 L264.8 106.6 L275.9 105.2 L287.9 104.0 L301.1 102.9 L315.8 102.0 L332.5 101.3 L351.9 100.7 L375.8 100.3 L408.8 100.1 L512.0 100.0 L615.2 100.1 L648.2 100.3 L672.1 100.7 L691.5 101.3 L708.2 102.0 L722.9 102.9 L736.1 104.0 L748.1 105.2 L759.2 106.6 L769.6 108.2 L779.2 109.9 L788.2 111.8 L796.8 113.9 L804.8 116.2 L812.4 118.6 L819.6 121.2 L826.5 124.0 L833.0 127.0 L839.2 130.1 L845.1 133.5 L850.7 137.0 L856.1 140.8 L861.2 144.8 L866.0 148.9 L870.7 153.3 L875.1 158.0 L879.2 162.8 L883.2 167.9 L887.0 173.3 L890.5 178.9 L893.9 184.8 L897.0 191.0 L900.0 197.5 L902.8 204.4 L905.4 211.6 L907.8 219.2 L910.1 227.2 L912.2 235.8 L914.1 244.8 L915.8 254.4 L917.4 264.8 L918.8 275.9 L920.0 287.9 L921.1 301.1 L922.0 315.8 L922.7 332.5 L923.3 351.9 L923.7 375.8 L923.9 408.8Z"/></clipPath>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0b1030" flood-opacity=".30"/></filter>
+  
+  <linearGradient id="v-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11153A"/><stop offset=".55" stop-color="#080920"/><stop offset="1" stop-color="#03030A"/></linearGradient>
+  <radialGradient id="v-vig" cx=".5" cy=".5" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+  <linearGradient id="v-cor" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0" stop-color="#38E1FF"/><stop offset=".5" stop-color="#3D6BFF"/><stop offset="1" stop-color="#A65CFF"/></linearGradient>
+  <linearGradient id="v-rim" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0" stop-color="#BFF6FF"/><stop offset=".5" stop-color="#C9D4FF"/><stop offset="1" stop-color="#E2CCFF"/></linearGradient>
+  <linearGradient id="v-pill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#070818"/></linearGradient>
+  <filter id="v-b90" x="-60%" y="-150%" width="220%" height="400%"><feGaussianBlur stdDeviation="95"/></filter>
+  <filter id="v-b30" x="-40%" y="-90%" width="180%" height="280%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="v-b8" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="v-b40" x="-60%" y="-200%" width="220%" height="500%"><feGaussianBlur stdDeviation="40"/></filter>
+</defs>
 
-    <!-- background depth -->
-    <radialGradient id="bg" cx="50%" cy="38%" r="80%">
-      <stop offset="0%"  stop-color="#1c1c20"/>
-      <stop offset="55%" stop-color="#0e0e11"/>
-      <stop offset="100%" stop-color="#050506"/>
-    </radialGradient>
-
-    <!-- recessed pill -->
-    <linearGradient id="pill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"  stop-color="#000000"/>
-      <stop offset="100%" stop-color="#16161a"/>
-    </linearGradient>
-
-    <!-- the dot -->
-    <radialGradient id="dot" cx="42%" cy="35%" r="75%">
-      <stop offset="0%"  stop-color="#7fe3ff"/>
-      <stop offset="45%" stop-color="#00C2FF"/>
-      <stop offset="100%" stop-color="#0066FF"/>
-    </radialGradient>
-
-    <!-- glow -->
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"  stop-color="#00C2FF" stop-opacity="0.55"/>
-      <stop offset="60%" stop-color="#0066FF" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#0066FF" stop-opacity="0"/>
-    </radialGradient>
-
-    <filter id="softblur" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="6"/>
-    </filter>
-  </defs>
-
-  <g clip-path="url(#squircle)">
-    <!-- backdrop -->
-    <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
-
-    <!-- subtle top sheen -->
-    <ellipse cx="512" cy="120" rx="620" ry="220" fill="#ffffff" opacity="0.025"/>
-
-    <!-- glow behind dot -->
-    <circle cx="512" cy="512" r="240" fill="url(#glow)"/>
-
-    <!-- pill: recessed capsule -->
-    <g>
-      <rect x="252" y="430" width="520" height="164" rx="82" ry="82" fill="url(#pill)"/>
-      <!-- inner shadow top edge -->
-      <rect x="252" y="430" width="520" height="164" rx="82" ry="82" fill="none"
-            stroke="#000000" stroke-opacity="0.7" stroke-width="3"/>
-      <!-- faint highlight bottom rim -->
-      <rect x="254" y="432" width="516" height="160" rx="80" ry="80" fill="none"
-            stroke="#3a3a42" stroke-opacity="0.5" stroke-width="2"/>
-    </g>
-
-    <!-- the dot -->
-    <circle cx="512" cy="512" r="62" fill="url(#dot)"/>
-    <!-- reflective highlight -->
-    <ellipse cx="494" cy="492" rx="22" ry="14" fill="#ffffff" opacity="0.85" filter="url(#softblur)"/>
-  </g>
+<g clip-path="url(#body)">
+  <rect width="1024" height="1024" fill="url(#v-bg)"/>
+  <rect x="112" y="297" width="800" height="430" rx="215.0" fill="url(#v-cor)" opacity=".55" filter="url(#v-b90)"/>
+  <rect x="188" y="373" width="648" height="278" rx="139.0" fill="url(#v-cor)" opacity=".95" filter="url(#v-b30)"/>
+  <rect x="215" y="400" width="594" height="224" rx="112.0" fill="url(#v-rim)" filter="url(#v-b8)"/>
+  <ellipse cx="512" cy="767" rx="250" ry="26" fill="url(#v-cor)" opacity=".28" filter="url(#v-b40)"/>
+  <rect x="222" y="407" width="580" height="210" rx="105.0" fill="url(#v-pill)"/>
+  <rect x="222" y="407" width="580" height="210" rx="105.0" fill="none" stroke="url(#v-rim)" stroke-width="3" opacity=".95"/>
+  <rect width="1024" height="1024" fill="url(#v-vig)"/></g>
+<path d="M924.0 512.0 L923.9 615.2 L923.7 648.2 L923.3 672.1 L922.7 691.5 L922.0 708.2 L921.1 722.9 L920.0 736.1 L918.8 748.1 L917.4 759.2 L915.8 769.6 L914.1 779.2 L912.2 788.2 L910.1 796.8 L907.8 804.8 L905.4 812.4 L902.8 819.6 L900.0 826.5 L897.0 833.0 L893.9 839.2 L890.5 845.1 L887.0 850.7 L883.2 856.1 L879.2 861.2 L875.1 866.0 L870.7 870.7 L866.0 875.1 L861.2 879.2 L856.1 883.2 L850.7 887.0 L845.1 890.5 L839.2 893.9 L833.0 897.0 L826.5 900.0 L819.6 902.8 L812.4 905.4 L804.8 907.8 L796.8 910.1 L788.2 912.2 L779.2 914.1 L769.6 915.8 L759.2 917.4 L748.1 918.8 L736.1 920.0 L722.9 921.1 L708.2 922.0 L691.5 922.7 L672.1 923.3 L648.2 923.7 L615.2 923.9 L512.0 924.0 L408.8 923.9 L375.8 923.7 L351.9 923.3 L332.5 922.7 L315.8 922.0 L301.1 921.1 L287.9 920.0 L275.9 918.8 L264.8 917.4 L254.4 915.8 L244.8 914.1 L235.8 912.2 L227.2 910.1 L219.2 907.8 L211.6 905.4 L204.4 902.8 L197.5 900.0 L191.0 897.0 L184.8 893.9 L178.9 890.5 L173.3 887.0 L167.9 883.2 L162.8 879.2 L158.0 875.1 L153.3 870.7 L148.9 866.0 L144.8 861.2 L140.8 856.1 L137.0 850.7 L133.5 845.1 L130.1 839.2 L127.0 833.0 L124.0 826.5 L121.2 819.6 L118.6 812.4 L116.2 804.8 L113.9 796.8 L111.8 788.2 L109.9 779.2 L108.2 769.6 L106.6 759.2 L105.2 748.1 L104.0 736.1 L102.9 722.9 L102.0 708.2 L101.3 691.5 L100.7 672.1 L100.3 648.2 L100.1 615.2 L100.0 512.0 L100.1 408.8 L100.3 375.8 L100.7 351.9 L101.3 332.5 L102.0 315.8 L102.9 301.1 L104.0 287.9 L105.2 275.9 L106.6 264.8 L108.2 254.4 L109.9 244.8 L111.8 235.8 L113.9 227.2 L116.2 219.2 L118.6 211.6 L121.2 204.4 L124.0 197.5 L127.0 191.0 L130.1 184.8 L133.5 178.9 L137.0 173.3 L140.8 167.9 L144.8 162.8 L148.9 158.0 L153.3 153.3 L158.0 148.9 L162.8 144.8 L167.9 140.8 L173.3 137.0 L178.9 133.5 L184.8 130.1 L191.0 127.0 L197.5 124.0 L204.4 121.2 L211.6 118.6 L219.2 116.2 L227.2 113.9 L235.8 111.8 L244.8 109.9 L254.4 108.2 L264.8 106.6 L275.9 105.2 L287.9 104.0 L301.1 102.9 L315.8 102.0 L332.5 101.3 L351.9 100.7 L375.8 100.3 L408.8 100.1 L512.0 100.0 L615.2 100.1 L648.2 100.3 L672.1 100.7 L691.5 101.3 L708.2 102.0 L722.9 102.9 L736.1 104.0 L748.1 105.2 L759.2 106.6 L769.6 108.2 L779.2 109.9 L788.2 111.8 L796.8 113.9 L804.8 116.2 L812.4 118.6 L819.6 121.2 L826.5 124.0 L833.0 127.0 L839.2 130.1 L845.1 133.5 L850.7 137.0 L856.1 140.8 L861.2 144.8 L866.0 148.9 L870.7 153.3 L875.1 158.0 L879.2 162.8 L883.2 167.9 L887.0 173.3 L890.5 178.9 L893.9 184.8 L897.0 191.0 L900.0 197.5 L902.8 204.4 L905.4 211.6 L907.8 219.2 L910.1 227.2 L912.2 235.8 L914.1 244.8 L915.8 254.4 L917.4 264.8 L918.8 275.9 L920.0 287.9 L921.1 301.1 L922.0 315.8 L922.7 332.5 L923.3 351.9 L923.7 375.8 L923.9 408.8Z" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3" clip-path="url(#body)"/>
 </svg>
