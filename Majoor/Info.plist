@@ -32,6 +32,10 @@
 	<string>Majoor shows your next meeting in the notch with a one-click Join button.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Majoor shows your next meeting in the notch with a one-click Join button.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Majoor shows a notch alert when your AirPods or other Bluetooth headphones connect or disconnect.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Majoor shows a notch alert with Open and Reveal buttons when a download finishes.</string>
 	<key>SUFeedURL</key>
 	<string>https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
