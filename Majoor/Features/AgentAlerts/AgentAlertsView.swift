@@ -296,7 +296,8 @@ struct AgentsTabView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxHeight: 210)
+            // More room while a request card is open, so its buttons show.
+            .frame(maxHeight: controller.requests.isEmpty ? 210 : 290)
             .fixedSize(horizontal: false, vertical: true)
         }
     }

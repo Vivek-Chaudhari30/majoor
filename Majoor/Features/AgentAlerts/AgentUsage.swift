@@ -179,7 +179,8 @@ struct AgentUsageRow: View {
 
     var body: some View {
         let rows: [(String, AgentUsageController.Usage)] = [
-            usage.claude.map { ("Claude", $0) }, usage.codex.map { ("Codex", $0) },
+            // Claude's numbers only update while the statusline meter is on.
+            meterOn ? usage.claude.map { ("Claude", $0) } : nil, usage.codex.map { ("Codex", $0) },
         ].compactMap { $0 }
         VStack(alignment: .leading, spacing: 5) {
             ForEach(rows, id: \.0) { name, u in line(name, u) }
