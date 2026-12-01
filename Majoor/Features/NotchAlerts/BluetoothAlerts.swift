@@ -1,4 +1,5 @@
 import AppKit
+import CoreBluetooth
 import IOBluetooth
 import IOKit
 
@@ -11,6 +12,12 @@ import IOKit
 /// Apple's HID accessories publish `BatteryPercent`; AirPods usually don't,
 /// so their alert shows without a battery level. No shelling out to
 /// `system_profiler`.
+///
+/// Permission: the first IOBluetooth call shows macOS's Bluetooth prompt and
+/// blocks the main thread until it's answered. So Majoor only registers at
+/// launch when access is already allowed; otherwise the alert is off until
+/// you turn it on in the Alerts menu, which asks through CoreBluetooth
+/// (an asynchronous prompt) and registers once access is allowed.
 @MainActor
 final class BluetoothAlerts: NSObject {
     static let shared = BluetoothAlerts()
@@ -18,15 +25,27 @@ final class BluetoothAlerts: NSObject {
     private var connectNote: IOBluetoothUserNotification?
     private var disconnectNotes: [String: IOBluetoothUserNotification] = [:]
     private var registeredAt = Date.distantPast
+    /// Only used to ask for Bluetooth access without blocking.
+    private var permissionAsker: CBCentralManager?
 
     func start() {
         NotchAlertSettings.shared.onChange.append { BluetoothAlerts.shared.applySetting() }
         applySetting()
     }
 
+    /// Bluetooth access already granted (asking would block the main thread).
+    static var isAuthorized: Bool { CBManager.authorization == .allowedAlways }
+
     private func applySetting() {
         let on = NotchAlertSettings.shared.isEnabled(.bluetooth)
-        if on, connectNote == nil {
+        if on, connectNote == nil, !Self.isAuthorized {
+            if CBManager.authorization == .notDetermined, permissionAsker == nil {
+                Log.info("Bluetooth alerts: asking for Bluetooth access")
+                permissionAsker = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false])
+            } else if CBManager.authorization != .notDetermined {
+                Log.warn("Bluetooth alerts: Bluetooth access denied")
+            }
+        } else if on, connectNote == nil {
             registeredAt = Date()
             // Also called right away for devices that are already connected.
             connectNote = IOBluetoothDevice.register(forConnectNotifications: self,
@@ -113,5 +132,15 @@ final class BluetoothAlerts: NSObject {
             return pct
         }
         return nil
+    }
+}
+
+extension BluetoothAlerts: CBCentralManagerDelegate {
+    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        MainActor.assumeIsolated {
+            guard CBManager.authorization != .notDetermined else { return }
+            permissionAsker = nil
+            applySetting()
+        }
     }
 }

@@ -31,13 +31,35 @@ final class DownloadAlerts {
         if on, source == nil { watch() } else if !on, source != nil { unwatch() }
     }
 
+    private var opening = false
+
+    /// Opening ~/Downloads the first time shows macOS's folder-access
+    /// prompt, which blocks the calling thread: do it off the main thread.
     private func watch() {
-        let fd = open(folder.path, O_EVTONLY)
-        guard fd >= 0 else {
-            Log.warn("Download alerts: can't watch ~/Downloads (\(errno))")
-            return
+        guard !opening else { return }
+        opening = true
+        let path = folder.path
+        DispatchQueue.global(qos: .utility).async {
+            let fd = open(path, O_EVTONLY)
+            let err = errno
+            let names = fd >= 0 ? ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []) : []
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    let me = DownloadAlerts.shared
+                    me.opening = false
+                    guard fd >= 0 else {
+                        Log.warn("Download alerts: can't watch ~/Downloads (\(err))")
+                        return
+                    }
+                    guard NotchAlertSettings.shared.isEnabled(.download), me.source == nil else { close(fd); return }
+                    me.known = Set(names.filter { !$0.hasPrefix(".") })
+                    me.attach(fd)
+                }
+            }
         }
-        known = Set(listing())
+    }
+
+    private func attach(_ fd: Int32) {
         let src = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd,
                                                             eventMask: [.write, .rename, .delete],
                                                             queue: .main)

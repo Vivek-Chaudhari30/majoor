@@ -335,6 +335,10 @@ final class NotchAlertSettings: ObservableObject {
         switch kind {
         case .meeting: return meetingLeadMinutes > 0
         case .reminder, .timer, .agent: return true
+        case .bluetooth:
+            // On by default only once Bluetooth access is granted: asking at
+            // launch would block startup on the system prompt.
+            return defaults.object(forKey: "alerts.bluetooth.enabled") as? Bool ?? BluetoothAlerts.isAuthorized
         default: return defaults.object(forKey: "alerts.\(kind.rawValue).enabled") as? Bool ?? true
         }
     }
