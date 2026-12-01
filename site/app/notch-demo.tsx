@@ -51,6 +51,9 @@ Let's get into it.`;
 const NOTCH_W = 190;
 const BAND_H = 34;
 const EXPANDED_W = 660;
+// Width of the pretend display, in points (a 14" MacBook Pro is 1512).
+// Drawing everything against it keeps the notch at its real proportions.
+const SCREEN_PT = 1440;
 
 // ---------- component ----------
 
@@ -96,8 +99,11 @@ export function NotchDemo() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const scale = Math.max(0.42, Math.min(1.22, (width * (width < 640 ? 0.99 : 0.9)) / EXPANDED_W));
-  const screenH = Math.max(width * 0.56, (BAND_H + 470) * scale + 70);
+  // Phones are too narrow for true proportions, so they get a zoomed-in
+  // view of the top of the screen instead.
+  const narrow = width < 640;
+  const scale = narrow ? Math.max(0.42, (width * 0.99) / EXPANDED_W) : width / SCREEN_PT;
+  const screenH = narrow ? Math.max(width * 0.56, (BAND_H + 470) * scale + 70) : width * 0.64;
 
   // ----- clock -----
   useEffect(() => {
@@ -254,13 +260,13 @@ export function NotchDemo() {
   const awakeLeft = typeof awakeUntil === "number" && now ? Math.max(0, awakeUntil - now) : null;
   const stats = useStats(now);
 
-  const collapsedW = prompting ? 470 : talking ? 500 : NOTCH_W + 2 * 128;
+  const collapsedW = prompting ? 470 : talking ? 440 : NOTCH_W + 2 * 116;
   const islandW = open ? EXPANDED_W : collapsedW;
   // Room either side of the collapsed island, for the menu bar items.
   const side = (width - collapsedW * scale) / 2;
 
   return (
-    <div ref={wrapRef} className="relative mx-auto w-full max-w-5xl">
+    <div ref={wrapRef} className="relative mx-auto w-full max-w-6xl">
       <div
         className="relative w-full select-none overflow-hidden rounded-[22px] bg-[#1d1530] shadow-[0_40px_80px_-30px_rgba(60,30,20,0.55),0_0_0_1px_rgba(0,0,0,0.06)] sm:rounded-[30px]"
         style={{ height: screenH }}
@@ -275,16 +281,19 @@ export function NotchDemo() {
           <div className="flex items-center" style={{ gap: 18 * scale }}>
             <AppleGlyph size={14 * scale} />
             <span className="font-semibold">Finder</span>
-            {side > 230 && (
+            {side > 300 * scale && (
               <>
                 <span className="text-white/75">File</span>
                 <span className="text-white/75">Edit</span>
                 <span className="text-white/75">View</span>
+                <span className="text-white/75">Go</span>
+                <span className="text-white/75">Window</span>
+                <span className="text-white/75">Help</span>
               </>
             )}
           </div>
           <div className="flex items-center tabular-nums text-white/85" style={{ gap: 14 * scale }}>
-            {side > 200 && <span suppressHydrationWarning>{day}</span>}
+            {side > 240 * scale && <span suppressHydrationWarning>{day}</span>}
             <span suppressHydrationWarning>{clock}</span>
           </div>
         </div>
@@ -354,7 +363,7 @@ export function NotchDemo() {
                           {timerEnd && <span className="font-mono tabular-nums text-[#7ee0a1]">{fmt(timerLeft)}</span>}
                           {awakeUntil && <Icon name="cup" className="h-[14px] w-[14px] shrink-0 text-[#f5a25d]" />}
                           {showStats && !timerEnd && !awakeUntil && (
-                            <span className="truncate font-mono text-white/55">
+                            <span className="whitespace-nowrap font-mono text-[10.5px] text-white/55">
                               CPU <span className="text-white">{stats.cpu}%</span> RAM <span className="text-white">{stats.ram}G</span>
                             </span>
                           )}
