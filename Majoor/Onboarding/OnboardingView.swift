@@ -99,6 +99,7 @@ private struct BackgroundGradient: View {
 
 private struct WelcomeStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -118,7 +119,7 @@ private struct WelcomeStep: View {
                 .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.85))
 
-            Text("Music, files, timers, notes, alerts and your coding agents live in the black notch at the top of your screen. Hold ⌃⌥ and talk to get things done.")
+            Text("Music, files, timers, notes, alerts and your coding agents live in the black notch at the top of your screen. Hold \(ptt.shortcut.symbols) and talk to get things done.")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.68))
                 .multilineTextAlignment(.center)
@@ -165,15 +166,16 @@ private struct WelcomeStep: View {
 
 private struct TourStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
 
-    private let features: [Feature] = [
-        .init(icon: "waveform", title: "Talk to it", text: "Hold ⌃⌥, say \"open Gmail\" or \"timer for 10 minutes\", let go.", badge: "Needs OpenAI key"),
+    private var features: [Feature] { [
+        .init(icon: "waveform", title: "Talk to it", text: "Hold \(ptt.shortcut.symbols), say \"open Gmail\" or \"timer for 10 minutes\", let go.", badge: "Needs OpenAI key"),
         .init(icon: "tray.full", title: "File shelf", text: "Drag files, links or text onto the notch. Drag them out later.", badge: nil),
         .init(icon: "music.note", title: "Music & timer", text: "Control what's playing, run a focus timer, keep your Mac awake.", badge: nil),
         .init(icon: "checklist", title: "Notes & reminders", text: "Quick notes and to-dos that drop down from the notch on time.", badge: nil),
         .init(icon: "sparkles", title: "Coding agents", text: "Watch Claude Code and Codex. Allow or deny requests from the notch.", badge: nil),
         .init(icon: "bell.badge", title: "Smart alerts", text: "Meetings, AirPods, battery and downloads, right under the notch.", badge: nil),
-    ]
+    ] }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -265,7 +267,7 @@ private struct NotchIllustration: View {
             VStack(spacing: 6) {
                 if open {
                     HStack(spacing: 4) {
-                        ForEach(["Home", "Shelf", "Recents"], id: \.self) { t in
+                        ForEach(["Home", "Shelf", "Assistant"], id: \.self) { t in
                             Text(t)
                                 .font(.system(size: 8, weight: .semibold, design: .rounded))
                                 .padding(.horizontal, 5).padding(.vertical, 2)
@@ -334,6 +336,7 @@ private struct IntroVideo: View {
 
 private struct PermissionsStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @State private var tick = 0
     @State private var micRequested = false
 
@@ -341,7 +344,7 @@ private struct PermissionsStep: View {
         VStack(alignment: .leading, spacing: 14) {
             StepTitle(icon: "checkmark.shield.fill", title: "Two permissions, for voice only")
 
-            Text("Majoor only listens while you hold ⌃⌥. Nothing is recorded in the background, and nothing runs until you ask. The notch, shelf, notes and alerts work without these.")
+            Text("Majoor only listens while you hold \(ptt.shortcut.symbols). Nothing is recorded in the background, and nothing runs until you ask. The notch, shelf, notes and alerts work without these.")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
@@ -350,7 +353,7 @@ private struct PermissionsStep: View {
                 PermissionRow(
                     icon: "mic.fill",
                     title: "Microphone",
-                    detail: "Hears you while ⌃⌥ is held. The clip is sent to OpenAI to turn it into text, then deleted.",
+                    detail: "Hears you while \(ptt.shortcut.symbols) is held. The clip is sent to OpenAI to turn it into text, then deleted.",
                     granted: state.micGranted,
                     buttonTitle: state.micDenied ? "Open Settings" : "Allow",
                     action: {
@@ -366,7 +369,7 @@ private struct PermissionsStep: View {
                 PermissionRow(
                     icon: "command",
                     title: "Accessibility",
-                    detail: "Lets Majoor notice when you hold ⌃⌥ in any app. It never reads what you type.",
+                    detail: "Lets Majoor notice when you hold \(ptt.shortcut.symbols) in any app. It never reads what you type.",
                     granted: state.accessibilityGranted,
                     buttonTitle: "Open Settings",
                     action: {
@@ -448,6 +451,7 @@ private struct PermissionRow: View {
 
 private struct APIKeyStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     @Environment(\.colorScheme) private var scheme
     var onSaved: () -> Void
@@ -518,7 +522,7 @@ private struct APIKeyStep: View {
                         state.advance()
                     }
                     .buttonStyle(.bordered)
-                    .help("Everything else works without a key. ⌃⌥ will remind you to add one.")
+                    .help("Everything else works without a key. \(ptt.shortcut.symbols) will remind you to add one.")
                 }
                 PrimaryButton(primaryLabel) {
                     if state.apiKeyConfigured { state.advance() } else { save() }
@@ -622,6 +626,7 @@ private struct HowToRow<Trailing: View>: View {
 
 private struct TryItStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @ObservedObject private var shelf = ShelfStore.shared
     var onDone: () -> Void
 
@@ -646,7 +651,7 @@ private struct TryItStep: View {
                         .padding(.leading, 40)
                 } else {
                     TaskRow(done: state.hotkeyFiredOnce,
-                            title: "Press ⌃⌥",
+                            title: "Press \(ptt.shortcut.symbols)",
                             detail: state.apiKeyConfigured
                                 ? "Voice needs the Microphone and Accessibility permissions from step 2."
                                 : "Without a key, the notch tells you voice needs one. Add it any time: Home → Onboarding.")

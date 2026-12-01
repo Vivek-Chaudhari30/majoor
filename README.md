@@ -29,7 +29,7 @@ Free, open source (MIT), native Swift. macOS 14+.</p>
 
 <p align="center"><i>If Majoor saves you a click, a ⭐ helps other people find it. It's a one-person project.</i></p>
 
-Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Shelf**, **Recents** (voice and clipboard history) and **Stats** on the left, and **Agents**, **Notes** (with your to-dos) and **Prompter** (teleprompter + recording mode) on the right, following whichever display your cursor is on. Hold Ctrl+Option and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
+Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Shelf**, **Assistant** (voice and clipboard history, settings) and **Stats** on the left, and **Agents**, **Notes** (with your to-dos) and **Prompter** (teleprompter + recording mode) on the right, following whichever display your cursor is on. Hold Ctrl+Option (or the shortcut you chose) and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
 
 ## The notch island
 
@@ -57,11 +57,12 @@ Majoor lives as a small pill under your notch. Hover it and it expands into **Ho
 | **Now playing** | Spotify and Apple Music: artwork, seekable progress, play / pause / next / previous. |
 | **Keep awake** | IOKit power assertions with durations, keep-screen-on, and stay-awake-while-an-app-runs. **Stay awake with lid closed** (asks for your admin password once) keeps the Mac running with the lid shut; normal lid sleep comes back when Keep Awake stops, Majoor quits, or the battery drops to 10%. |
 | **File shelf** | Drag files, folders, images, links or text onto the notch and they wait in the **Shelf** tab: thumbnails, names and sizes. Drag them back out into Finder, Mail, Slack or a browser (select several with ⌘-click), or AirDrop, share, Quick Look (space), reveal, copy or remove them. Files you already have are only referenced, not copied; only temporary drops are stored, under a 1 GB cap. Items expire after 1 day by default (1 hour / 1 week / forever). A count badge shows on the closed notch, and the contents hide in Recording mode. |
-| **Dictation** | Hold **Ctrl+Option+Shift** and speak: your words are typed wherever the cursor is, in any app. Your clipboard is put back afterwards, and nothing is ever typed into a password field. |
+| **Dictation** | Hold **Ctrl+Option+Shift** (your shortcut + Shift) and speak: your words are typed wherever the cursor is, in any app. Your clipboard is put back afterwards, and nothing is ever typed into a password field. |
 | **Edit or explain selected text** | Select text anywhere and say "make this more formal", "fix the grammar", "translate this to Spanish" (replaced in place) or "summarize this", "what does this mean" (answered aloud). |
 | **Spoken web answers** | "What's the weather in Boston?", "who won the race last night?": Majoor searches the web and says the answer instead of opening a Google tab ("google X" still opens a search). |
-| **Voice history** | Every Ctrl+Option request: what you said, what Majoor did, what it replied. Stored locally in `~/.majoor/voice-history.json`. Lives in the Recents tab. |
-| **Clipboard history** | In the Recents tab, next to voice history. Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
+| **Voice history** | Every push-to-talk request: what you said, what Majoor did, what it replied. Stored locally in `~/.majoor/voice-history.json`. **Assistant** tab → Voice. |
+| **Clipboard history** | **Assistant** tab → Clipboard. Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
+| **Assistant settings** | **Assistant** tab → Settings: pick the push-to-talk shortcut (⌃⌥, ⌃⇧, ⌥⌘, ⌃⌘, Right ⌥, Right ⌘, fn, or **Record…** any modifier-only chord), **Test shortcut** (a light while it's held, nothing is sent), a warning if HeyClicky is installed (it also uses ⌃⌥); reply engine (OpenAI / Mac), voice, spoken replies on/off (off = replies show on the notch); clear voice history, clipboard history or the voice cache. |
 | **To-do & reminders** | A to-do list beside your notes: tick items off, double-click to rename, and pick **Remind me in** 15m / 30m / 1h / 2h / 4h / tomorrow 9 AM from the 🔔. When it's due, an alert drops out of the notch with **Done** and **Snooze 10m**, plus a macOS notification. Stored in `~/.majoor/todos.json`. |
 | **Quick notes** | Searchable scratchpad stored in `~/.majoor/notes.json`. Hover a note and press ▶ to play it in the teleprompter. |
 | **Timer & Pomodoro** | Countdowns and focus cycles with a chime and a "Time's up" alert under the notch. |
@@ -106,11 +107,11 @@ Open the **Agents** tab and click **Claude Code** / **Codex** (twice, to confirm
 
 | Layer | Tech | Notes |
 |---|---|---|
-| **Hotkey** | `CGEventTap` on Ctrl+Option | Modifier-only push-to-talk — reliable, no global shortcut conflicts |
+| **Hotkey** | `CGEventTap` on a modifier-only chord (Ctrl+Option by default) | Push-to-talk on ⌃⌥, ⌃⇧, ⌥⌘, ⌃⌘, Right ⌥, Right ⌘, fn or a recorded chord; another key during the hold cancels it |
 | **STT** | OpenAI `gpt-4o-mini-transcribe` | Whisper prompt biasing for app/brand names, language pinned to `en` |
 | **Brain** | OpenAI `gpt-4o-mini`, agent loop | `tool_choice: "auto"`, `strict: true`, `temperature: 0`, bounded at 3 iterations |
 | **Tools** | `open_app` · `open_url` · `open_url_in_app` · `search_web` · `system_command` · `remember` · notch tools (`timer` · `keep_awake` · `add_todo` · `add_note` · `media` · `meeting` · `read_clipboard` · `start_prompter` · `agent_status`) | Compound `open_url_in_app` preserves "X in Y" intent. `remember` writes to persistent memory. Notch tools drive Majoor's own features, so the notch updates as if you'd clicked. |
-| **TTS** | OpenAI `gpt-4o-mini-tts` (voice Marin), cached on disk | Natural voice; repeated replies are free and instant. Pick from 13 voices in the Recents tab. No key or offline → the best installed macOS voice |
+| **TTS** | OpenAI `gpt-4o-mini-tts` (voice Marin), cached on disk | Natural voice; repeated replies are free and instant. Pick from 13 voices in the Assistant tab. No key or offline → the best installed macOS voice |
 | **Memory** | 6-turn in-memory buffer + `~/.majoor/memory.json` | Same-session multi-turn AND across-session user facts |
 | **UI** | Native SwiftUI + AppKit, `NSPanel` | Notch island that expands on hover, follows the active display; Graphite, Coral or Sky theme |
 
@@ -132,7 +133,7 @@ Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLA
    EOF
    chmod 600 ~/.majoor/config.json
    ```
-6. Hold **Ctrl + Option**, speak, release.
+6. Hold **Ctrl + Option**, speak, release. To use another shortcut, open the notch → **Assistant** → **Settings**.
 
 The notch's Home tab offers **Launch at Login**, so Majoor starts with your Mac, and a theme picker (Graphite, Coral, Sky).
 
@@ -173,7 +174,7 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
 ## Permissions
 
 - **Microphone** — to record audio while the hotkey is held.
-- **Accessibility** — for the `CGEventTap` global hotkey. Without this, Ctrl+Option silently does nothing.
+- **Accessibility** — for the `CGEventTap` global hotkey. Without it the push-to-talk shortcut does nothing; Assistant → Settings shows a warning and a button to the Accessibility pane, and push-to-talk starts within a few seconds of granting it.
 - **Automation (Apple Events)** — to read and control Spotify / Music for Now playing.
 - **Calendar** — to show your next meeting.
 - **Admin password** (once) — only if you turn on *Stay awake with lid closed*.
@@ -220,7 +221,8 @@ Majoor/
 │   ├── AgentAlerts/AgentAlertsView.swift    ← Agents tab, Home card, wing badge
 │   ├── Calendar/NextMeeting.swift     ← next event + Join button (EventKit)
 │   ├── Clipboard/Clipboard.swift      ← clipboard history, pinning, paste-back
-│   ├── VoiceHistory/VoiceHistory.swift ← log of every ⌃⌥ request + Recents tab list + voice picker
+│   ├── Assistant/AssistantTab.swift   ← Assistant tab: Voice / Clipboard / Settings
+│   ├── VoiceHistory/VoiceHistory.swift ← log of every push-to-talk request + voice picker
 │   ├── KeepAwake/KeepAwake.swift      ← IOKit power assertions
 │   ├── KeepAwake/LidSleep.swift       ← lid-closed mode (pmset disablesleep, auto-restore)
 │   ├── Notes/Notes.swift              ← scratchpad (~/.majoor/notes.json)
@@ -234,17 +236,18 @@ Majoor/
 ├── Notch/
 │   ├── NotchPanel.swift       ← borderless non-activating NSPanel, follows the active display
 │   ├── NotchState.swift       ← hover/expanded state + tabs
-│   ├── NotchView.swift        ← the island: pill, Home / History / Stats and Notes / Prompter
+│   ├── NotchView.swift        ← the island: pill, Home / Shelf / Assistant / Stats and Agents / Notes / Prompter
 │   ├── HomeActionsBar.swift   ← Home tab row: Recording, Launch at login, Login Items, Onboarding, Quit
 │   └── VoiceWaveform.swift    ← voice-state bars in the notch (live mic level while listening)
 ├── Onboarding/                ← first-launch window: permissions + API key
 ├── Hotkey/
-│   └── HotkeyMonitor.swift    ← CGEventTap (flagsChanged) on Ctrl+Option
+│   ├── HotkeyMonitor.swift    ← CGEventTap (flagsChanged) for the push-to-talk chord, test / record modes
+│   └── PushToTalkShortcut.swift ← chord model, presets, validation, conflicts (HeyClicky, 🌐)
 ├── Resources/
 │   ├── SystemPrompt.txt       ← single source of truth: shared with Python eval harness
 │   └── Tools.json             ← single source of truth: same
 ├── Speech/
-│   └── Speaker.swift          ← OpenAI TTS with an on-disk cache, macOS voice fallback
+│   └── Speaker.swift          ← OpenAI TTS (cached) with a Mac-voice fallback, spoken-replies switch
 └── Tools/
     ├── AppCatalog.swift       ← spoken-name → canonical-app / canonical-URL aliases
     ├── ToolExecutor.swift     ← dispatches each tool to /usr/bin/open, osascript or NotchTools

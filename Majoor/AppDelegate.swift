@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let hotkey = HotkeyMonitor()
+    @MainActor private var hotkey: HotkeyMonitor { .shared }
     private let recorder = AudioRecorder()
     private var notchPanel: NotchPanel!
     private var onboardingWindow: OnboardingWindow?
@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var conversationBuffer: [Turn] = []
     private let maxBufferTurns = 6
 
-    /// The voice request in flight, and a counter bumped on every ⌃⌥ press.
+    /// The voice request in flight, and a counter bumped on every push-to-talk press.
     /// A new press cancels the old request and stops any speech; work from an
     /// older request checks its number before it speaks or resets the notch,
     /// so it can't talk over (or end) the new one. Main thread only.
@@ -50,7 +50,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // and Keep Awake has its own Home card.
 
         // The notch island: always-visible pill that expands on hover into
-        // now playing, next meeting, timer, keep awake, history (voice + clipboard) and notes.
+        // now playing, next meeting, timer, keep awake, the Assistant tab
+        // (voice, clipboard, settings) and notes.
         NowPlayingController.shared.start()
         ClipboardController.shared.start()
         CalendarController.shared.start()
@@ -130,6 +131,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
             Log.info("Recording saved → \(url.path)")
+            #if DEBUG
+            if DebugCommands.dryRun {
+                // Hotkey + recorder for real, no request (tests).
+                Log.info("DRYRUN: request not sent.")
+                try? FileManager.default.removeItem(at: url)
+                Task { @MainActor in self.returnToIdle() }
+                return
+            }
+            #endif
             if mode == .dictation {
                 self.runDictation(url: url)
             } else {
@@ -253,7 +263,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Put the dictated words into the focused app and log it in Recents.
+    /// Put the dictated words into the focused app and log it in the Voice list.
     @MainActor
     private func typeDictation(_ transcript: String, id: Int) async {
         let app = NSWorkspace.shared.frontmostApplication?.localizedName ?? "the app"
@@ -433,7 +443,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return fallback
     }
 
-    /// Speak, then go back to idle — unless a newer ⌃⌥ press (a different
+    /// Speak, then go back to idle — unless a newer push-to-talk press (a different
     /// `id`) has taken over the notch in the meantime.
     @MainActor
     private func speakAndIdle(_ text: String, id: Int? = nil) async {

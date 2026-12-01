@@ -408,7 +408,7 @@ const FEATURES: Feature[] = [
   { title: ["Live system", "stats"], body: "CPU, memory, GPU, network, disk and battery.", icon: bigIcon("M3 12h4l3-8 4 16 3-8h4") },
   { title: ["Under-camera", "teleprompter"], body: "Scripts scroll right below the lens.", icon: bigIcon("M4 6h16M4 10h16M4 14h10M4 18h7"), href: "/features/teleprompter" },
   { title: ["Recording", "mode"], body: "Hidden from screen shares, with a take timer.", icon: bigIcon("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 6a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z") },
-  { title: ["Push-to-talk", "voice"], body: "Hold ⌃⌥, ask, and it gets done.", icon: bigIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3"), href: "/features/voice" },
+  { title: ["Push-to-talk", "voice"], body: "Hold ⌃⌥ (or a shortcut you pick), ask, and it gets done.", icon: bigIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3"), href: "/features/voice" },
   { title: ["Updates", "itself"], body: "Checks daily, verifies the signature, one click to install.", icon: bigIcon("M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7") },
   { title: ["Three", "themes"], body: "Graphite, Coral and Sky accents.", icon: bigIcon("M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1 3.7c.6.4.4 2.3-3 2.3ZM7.5 11.5h.01M10 7.5h.01M15 7.5h.01") },
   { title: ["No Dock,", "no menu bar"], body: "Majoor lives only in the notch, on every display.", icon: bigIcon("M3 5h18v12H3V5Zm6 0v1a3 3 0 0 0 6 0V5M8 21h8") },

@@ -4,7 +4,7 @@ import SwiftUI
 
 // MARK: - Model
 
-/// One ⌃⌥ voice interaction: what you said, what Majoor did, what it replied.
+/// One push-to-talk voice interaction: what you said, what Majoor did, what it replied.
 struct VoiceEntry: Identifiable, Codable, Equatable {
     let id: UUID
     let created: Date
@@ -102,7 +102,10 @@ final class VoiceHistoryStore: ObservableObject {
 // MARK: - View
 
 struct VoiceHistoryView: View {
+    /// Height of the scrolling list.
+    var listHeight: CGFloat = 190
     @ObservedObject private var store = VoiceHistoryStore.shared
+    @ObservedObject private var ptt = PushToTalkSettings.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -123,7 +126,7 @@ struct VoiceHistoryView: View {
             .foregroundStyle(Color.white.opacity(0.7))
 
             if store.entries.isEmpty {
-                Text("Hold ⌃⌥ and ask something. Every request shows up here.")
+                Text("Hold \(ptt.shortcut.symbols) and ask something. Every request shows up here.")
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.55))
                     .multilineTextAlignment(.center)
@@ -134,7 +137,7 @@ struct VoiceHistoryView: View {
                         ForEach(store.entries) { VoiceRow(entry: $0, store: store) }
                     }
                 }
-                .frame(maxHeight: 190)
+                .frame(maxHeight: listHeight)
             }
         }
     }

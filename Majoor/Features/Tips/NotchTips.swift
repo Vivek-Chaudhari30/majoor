@@ -73,15 +73,15 @@ final class NotchTips: ObservableObject {
     }
 
     /// One line each: the strip is a single line in a fixed-size panel.
-    static let text: [NotchState.Tab: String] = [
-        .home: "Music, next meeting, timer and keep-awake. Hold ⌃⌥ to talk.",
+    @MainActor static var text: [NotchState.Tab: String] { [
+        .home: "Music, next meeting, timer and keep-awake. Hold \(HotkeyMonitor.shared.shortcut.symbols) to talk.",
         .shelf: "Drop files or links on the notch, drag them out later.",
-        .recents: "Your voice requests and clipboard history. Pick a voice here.",
+        .assistant: "Voice requests, clipboard history and settings (shortcut, voice).",
         .stats: "CPU, memory and battery. Pin them to the closed notch.",
         .agents: "Claude Code and Codex sessions. Allow or deny from here.",
         .notes: "Notes and to-dos. Say \"remind me to call Sam at 5\".",
         .prompter: "A teleprompter under the notch, hidden from screen shares.",
-    ]
+    ] }
 }
 
 // MARK: - Views

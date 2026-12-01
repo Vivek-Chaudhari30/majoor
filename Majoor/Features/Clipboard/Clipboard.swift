@@ -273,6 +273,8 @@ final class ClipboardController: ObservableObject {
 // MARK: - Views
 
 struct ClipboardExpandedView: View {
+    /// Height of the scrolling list.
+    var listHeight: CGFloat = 190
     @ObservedObject private var controller = ClipboardController.shared
 
     private var sortedItems: [ClipItem] {
@@ -309,7 +311,7 @@ struct ClipboardExpandedView: View {
                         }
                     }
                 }
-                .frame(maxHeight: 190)
+                .frame(maxHeight: listHeight)
             }
         }
     }
