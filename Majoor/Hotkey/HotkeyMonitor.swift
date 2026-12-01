@@ -4,10 +4,21 @@ import CoreGraphics
 final class HotkeyMonitor {
     var onPressed: (() -> Void)?
     var onReleased: (() -> Void)?
+    /// The hold turned out not to be a voice request: another key joined the
+    /// chord (⌃⌥← in a window manager, ⌃⌥K in an editor…) or it was a quick
+    /// tap. The recording that `onPressed` started should be thrown away.
+    var onCancelled: (() -> Void)?
+
+    /// Holds shorter than this are accidental taps, not requests.
+    static let minimumHold: TimeInterval = 0.15
 
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var isHeld = false
+    /// Set when another key was pressed during the hold. Stays set until both
+    /// modifiers are released so the rest of that chord can't re-trigger.
+    private var isCancelled = false
+    private var pressedAt = Date.distantPast
 
     func start() {
         guard ensureAccessibilityPermission() else {
@@ -15,7 +26,8 @@ final class HotkeyMonitor {
             return
         }
 
-        let mask: CGEventMask = 1 << CGEventType.flagsChanged.rawValue
+        let mask: CGEventMask = (1 << CGEventType.flagsChanged.rawValue)
+                              | (1 << CGEventType.keyDown.rawValue)
         let opaqueSelf = Unmanaged.passUnretained(self).toOpaque()
 
         guard let tap = CGEvent.tapCreate(
@@ -63,16 +75,42 @@ final class HotkeyMonitor {
             }
             return
         }
+        if type == .keyDown {
+            // Any real key while ⌃⌥ is held means this is someone else's shortcut.
+            if isHeld && !isCancelled {
+                isCancelled = true
+                Log.info("Hotkey cancelled: another key was pressed during the hold.")
+                DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+            }
+            return
+        }
         guard type == .flagsChanged else { return }
 
         let flags = event.flags
         let hasBoth = flags.contains(.maskControl) && flags.contains(.maskAlternate)
+        // ⌘ or ⇧ joining the chord also makes it someone else's shortcut.
+        let hasOthers = flags.contains(.maskCommand) || flags.contains(.maskShift)
 
         if hasBoth && !isHeld {
             isHeld = true
+            isCancelled = hasOthers
+            pressedAt = Date()
+            guard !hasOthers else { return }
             DispatchQueue.main.async { [weak self] in self?.onPressed?() }
+        } else if hasBoth && isHeld && hasOthers && !isCancelled {
+            isCancelled = true
+            DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
         } else if !hasBoth && isHeld {
             isHeld = false
+            if isCancelled {
+                isCancelled = false
+                return
+            }
+            if Date().timeIntervalSince(pressedAt) < Self.minimumHold {
+                Log.info("Hotkey tap too short; ignored.")
+                DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+                return
+            }
             DispatchQueue.main.async { [weak self] in self?.onReleased?() }
         }
     }

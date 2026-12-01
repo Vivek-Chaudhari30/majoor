@@ -7,8 +7,10 @@ final class OpenAIClient {
     init(apiKey: String) {
         self.apiKey = apiKey
         let cfg = URLSessionConfiguration.default
-        cfg.timeoutIntervalForRequest = 30
-        cfg.timeoutIntervalForResource = 60
+        // A voice request that hasn't answered in ~15 s isn't coming back;
+        // fail fast and say why instead of leaving the notch "thinking".
+        cfg.timeoutIntervalForRequest = 15
+        cfg.timeoutIntervalForResource = 25
         self.session = URLSession(configuration: cfg)
     }
 

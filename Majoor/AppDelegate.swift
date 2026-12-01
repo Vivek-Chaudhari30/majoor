@@ -14,6 +14,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var conversationBuffer: [Turn] = []
     private let maxBufferTurns = 6
 
+    /// The voice request in flight, and a counter bumped on every ⌃⌥ press.
+    /// A new press cancels the old request and stops any speech; work from an
+    /// older request checks its number before it speaks or resets the notch,
+    /// so it can't talk over (or end) the new one. Main thread only.
+    private var pipelineTask: Task<Void, Never>?
+    private var requestID = 0
+
     /// Re-created when the user finishes the onboarding API-key step so the
     /// new key takes effect without a relaunch. `nil` until a key is set.
     private var openAI: OpenAIClient? = AppDelegate.makeClient()
@@ -74,6 +81,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkey.onPressed = { [weak self] in
             Log.info("Hotkey PRESSED")
             guard let self else { return }
+            // Barge-in: a new press always wins over whatever came before.
+            self.requestID += 1
+            self.pipelineTask?.cancel()
+            self.pipelineTask = nil
+            MainActor.assumeIsolated { Speaker.stop() }
             Task { @MainActor in
                 AppState.shared.phase = .listening
                 OnboardingState.shared.hotkeyFiredOnce = true
@@ -95,6 +107,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             Log.info("Recording saved → \(url.path)")
             self.runPipeline(url: url)
+        }
+        hotkey.onCancelled = { [weak self] in
+            guard let self else { return }
+            self.recorder.cancel()
+            Task { @MainActor in self.returnToIdle() }
         }
         hotkey.start()
 
@@ -129,40 +146,63 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func runPipeline(url: URL) {
+        let id = requestID
         guard let openAI else {
             Log.warn("Skipping pipeline — no API key.")
             Task { @MainActor in
                 VoiceHistoryStore.shared.record(.init(transcript: nil, reply: "API key is missing.", failed: true))
-                await self.speakAndIdle("API key is missing.")
+                await self.speakAndIdle("API key is missing.", id: id)
             }
+            AudioRecorder.delete(url)
             return
         }
         Task { @MainActor in AppState.shared.phase = .transcribing }
 
-        Task.detached { [weak self, openAI] in
+        pipelineTask = Task.detached { [weak self, openAI] in
             guard let self else { return }
+            /// Still the newest request? (Checked on the main thread.)
+            func isCurrent() async -> Bool {
+                await MainActor.run { !Task.isCancelled && self.requestID == id }
+            }
 
-            // 1) STT
+            // 1) STT — the recording is only needed for this step.
             let transcript: String
             do {
+                defer { AudioRecorder.delete(url) }
                 transcript = try await openAI.transcribe(fileURL: url)
             } catch {
                 Log.error("Whisper failed: \(error.localizedDescription)")
+                guard await isCurrent(), let reply = Self.spokenError(error, fallback: "Couldn't hear you.") else { return }
                 await MainActor.run {
-                    VoiceHistoryStore.shared.record(.init(transcript: nil, reply: "Couldn't hear you.", failed: true))
-                    Task { await self.speakAndIdle("Couldn't hear you.") }
+                    VoiceHistoryStore.shared.record(.init(transcript: nil, reply: reply, failed: true))
+                    Task { await self.speakAndIdle(reply, id: id) }
                 }
                 return
             }
+            guard await isCurrent() else { return }
             guard !transcript.isEmpty else {
                 Log.warn("Transcript was empty.")
                 await MainActor.run {
                     VoiceHistoryStore.shared.record(.init(transcript: nil, reply: "I didn't catch that.", failed: true))
-                    Task { await self.speakAndIdle("I didn't catch that.") }
+                    Task { await self.speakAndIdle("I didn't catch that.", id: id) }
                 }
                 return
             }
             Log.info("Transcript: \(transcript)")
+
+            // 1b) "Yes" to a held risky command (empty trash, sleep): run it
+            // here, without the model, so the check can't be talked around.
+            if let command = RiskyCommandGate.takeConfirmed(by: transcript) {
+                let done = ToolExecutor.runConfirmed(command)
+                let spoken = done.ok ? "Done. \(done.summary)." : "That didn't work."
+                await MainActor.run {
+                    self.conversationBuffer.append(Turn(userTranscript: transcript, assistantReply: spoken))
+                    VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: spoken,
+                                                          actions: [.init(summary: done.summary, ok: done.ok)]))
+                    Task { await self.speakAndIdle(spoken, id: id) }
+                }
+                return
+            }
 
             // 2) Snapshot conversation buffer + persistent memory on main actor.
             let snapshot = await MainActor.run {
@@ -190,13 +230,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 )
             } catch {
                 Log.error("Brain failed: \(error.localizedDescription)")
+                guard await isCurrent(), let reply = Self.spokenError(error, fallback: "Something went wrong.") else { return }
                 await MainActor.run {
-                    VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: "Something went wrong.", failed: true))
-                    Task { await self.speakAndIdle("Something went wrong.") }
+                    VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: reply, failed: true))
+                    Task { await self.speakAndIdle(reply, id: id) }
                 }
                 return
             }
             let spoken = result.reply
+            // Tools may already have run, but a newer press means the user has
+            // moved on: don't speak or add this turn to the context.
+            guard await isCurrent() else { return }
 
             // 4) Append this turn to the buffer (cap at maxBufferTurns).
             await MainActor.run {
@@ -211,18 +255,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await MainActor.run {
                 AppState.shared.lastReply = spoken
                 VoiceHistoryStore.shared.record(.init(transcript: transcript, reply: spoken, actions: result.actions))
-                Task { await self.speakAndIdle(spoken) }
+                Task { await self.speakAndIdle(spoken, id: id) }
             }
         }
     }
 
+    /// What to say when a request fails. nil = say nothing (it was cancelled
+    /// by a newer press).
+    private static func spokenError(_ error: Error, fallback: String) -> String? {
+        if error is CancellationError { return nil }
+        if let url = error as? URLError {
+            switch url.code {
+            case .cancelled:
+                return nil
+            case .notConnectedToInternet, .networkConnectionLost, .cannotFindHost,
+                 .cannotConnectToHost, .dnsLookupFailed, .dataNotAllowed:
+                return "You're offline."
+            case .timedOut:
+                return "OpenAI took too long. Try again."
+            default:
+                return fallback
+            }
+        }
+        if let openAI = error as? OpenAIError {
+            switch openAI {
+            case .tooShort:
+                return "I didn't catch that."
+            case .http(let code, let body):
+                switch code {
+                case 401, 403: return "Your OpenAI key isn't working."
+                case 429:
+                    return body.contains("insufficient_quota") ? "Your OpenAI account is out of credit."
+                                                               : "OpenAI is busy. Try again in a moment."
+                case 500...599: return "OpenAI is having trouble right now."
+                default: return fallback
+                }
+            case .noHTTPResponse:
+                return fallback
+            }
+        }
+        return fallback
+    }
+
+    /// Speak, then go back to idle — unless a newer ⌃⌥ press (a different
+    /// `id`) has taken over the notch in the meantime.
     @MainActor
-    private func speakAndIdle(_ text: String) async {
+    private func speakAndIdle(_ text: String, id: Int? = nil) async {
+        if let id, id != requestID { return }
         AppState.shared.phase = .speaking
         if AppState.shared.lastReply.isEmpty {
             AppState.shared.lastReply = text
         }
         await Speaker.speak(text)
+        if let id, id != requestID { return }
         returnToIdle()
     }
 

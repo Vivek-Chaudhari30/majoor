@@ -73,10 +73,30 @@ final class AudioRecorder: NSObject {
         
         if peak < Self.vadThreshold {
             Log.info("Audio discarded due to low volume (peak: \(peak) dB)")
+            Self.delete(url)
             return nil
         }
         
         return url
+    }
+
+    /// Stop and throw the recording away (the hold wasn't a voice request).
+    func cancel() {
+        timer?.invalidate()
+        timer = nil
+        Task { @MainActor in AppState.shared.micLevel = 0 }
+        guard let recorder else { return }
+        recorder.stop()
+        self.recorder = nil
+        Self.delete(currentURL)
+        currentURL = nil
+        Log.info("Recording cancelled and deleted.")
+    }
+
+    /// Remove a finished recording from the temp folder.
+    static func delete(_ url: URL?) {
+        guard let url else { return }
+        try? FileManager.default.removeItem(at: url)
     }
 
     /// Maps averagePower (dBFS, ~-160…0) to 0…1. Speech sits around -35…-10 dB.
