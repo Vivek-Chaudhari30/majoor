@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CalendarController.shared.start()
         _ = KeepAwakeController.shared
         _ = NotesStore.shared
+        AgentAlertsController.shared.start()
         AppActions.shared.showOnboarding = { [weak self] in self?.showOnboarding() }
         Updater.shared.start()
         notchPanel = NotchPanel()

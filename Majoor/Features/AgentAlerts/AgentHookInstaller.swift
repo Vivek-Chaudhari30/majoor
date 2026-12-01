@@ -1,0 +1,243 @@
+import Foundation
+
+/// Adds / removes Majoor's hooks in Claude Code (`~/.claude/settings.json`)
+/// and Codex (`~/.codex/hooks.json`). Both use the same hooks format:
+///
+///     { "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "…" } ] } ] } }
+///
+/// Rules: only ever touch entries whose command points at our script, keep
+/// every other key and hook as-is, back the file up before writing, and
+/// refuse to write a file we can't parse.
+enum AgentHookInstaller {
+    enum InstallError: LocalizedError {
+        case notFound(String)
+        case unreadable(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .notFound(let what): return "\(what) isn't installed on this Mac."
+            case .unreadable(let path): return "Couldn't read \(path) as JSON, so it was left untouched."
+            }
+        }
+    }
+
+    /// Every command we add contains this, so we can find (and only remove) ours.
+    static let marker = "/.majoor/bin/agent-hook"
+
+    /// Settable so tests can point the installer at a scratch folder.
+    static var home: URL = FileManager.default.homeDirectoryForCurrentUser
+
+    static var scriptURL: URL { home.appendingPathComponent(".majoor/bin/agent-hook") }
+
+    private static func toolDir(_ s: AgentAlertsController.Source) -> URL {
+        switch s {
+        case .claude: return home.appendingPathComponent(".claude", isDirectory: true)
+        case .codex: return home.appendingPathComponent(".codex", isDirectory: true)
+        }
+    }
+
+    static func configURL(_ s: AgentAlertsController.Source) -> URL {
+        switch s {
+        case .claude: return toolDir(s).appendingPathComponent("settings.json")
+        case .codex: return toolDir(s).appendingPathComponent("hooks.json")
+        }
+    }
+
+    /// One hook we add: the agent's event, an optional matcher, the argument
+    /// our script receives, and how long the agent may wait for it.
+    struct HookSpec {
+        let hook: String
+        var matcher: String? = nil
+        let arg: String
+        var timeout: Int = 5
+    }
+
+    /// Longest the script waits for an Allow / Deny from the notch (seconds).
+    /// The hook timeout is a little longer so the agent never kills it first.
+    static let answerWait = 25
+
+    static func events(_ s: AgentAlertsController.Source) -> [HookSpec] {
+        switch s {
+        case .claude:
+            return [
+                HookSpec(hook: "SessionStart", arg: "start"),
+                HookSpec(hook: "UserPromptSubmit", arg: "prompt"),
+                HookSpec(hook: "PreToolUse", matcher: "AskUserQuestion", arg: "question"),
+                HookSpec(hook: "PermissionRequest", arg: "permission", timeout: answerWait + 10),
+                HookSpec(hook: "PostToolUse", arg: "tool"),
+                HookSpec(hook: "Notification", arg: "attention"),
+                HookSpec(hook: "Stop", arg: "stop"),
+                HookSpec(hook: "SessionEnd", arg: "end"),
+            ]
+        case .codex:
+            // Codex has no Notification hook; PermissionRequest covers "needs you".
+            return [
+                HookSpec(hook: "SessionStart", arg: "start"),
+                HookSpec(hook: "UserPromptSubmit", arg: "prompt"),
+                HookSpec(hook: "PermissionRequest", arg: "permission"),
+                HookSpec(hook: "PostToolUse", arg: "tool"),
+                HookSpec(hook: "Stop", arg: "stop"),
+                HookSpec(hook: "SessionEnd", arg: "end"),
+            ]
+        }
+    }
+
+    private static func command(_ s: AgentAlertsController.Source, _ arg: String) -> String {
+        let script = scriptURL.path.replacingOccurrences(of: "'", with: "'\\''")
+        return "'\(script)' \(s.rawValue) \(arg)"
+    }
+
+    static func isAvailable(_ s: AgentAlertsController.Source) -> Bool {
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: toolDir(s).path, isDirectory: &isDir) && isDir.boolValue
+    }
+
+    static func isInstalled(_ s: AgentAlertsController.Source) -> Bool {
+        guard let text = try? String(contentsOf: configURL(s).resolvingSymlinksInPath(), encoding: .utf8) else { return false }
+        return text.contains(marker)
+    }
+
+    /// Connected, but by an older Majoor that added fewer hooks.
+    static func needsUpgrade(_ s: AgentAlertsController.Source) -> Bool {
+        guard let text = try? String(contentsOf: configURL(s).resolvingSymlinksInPath(), encoding: .utf8),
+              text.contains(marker) else { return false }
+        let escaped = text.replacingOccurrences(of: "\\/", with: "/")
+        return events(s).contains { !escaped.contains("\(s.rawValue) \($0.arg)\"") }
+    }
+
+    // MARK: - Install / uninstall
+
+    static func install(_ s: AgentAlertsController.Source) throws {
+        guard isAvailable(s) else { throw InstallError.notFound(s.name) }
+        try writeScript()
+
+        let url = configURL(s).resolvingSymlinksInPath()
+        var root = try readConfig(url)
+        var hooks = removingOurs(from: root["hooks"] as? [String: Any] ?? [:])
+
+        for spec in events(s) {
+            var groups = hooks[spec.hook] as? [[String: Any]] ?? []
+            var group: [String: Any] = ["hooks": [[
+                "type": "command",
+                "command": command(s, spec.arg),
+                "timeout": spec.timeout,
+            ]]]
+            if let matcher = spec.matcher { group["matcher"] = matcher }
+            groups.append(group)
+            hooks[spec.hook] = groups
+        }
+        root["hooks"] = hooks
+        try writeConfig(root, to: url)
+    }
+
+    static func uninstall(_ s: AgentAlertsController.Source) throws {
+        let url = configURL(s).resolvingSymlinksInPath()
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        var root = try readConfig(url)
+        guard let hooks = root["hooks"] as? [String: Any] else { return }
+        let cleaned = removingOurs(from: hooks)
+        if cleaned.isEmpty { root.removeValue(forKey: "hooks") } else { root["hooks"] = cleaned }
+        try writeConfig(root, to: url)
+    }
+
+    /// Drops every hook whose command contains `marker`, then any group or
+    /// event left empty by that. Everything else is returned untouched.
+    private static func removingOurs(from hooks: [String: Any]) -> [String: Any] {
+        var out: [String: Any] = [:]
+        for (event, value) in hooks {
+            guard let groups = value as? [[String: Any]] else { out[event] = value; continue }
+            var kept: [[String: Any]] = []
+            for var group in groups {
+                guard let entries = group["hooks"] as? [[String: Any]] else { kept.append(group); continue }
+                let remaining = entries.filter { !(($0["command"] as? String)?.contains(marker) ?? false) }
+                if remaining.isEmpty && !entries.isEmpty { continue }
+                group["hooks"] = remaining
+                kept.append(group)
+            }
+            if !kept.isEmpty { out[event] = kept }
+        }
+        return out
+    }
+
+    private static func readConfig(_ url: URL) throws -> [String: Any] {
+        guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
+        let data = try Data(contentsOf: url)
+        if data.allSatisfy({ $0 == 0x20 || $0 == 0x0A || $0 == 0x0D || $0 == 0x09 }) { return [:] }
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw InstallError.unreadable(url.path.replacingOccurrences(of: home.path, with: "~"))
+        }
+        return obj
+    }
+
+    private static func writeConfig(_ root: [String: Any], to url: URL) throws {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: url.path) {
+            let backup = url.appendingPathExtension("majoor-backup")
+            try? fm.removeItem(at: backup)
+            try fm.copyItem(at: url, to: backup)
+        }
+        var data = try JSONSerialization.data(withJSONObject: root,
+                                              options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+        data.append(0x0A)
+        try data.write(to: url, options: .atomic)
+    }
+
+    // MARK: - Script
+
+    /// Tiny forwarder the hooks call: `agent-hook <claude|codex> <event>` with
+    /// the hook's JSON on stdin. Writes one event file for Majoor and always
+    /// exits 0 so it can never block or fail the agent.
+    ///
+    /// The one exception to "never decide": a Claude Code permission request
+    /// while "Answer from the notch" is on (`~/.majoor/agent-answer-from-notch`
+    /// exists). Then it waits up to `answerWait` s for Majoor to drop an answer
+    /// in `~/.majoor/agent-answers/<req>.json` and prints it as the hook's
+    /// decision. No answer → no output → the agent shows its own prompt.
+    static func writeScript() throws {
+        let script = """
+        #!/bin/sh
+        # Installed by Majoor: forwards Claude Code / Codex hook events to the notch.
+        # Usage: agent-hook <claude|codex> <event>   (hook JSON on stdin)
+        # Remove it from the notch: Agents tab → Disconnect.
+        m="$HOME/.majoor"
+        dir="$m/agent-events"
+        if ! /usr/bin/pgrep -xq Majoor; then cat >/dev/null; exit 0; fi
+        payload=$(cat)
+        [ -n "$payload" ] || payload=null
+        mkdir -p "$dir" 2>/dev/null || exit 0
+        clean() { printf '%s' "$1" | /usr/bin/tr -cd 'A-Za-z0-9._-'; }
+        field() { printf '%s' "$payload" | /usr/bin/grep -o "\\"$1\\" *: *\\"[^\\"]*\\"" | /usr/bin/head -n 1; }
+        if [ "$2" = tool ]; then
+          # Tool output can be huge; Majoor only needs the session, folder and tool.
+          out=""
+          for k in session_id cwd tool_name; do
+            v=$(field $k); [ -n "$v" ] && out="${out:+$out,}$v"
+          done
+          payload="{$out}"
+        fi
+        req="$(date +%s).$$"
+        f="$dir/$req"
+        printf '{"source":"%s","event":"%s","app":"%s","host":"%s","req":"%s","payload":%s}\\n' \\
+          "$(clean "$1")" "$(clean "$2")" "$(clean "${__CFBundleIdentifier:-}")" \\
+          "$(clean "${CLAUDE_CODE_HOST_SESSION_ID:-}")" "$req" "$payload" > "$f.tmp" 2>/dev/null \\
+          && mv "$f.tmp" "$f.json"
+        if [ "$1" = claude ] && [ "$2" = permission ] && [ -f "$m/agent-answer-from-notch" ]; then
+          ans="$m/agent-answers/$req.json"
+          i=0
+          while [ $i -lt \(answerWait * 4) ]; do
+            if [ -f "$ans" ]; then cat "$ans"; rm -f "$ans"; exit 0; fi
+            if [ $((i % 8)) -eq 7 ] && ! /usr/bin/pgrep -xq Majoor; then exit 0; fi
+            sleep 0.25; i=$((i + 1))
+          done
+          printf '{"source":"claude","event":"expired","req":"%s","payload":null}\\n' "$req" > "$f.x.tmp" 2>/dev/null \\
+            && mv "$f.x.tmp" "$f.x.json"
+        fi
+        exit 0
+
+        """
+        let fm = FileManager.default
+        try fm.createDirectory(at: scriptURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try script.write(to: scriptURL, atomically: true, encoding: .utf8)
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+    }
+}
