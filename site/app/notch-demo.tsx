@@ -25,8 +25,8 @@ const THEMES = {
 type ThemeKey = keyof typeof THEMES;
 const ON_ACCENT = "#1F1E1C";
 
-type Tab = "Home" | "History" | "Stats" | "Notes" | "Prompter";
-const LEFT_TABS: Tab[] = ["Home", "History", "Stats"];
+type Tab = "Home" | "Assistant" | "Stats" | "Notes" | "Prompter";
+const LEFT_TABS: Tab[] = ["Home", "Assistant", "Stats"];
 const RIGHT_TABS: Tab[] = ["Notes", "Prompter"];
 
 type VoicePhase = "idle" | "listening" | "thinking" | "speaking";
@@ -488,7 +488,7 @@ export function NotchDemo() {
                     </div>
                   )}
 
-                  {tab === "History" && <HistoryTab history={history} />}
+                  {tab === "Assistant" && <AssistantTab history={history} />}
                   {tab === "Stats" && <StatsTab stats={stats} show={showStats} onShow={() => setShowStats((s) => !s)} accent={T.accent} />}
                   {tab === "Notes" && <NotesTab accent={T.accent} />}
                   {tab === "Prompter" && (
@@ -549,7 +549,7 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function TabButton({ t, active, accent, onClick }: { t: Tab; active: boolean; accent: string; onClick: () => void }) {
-  const icon = { Home: "grid", History: "history", Stats: "gauge", Notes: "note", Prompter: "lines" }[t];
+  const icon = { Home: "grid", Assistant: "mic", Stats: "gauge", Notes: "note", Prompter: "lines" }[t];
   return (
     <button
       type="button"
@@ -762,7 +762,7 @@ function AwakeCard({
   );
 }
 
-function HistoryTab({ history }: { history: { said: string; when: string }[] }) {
+function AssistantTab({ history }: { history: { said: string; when: string }[] }) {
   const clips = ["brew install xcodegen", "https://github.com/Vivek-Chaudhari30/my_majoor", "Meeting moved to Thursday 3pm", "#E2664B"];
   const [copied, setCopied] = useState<string | null>(null);
   return (

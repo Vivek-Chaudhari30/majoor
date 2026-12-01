@@ -443,7 +443,7 @@ const FEATURES: Feature[] = [
   { title: ["Live system", "stats"], body: "CPU, memory, GPU, network, disk and battery.", icon: bigIcon("M3 12h4l3-8 4 16 3-8h4") },
   { title: ["Under-camera", "teleprompter"], body: "Scripts scroll right below the lens.", icon: bigIcon("M4 6h16M4 10h16M4 14h10M4 18h7") },
   { title: ["Recording", "mode"], body: "Hidden from screen shares, with a take timer.", icon: bigIcon("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 6a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z") },
-  { title: ["Push-to-talk", "voice"], body: "Hold ⌃⌥, ask, and it gets done.", icon: bigIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3") },
+  { title: ["Push-to-talk", "voice"], body: "Hold ⌃⌥ (or a shortcut you pick), ask, and it gets done.", icon: bigIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3") },
   { title: ["Three", "themes"], body: "Graphite, Coral and Sky accents.", icon: bigIcon("M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1 3.7c.6.4.4 2.3-3 2.3ZM7.5 11.5h.01M10 7.5h.01M15 7.5h.01") },
   { title: ["Free &", "open source"], body: "MIT licensed. Only voice requests leave your Mac.", icon: bigIcon("M13 2 4 14h7l-1 8 9-12h-7l1-8Z"), circle: true },
 ];

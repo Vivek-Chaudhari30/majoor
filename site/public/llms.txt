@@ -13,7 +13,7 @@ Features:
 - Live system stats: CPU, memory, GPU, network, disk and battery
 - Under-camera teleprompter: any note scrolls in the notch, with optional voice pacing
 - Recording mode: hides the notch from screen shares and times your take
-- Push-to-talk voice: hold Ctrl+Option, speak, release. Uses your own OpenAI API key (Whisper + gpt-4o-mini); only voice requests are sent to OpenAI
+- Push-to-talk voice: hold Ctrl+Option (or another modifier-only shortcut chosen in Assistant → Settings), speak, release. Uses your own OpenAI API key (Whisper + gpt-4o-mini); only voice requests are sent to OpenAI
 - Three accent themes: Graphite, Coral and Sky
 
 Install: download the DMG from GitHub Releases and drag Majoor into Applications. The app is code-signed but not notarized yet, so open it the first time with right-click → Open. Onboarding asks for Microphone and Accessibility access.
