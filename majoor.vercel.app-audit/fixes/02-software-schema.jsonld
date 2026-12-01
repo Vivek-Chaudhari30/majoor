@@ -1,0 +1,21 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://majoor.vercel.app/#software",
+  "name": "Majoor",
+  "url": "https://majoor.vercel.app/",
+  "description": "A notch island for macOS with music controls, keep-awake, clipboard history, notes, timers, next meeting, live system stats and a teleprompter, plus a push-to-talk voice assistant on Ctrl+Option.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 14.0 or later",
+  "downloadUrl": "https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "author": { "@id": "https://majoor.vercel.app/#person" },
+  "sameAs": ["https://github.com/Vivek-Chaudhari30/my_majoor"]
+}

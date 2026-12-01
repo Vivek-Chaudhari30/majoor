@@ -1,0 +1,21 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://majoor.vercel.app/#website",
+      "url": "https://majoor.vercel.app/",
+      "name": "Majoor",
+      "description": "Majoor is the super notch for your Mac: free and open source.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://majoor.vercel.app/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://majoor.vercel.app/#person",
+      "name": "Vivek Chaudhari",
+      "url": "https://github.com/Vivek-Chaudhari30",
+      "sameAs": ["https://github.com/Vivek-Chaudhari30"]
+    }
+  ]
+}

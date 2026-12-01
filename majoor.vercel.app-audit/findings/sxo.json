@@ -1,0 +1,131 @@
+{
+ "sxo_gap_score": 48,
+ "breakdown": {
+  "page_type": 10,
+  "content_depth": 7,
+  "ux": 10,
+  "schema": 0,
+  "media": 7,
+  "authority": 7,
+  "freshness": 7
+ },
+ "mismatch": "MEDIUM",
+ "serp_consensus": "Mixed: App Store/GitHub/news-review/listicle; no single type >35%",
+ "personas": {
+  "macbook_owner": 68,
+  "developer_claude_code": 52,
+  "privacy_oss": 55,
+  "notchnook_comparer": 38
+ },
+ "question_signals": {
+  "source": "Question-mining fallback (live Google PAA box hidden in WebSearch)",
+  "questions": [
+   "Is there a free NotchNook alternative?",
+   "Does NotchNook work on Macs without a notch?",
+   "Is there an open-source Dynamic Island for Mac?",
+   "What macOS version is required?",
+   "Is it safe / does it need Accessibility permission?"
+  ]
+ },
+ "findings": [
+  {
+   "title": "No FAQ/comparison content: SERPs for alternative queries are comparison/listicle-led",
+   "severity": "HIGH",
+   "description": "Queries like 'free NotchNook alternative' return AlternativeTo, Product Hunt, App Store and listicles. The page has no comparison table, FAQ, or NotchNook/Boring Notch/Atoll mention, so it cannot capture comparison intent.",
+   "recommendation": "Add a 'Majoor vs NotchNook / Boring Notch / Atoll' table section (price, open source, voice, teleprompter) and a 6-8 question FAQ. Submit to AlternativeTo and Product Hunt.",
+   "effort": "M",
+   "surface": "site/homepage",
+   "verify_check": "Page contains 'NotchNook' and a comparison table plus FAQ; AlternativeTo listing exists"
+  },
+  {
+   "title": "Page-type mismatch (MEDIUM): product landing page vs mixed SERP of App Store pages, GitHub repos, news and reviews",
+   "severity": "MEDIUM",
+   "description": "SERP for 'mac notch app / dynamic island for mac' is mixed: App Store listings (about 4), GitHub (DynamicNotch), news/reviews (TechRadar, MacStories, iMore, T3), Product Hunt. A landing page fits the product-page share but there is no head-term wording; title says 'super notch' not 'Dynamic Island for Mac'.",
+   "recommendation": "Reword title/H1/meta to include 'Dynamic Island for Mac' and 'notch app', e.g. 'Majoor: free open-source notch app (Dynamic Island) for Mac'. Add a short intro sentence naming the terms.",
+   "effort": "S",
+   "surface": "site/layout metadata",
+   "verify_check": "Title and H1/intro contain 'notch app' and 'Dynamic Island'"
+  },
+  {
+   "title": "No structured data",
+   "severity": "HIGH",
+   "description": "Zero JSON-LD found. No SoftwareApplication schema, so no rich result eligibility for price/OS/rating.",
+   "recommendation": "Add SoftwareApplication JSON-LD (operatingSystem macOS 14+, offers price 0, downloadUrl, license MIT, softwareVersion) plus FAQPage after adding FAQ.",
+   "effort": "S",
+   "surface": "site/layout",
+   "verify_check": "Rich Results Test validates SoftwareApplication"
+  },
+  {
+   "title": "Missing canonical, Open Graph and Twitter tags",
+   "severity": "MEDIUM",
+   "description": "Parser found no canonical and no og tags; weak social/link previews and duplicate-URL risk.",
+   "recommendation": "Add canonical, og:title/description/image (1200x630), twitter:card in Next metadata.",
+   "effort": "S",
+   "surface": "site/layout metadata",
+   "verify_check": "View-source shows canonical and og:image"
+  },
+  {
+   "title": "Trust gap: notarization, unsigned-style install friction and permissions rationale",
+   "severity": "HIGH",
+   "description": "Install step says 'signed but not notarized yet' with right-click Open. Accessibility and Microphone are named but not explained (why Accessibility, what is never recorded). This is a top abandonment point for privacy-minded users.",
+   "recommendation": "Add a 'Permissions and privacy' section: why each permission, what leaves the Mac (only audio to OpenAI when you hold the key), screenshot of the Gatekeeper prompt. Notarize the build and drop the caveat.",
+   "effort": "M",
+   "surface": "site/homepage + release",
+   "verify_check": "Page has permissions section; spctl assess accepts the DMG"
+  },
+  {
+   "title": "Open-source proof is thin and above-the-fold lacks requirements",
+   "severity": "MEDIUM",
+   "description": "'MIT licensed' appears only in feature card/footer; GitHub link is nav text. Requirements (macOS 14+, Apple Silicon & Intel, 3.4 MB) appear only at page bottom. No stars count, license badge, changelog or privacy statement link.",
+   "recommendation": "Move 'Free - Open source (MIT) - macOS 14+ - 3.4 MB' under hero CTA; add GitHub stars badge and link to LICENSE and release notes.",
+   "effort": "S",
+   "surface": "site/hero",
+   "verify_check": "Hero shows requirements and GitHub badge"
+  },
+  {
+   "title": "Hero lacks a real product image/video; screenshots lazy-loaded below fold and thin alt coverage",
+   "severity": "MEDIUM",
+   "description": "Only 3 content screenshots (home, stats, pill), all loading=lazy; no demo video or GIF; two decorative images have empty alt. Competitors show video/App Store screenshots. Interactive demo is JS-only, invisible in no-JS render.",
+   "recommendation": "Add short autoplay muted demo video/poster in hero, eager-load first screenshot, add alt text to icon images, add a Claude Code agent-alerts screenshot.",
+   "effort": "M",
+   "surface": "site/hero",
+   "verify_check": "LCP image eager; hero has video; alts non-empty"
+  },
+  {
+   "title": "Claude Code / Codex agent alerts feature not mentioned on page",
+   "severity": "MEDIUM",
+   "description": "The app ships Agent Alerts (Done / Needs you), a differentiator for developers, but the page copy has no mention, so developer-persona queries ('claude code notification mac') cannot match.",
+   "recommendation": "Add a feature card and short section 'Know when Claude Code or Codex needs you' with screenshot and the hook-install transparency note (merges, backup).",
+   "effort": "M",
+   "surface": "site/homepage",
+   "verify_check": "Page contains 'Claude Code' section and image"
+  },
+  {
+   "title": "Voice cost/OpenAI dependency clarity",
+   "severity": "LOW",
+   "description": "'Uses your own OpenAI key, $0.05-$0.15/day' is good but sits low on page; 'Free' badge may mislead and 'Nothing leaves your Mac' conflicts with cloud voice.",
+   "recommendation": "Reconcile claim: 'Everything local except voice requests sent to OpenAI'. Mention voice is optional near hero.",
+   "effort": "S",
+   "surface": "site/copy",
+   "verify_check": "Claim reworded; voice marked optional"
+  },
+  {
+   "title": "Thin single-page content and no internal pages for long-tail queries",
+   "severity": "MEDIUM",
+   "description": "About 493 words, no internal links, one URL targeting all queries (notch music player, teleprompter, clipboard, keep awake).",
+   "recommendation": "Create 2-3 pages: /notch-music-player-mac, /mac-teleprompter-notch, /notchnook-alternative with unique copy; add sitemap entries.",
+   "effort": "L",
+   "surface": "site/new pages",
+   "verify_check": "Pages indexed in Search Console"
+  },
+  {
+   "title": "Freshness signals weak",
+   "severity": "LOW",
+   "description": "Version v1.5.1 visible but no dated changelog or 'updated' signal.",
+   "recommendation": "Link release notes and show release date next to version.",
+   "effort": "S",
+   "surface": "site/nav",
+   "verify_check": "Release date visible"
+  }
+ ]
+}

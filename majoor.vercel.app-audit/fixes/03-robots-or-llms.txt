@@ -1,0 +1,20 @@
+# ===== /robots.txt (draft; place at site/app/robots.ts or site/public/robots.txt) =====
+# Content-Signal is an IETF draft (facts checked 2026-09-23). ai-train is an owner decision; edit before shipping.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Uncomment only after /sitemap.xml exists (none exists today; add site/app/sitemap.ts):
+# Sitemap: https://majoor.vercel.app/sitemap.xml
+
+# ===== /llms.txt (optional; Lighthouse counts it, Google Search ignores it) =====
+# Majoor: the super notch for your Mac
+
+> Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do. Majoor is the super notch for your Mac: free and open source.
+
+## Pages
+
+- [Majoor home](https://majoor.vercel.app/): features, interactive notch demo, download
+- [Source code](https://github.com/Vivek-Chaudhari30/my_majoor): open-source repository and README
+- [Releases](https://github.com/Vivek-Chaudhari30/my_majoor/releases): latest macOS DMG and ZIP downloads
+- [Privacy](https://github.com/Vivek-Chaudhari30/my_majoor#privacy): privacy notes

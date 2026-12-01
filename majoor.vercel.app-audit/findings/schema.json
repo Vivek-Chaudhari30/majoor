@@ -1,0 +1,13 @@
+{
+  "score": 5,
+  "detected": {"json_ld": 0, "microdata": 0, "rdfa": 0},
+  "findings": [
+    {"title":"No structured data on homepage","severity":"high","description":"Zero JSON-LD, Microdata or RDFa blocks detected.","recommendation":"Embed SoftwareApplication JSON-LD (free, macOS 14+, MIT, GitHub repo) in app/page.tsx.","effort":"low","surface":"site/app/page.tsx","verify_check":"Rich Results Test / grep ld+json in rendered HTML shows SoftwareApplication"},
+    {"title":"No WebSite / Person entity","severity":"medium","description":"No entity graph linking site, author (Vivek Chaudhari, credited in footer) and GitHub.","recommendation":"Add WebSite + Person @graph from fixes/01-organization-schema.jsonld.","effort":"low","surface":"site/app/page.tsx","verify_check":"Schema validator shows WebSite and Person without errors"},
+    {"title":"No review/rating data for software rich result","severity":"info","description":"Google SoftwareApplication rich results require aggregateRating or review; none verifiable.","recommendation":"Do not fabricate. Add only real reviews later.","effort":"n/a","surface":"schema","verify_check":"No aggregateRating emitted unless sourced"},
+    {"title":"Avoid FAQPage and HowTo","severity":"info","description":"FAQ rich results retired May 2026; HowTo deprecated.","recommendation":"Do not add either.","effort":"n/a","surface":"schema","verify_check":"No FAQPage/HowTo types in output"}
+  ],
+  "what_works": ["Clean metadataBase, title and description in layout.tsx","Author and MIT license visibly stated on page, matching schema","GitHub repo and releases links present"],
+  "unconfirmed_facts": ["softwareVersion (1.5.0 in project.yml vs v1.4.0 latest release in README)","aggregateRating/reviews","image/logo absolute URL","direct .dmg downloadUrl"],
+  "fix_files": ["fixes/01-organization-schema.jsonld","fixes/02-software-schema.jsonld"]
+}

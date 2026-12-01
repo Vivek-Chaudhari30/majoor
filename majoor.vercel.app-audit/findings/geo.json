@@ -1,0 +1,45 @@
+{
+ "ai_readiness": 38,
+ "citability_score": 45,
+ "score_note": "Heuristic checklist only, not a predicted citation rate.",
+ "dimensions": {"citability":45,"structural_readability":50,"multi_modal":55,"authority_brand":15,"technical_accessibility":40},
+ "crawlers": {
+  "robots_txt": "404 (no rules; all crawlers implicitly allowed)",
+  "OAI-SearchBot": "allowed (implicit)", "Claude-SearchBot": "allowed (implicit)", "PerplexityBot": "allowed (implicit)",
+  "GPTBot/ClaudeBot/CCBot/Google-Extended/Applebot-Extended": "allowed (implicit; training/grounding only)",
+  "llms.txt": "missing (404)", "sitemap.xml": "missing (404)", "rsl": "missing", "json_ld": "none",
+  "ssr": "Server-rendered HTML (Next.js); ~3.5k chars text in raw HTML"
+ },
+ "assistant_visibility": {
+  "label": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Point-in-time; results vary by model, session, location.",
+  "checked": "2026-11-30", "recheck_date": "2026-12-30",
+  "queries": [
+   {"query":"Majoor Mac app notch","query_type":"brand","appeared":"No","domain_cited":"No","sources_cited":["apps.apple.com NotchNest","macrumors.com"],"factual_errors":"none"},
+   {"query":"Majoor notch island macOS open source","query_type":"brand","appeared":"No","domain_cited":"No","sources_cited":["github.com Atoll forks","producthunt.com notchisland/DynamicNotch","trendshift boring.notch"],"factual_errors":"none"},
+   {"query":"free open source notch app for Mac","query_type":"category","appeared":"No","domain_cited":"No","sources_cited":["github.com/monuk7735/mew-notch","sourceforge.net","korben.info boring.notch","alternativeto.net"],"factual_errors":"none"},
+   {"query":"Mac notch music timer teleprompter app","query_type":"use-case","appeared":"No","domain_cited":"No","sources_cited":["apps.apple.com CueNotch/NotchThings/NotchNest","github.com/f/textream"],"factual_errors":"none"},
+   {"query":"dynamic island for Mac free","query_type":"category","appeared":"No","domain_cited":"No","sources_cited":["techradar.com","producthunt.com","t3.com","alternativeto.net SuperIsland"],"factual_errors":"none"},
+   {"query":"\"Majoor\" Vivek-Chaudhari30 my_majoor","query_type":"brand","appeared":"No","domain_cited":"No","sources_cited":["unrelated GitHub/SlideShare profiles"],"factual_errors":"none"}
+  ],
+  "summary": "0/6 queries surfaced majoor.vercel.app or the GitHub repo (repo exists, 200, 2 stars)."
+ },
+ "offsite_entity": {
+  "matrix": [
+   {"platform":"GitHub repo","url":"https://github.com/Vivek-Chaudhari30/my_majoor","links_to_site":"Yes (homepage field)","name_match":"Partial (repo my_majoor)","facts_status":"Inconsistent","notes":"Description says 'menu-bar assistant' (app is notch-only, no menu bar icon); no license (license=null) despite site claiming open source; site links v1.5.1, README header says v1.4.0"},
+   {"platform":"Product Hunt","url":"none found","links_to_site":"n/a","name_match":"n/a","facts_status":"absent","notes":""},
+   {"platform":"Reddit / HN","url":"none found","links_to_site":"n/a","name_match":"n/a","facts_status":"absent","notes":""},
+   {"platform":"Wikipedia/Wikidata/YouTube/LinkedIn/X","url":"none found","links_to_site":"n/a","name_match":"n/a","facts_status":"absent","notes":"sameAs not declared"}
+  ],
+  "fact_contradictions": ["GitHub description 'menu-bar assistant' vs notch-only (LSUIElement, no menu bar icon)","'open source' on site vs no LICENSE file/GitHub license null","README latest release v1.4.0 vs site v1.5.1"],
+  "name_collisions": "Searches surfaced no 'Majoor' product; word is a surname/Arabic-Dutch name. Crowded notch-app category (boring.notch, Atoll, MewNotch, NotchNook, NotchNest, NotchThings, SuperIsland) dominates results."
+ },
+ "findings": [
+  {"title":"No license on repo despite 'free and open source' claims","severity":"high","description":"GitHub license is null and no LICENSE file exists locally. Without a license the code is legally all-rights-reserved; AI answers and users cannot verify 'open source'.","recommendation":"Add a LICENSE (e.g. MIT or GPL-3.0; owner's choice) and commit.","effort":"5 min","surface":"Codebase/CMS","verify_check":"GitHub API repos/Vivek-Chaudhari30/my_majoor license != null"},
+  {"title":"No Organization/SoftwareApplication JSON-LD","severity":"high","description":"Zero structured data; entity is undeclared.","recommendation":"Add SoftwareApplication (name, operatingSystem macOS 14+, offers price 0, downloadUrl, codeRepository, sameAs GitHub) JSON-LD; only verified facts.","effort":"30 min","surface":"Codebase/CMS","verify_check":"grep application/ld+json in homepage HTML"},
+  {"title":"Zero off-site entity footprint","severity":"high","description":"No Product Hunt, Reddit, HN, YouTube, or press mentions; 0/6 grounding queries surfaced the product.","recommendation":"Launch on Product Hunt, Show HN, r/macapps, demo video on YouTube; list on AlternativeTo and Awesome-notch lists.","effort":"1-2 days","surface":"Off-Site Accounts","verify_check":"Re-run 6 queries on 2026-12-30"},
+  {"title":"GitHub description/README inconsistent with site","severity":"medium","description":"Description says 'menu-bar assistant'; README shows v1.4.0 vs site v1.5.1.","recommendation":"Align description, topics (macos, notch, swift, dynamic-island), README version badge.","effort":"10 min","surface":"Off-Site Accounts","verify_check":"GitHub API description matches site meta"},
+  {"title":"Add robots.txt, sitemap.xml, llms.txt","severity":"medium","description":"All 404. Crawl access works implicitly but no sitemap/explicit AI bot policy. llms.txt has no Google ranking weight; keep it factual.","recommendation":"Add robots.txt allowing OAI-SearchBot, Claude-SearchBot, PerplexityBot with Sitemap line; sitemap.xml; optional factual llms.txt.","effort":"20 min","surface":"Codebase/CMS","verify_check":"curl -I each path returns 200"},
+  {"title":"Weak passage-level citability","severity":"medium","description":"Headings are marketing-style ('Hold. Talk. Done.'), split with <br/>; no FAQ or self-contained definition paragraph; no stated requirements/pricing/comparison in extractable prose.","recommendation":"Add a 40-60 word 'What is Majoor?' definition and a FAQ (Is it free? macOS version? Which Macs? Does voice need an API key? Open source license?) with verified answers; state differentiators vs boring.notch/NotchNook factually.","effort":"2 h","surface":"Codebase/CMS","verify_check":"H2 question headings present in HTML"}
+ ]
+}
