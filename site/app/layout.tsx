@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+const hand = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -29,9 +35,9 @@ export const metadata: Metadata = {
   },
 };
 
-// Runs before first paint: saved choice wins, else follow the system setting.
-// Server HTML ships with `dark` so no-JS visitors get the original look.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}`;
+// Runs before first paint. The warm paper look is the default; a saved
+// "dark" choice from the toggle wins.
+const THEME_SCRIPT = `try{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")==="dark")}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -41,7 +47,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${hand.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -50,7 +56,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
         />
       </head>
-      <body className="min-h-full bg-bg text-fg selection:bg-cyan-400/30">
+      <body className="min-h-full bg-bg text-fg selection:bg-mark">
         {children}
       </body>
     </html>
