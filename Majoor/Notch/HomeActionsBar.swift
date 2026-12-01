@@ -46,6 +46,8 @@ struct HomeActionsBar: View {
 
             Spacer(minLength: 6)
 
+            AlertsMenu()
+
             chip(recording.isOn ? "record.circle.fill" : "record.circle",
                  "Recording", active: recording.isOn,
                  help: "Recording Mode") { recording.toggle() }

@@ -53,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NowPlayingController.shared.start()
         ClipboardController.shared.start()
         CalendarController.shared.start()
+        NotchAlertSources.start()
         _ = KeepAwakeController.shared
         _ = NotesStore.shared
         AgentAlertsController.shared.start()

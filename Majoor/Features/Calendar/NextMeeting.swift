@@ -9,6 +9,8 @@ struct NextMeeting: Equatable {
     var joinURL: URL?
     var calendarColor: NSColor?
     var isNow: Bool
+    /// Stable per occurrence (repeating events share an identifier).
+    var key: String = ""
 }
 
 @MainActor
@@ -19,6 +21,9 @@ final class CalendarController: ObservableObject {
 
     @Published private(set) var access: Access = .unknown
     @Published private(set) var next: NextMeeting?
+    /// The next event that hasn't started yet (`next` can be one in progress).
+    /// Drives the "meeting starting soon" alert.
+    @Published private(set) var upcoming: NextMeeting?
     @Published private(set) var shortText: String = ""
 
     private let store = EKEventStore()
@@ -61,7 +66,12 @@ final class CalendarController: ObservableObject {
     }
 
     func join() {
-        guard let url = next?.joinURL else { return }
+        guard let next else { return }
+        join(next)
+    }
+
+    func join(_ meeting: NextMeeting) {
+        guard let url = meeting.joinURL else { return }
         NSWorkspace.shared.open(url)
     }
 
@@ -87,6 +97,7 @@ final class CalendarController: ObservableObject {
         updateAccess()
         guard access == .granted else {
             next = nil
+            upcoming = nil
             shortText = ""
             return
         }
@@ -104,18 +115,24 @@ final class CalendarController: ObservableObject {
             }
             .sorted { $0.startDate < $1.startDate }
 
-        if let ev = events.first {
-            let m = NextMeeting(
+        func meeting(_ ev: EKEvent) -> NextMeeting {
+            NextMeeting(
                 title: ev.title ?? "Event",
                 start: ev.startDate,
                 end: ev.endDate,
                 joinURL: Self.joinURL(for: ev),
                 calendarColor: ev.calendar?.color,
-                isNow: ev.startDate <= now)
+                isNow: ev.startDate <= now,
+                key: "\(ev.calendarItemIdentifier)@\(Int(ev.startDate.timeIntervalSince1970))")
+        }
+        if let ev = events.first {
+            let m = meeting(ev)
             if m != next { next = m }
         } else {
             next = nil
         }
+        let soon = events.first { $0.startDate > now }.map(meeting)
+        if soon != upcoming { upcoming = soon }
         shortText = Self.shortText(for: next, now: now)
     }
 

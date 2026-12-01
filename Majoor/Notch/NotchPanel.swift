@@ -64,6 +64,27 @@ final class NotchPanel: NSPanel {
                 self?.sharingType = (isOn && hide) ? .none : .readOnly
             }
             .store(in: &cancellables)
+
+        // A new alert drops out on the display the pointer is on.
+        NotchAlertCenter.shared.$current
+            .map { $0?.id }
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] id in
+                MainActor.assumeIsolated {
+                    guard let self, id != nil, !NotchState.shared.isExpanded else { return }
+                    self.followPointerScreen()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func followPointerScreen() {
+        let mouse = NSEvent.mouseLocation
+        if let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }),
+           screen != currentScreen {
+            place(on: screen)
+        }
     }
 
     /// Key only while expanded, so text fields (Notes, search) can take typing.
@@ -138,12 +159,15 @@ final class NotchPanel: NSPanel {
         RunLoop.main.add(t, forMode: .common)
         tracker = t
 
+        // Global monitor: only clicks that went to another app, i.e. outside.
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, NotchState.shared.isExpanded else { return }
-                if !self.islandRect(margin: 0).contains(NSEvent.mouseLocation) {
-                    self.collapse(returnFocus: false)
-                }
+                guard let self else { return }
+                let outside = !self.islandRect(margin: 0).contains(NSEvent.mouseLocation)
+                guard outside else { return }
+                // Non-critical alerts go away on an outside click.
+                NotchAlertCenter.shared.outsideClick()
+                if NotchState.shared.isExpanded { self.collapse(returnFocus: false) }
             }
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -232,8 +256,9 @@ final class NotchPanel: NSPanel {
 
         // While the prompter is up it stays put under the camera: no hover
         // expansion, no screen hopping; it just takes clicks on its controls.
-        // Same for a reminder banner: its buttons take clicks directly.
-        if AgentAlertsController.shared.bannerRequest != nil && TodosStore.shared.alerting == nil && !state.isExpanded {
+        // Same for an alert (NotchAlertCenter): its buttons take clicks directly.
+        let alerts = NotchAlertCenter.shared
+        if AgentAlertsController.shared.bannerRequest != nil && alerts.current == nil && !state.isExpanded {
             // Agent drop-down: its buttons take clicks directly; hovering the
             // notch band itself still opens the island as usual.
             let inside = islandRect(margin: 4).contains(mouse)
@@ -252,7 +277,18 @@ final class NotchPanel: NSPanel {
             outsideSince = nil
             return
         }
-        if (PrompterController.shared.isActive || TodosStore.shared.alerting != nil) && !state.isExpanded {
+        if alerts.current != nil && !state.isExpanded {
+            let inside = islandRect(margin: 4).contains(mouse)
+            if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
+            // Hovering holds the alert's timeout; it follows the pointer's display.
+            alerts.setHovering(inside)
+            if !inside, !PrompterController.shared.isActive { followPointerScreen() }
+            hoverSince = nil
+            outsideSince = nil
+            return
+        }
+        alerts.setHovering(false)
+        if PrompterController.shared.isActive && !state.isExpanded {
             let inside = islandRect(margin: 4).contains(mouse)
             if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
             hoverSince = nil

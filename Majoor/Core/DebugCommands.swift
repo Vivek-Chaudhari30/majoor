@@ -158,6 +158,21 @@ enum DebugCommands {
         case "shelf.quicklook": ShelfQuickLook.shared.toggle(ShelfStore.shared.items(ShelfStore.shared.selection))
         case "shelf.airdrop": ShelfStore.shared.airDrop(ShelfStore.shared.items(ShelfStore.shared.selection))
         case "shelf.clear": ShelfStore.shared.clear()
+        case "alerts.test": NotchAlertDebug.fire(arg)   // meeting|airpods|charging|unplugged|lowbattery|lowbattery10|download|timer|reminder|queue
+        case "alerts.dismiss": NotchAlertCenter.shared.dismiss()
+        case "alerts.outside": NotchAlertCenter.shared.outsideClick()
+        case "alerts.action":   // index of the button on the current alert
+            if let a = NotchAlertCenter.shared.current, let i = Int(arg), a.actions.indices.contains(i) {
+                NotchAlertCenter.shared.perform(a.actions[i], on: a.id)
+            }
+        case "alerts.focus": FocusStatus.override = arg == "on" ? true : arg == "off" ? false : nil
+        case "alerts.lead": NotchAlertSettings.shared.meetingLeadMinutes = Int(arg) ?? 1
+        case "alerts.enable":   // <kind>=on|off
+            let kv = arg.split(separator: "=").map(String.init)
+            if kv.count == 2, let k = NotchAlertKind(rawValue: kv[0]) { NotchAlertSettings.shared.setEnabled(k, kv[1] == "on") }
+        case "alerts.sound":    // <kind>=on|off
+            let kv = arg.split(separator: "=").map(String.init)
+            if kv.count == 2, let k = NotchAlertKind(rawValue: kv[0]) { NotchAlertSettings.shared.setSound(k, kv[1] == "on") }
         case "state": break
         default: Log.warn("DEBUG unknown command: \(raw)")
         }
@@ -192,7 +207,9 @@ enum DebugCommands {
             "clips=\(ClipboardController.shared.items.count) notes=\(NotesStore.shared.notes.count) agents=\(AgentAlertsController.shared.sessions.count)",
             "todos open=\(TodosStore.shared.open.count) done=\(TodosStore.shared.finished.count) alerting=\(TodosStore.shared.alerting?.title ?? "-") next=\(TodosStore.shared.nextReminder?.remindAt.map { String(Int($0.timeIntervalSinceNow)) + "s" } ?? "-")",
         ]
-        for line in lines + [ShelfStore.shared.debugSummary] { Log.info("STATE " + line) }
+        let al = NotchAlertCenter.shared
+        let alertLine = "alerts current=\(al.current.map { "\($0.kind.rawValue)[\($0.id)] \"\($0.title)\" \($0.subtitle ?? "")" } ?? "-") queued=\(al.queue.map(\.kind.rawValue)) hover=\(al.isHovering) focus=\(FocusStatus.isOn) lead=\(NotchAlertSettings.shared.meetingLeadMinutes) upcoming=\(c.upcoming.map { "\($0.title) in \(Int($0.start.timeIntervalSinceNow))s" } ?? "none") power=\(PowerAlerts.read().map { "\($0.percent)% ac=\($0.onAC) charging=\($0.charging) full=\($0.toFull ?? -1)" } ?? "none")"
+        for line in lines + [ShelfStore.shared.debugSummary, alertLine] { Log.info("STATE " + line) }
     }
 }
 #endif

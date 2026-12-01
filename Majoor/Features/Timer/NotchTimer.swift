@@ -136,8 +136,8 @@ final class TimerController: ObservableObject {
     }
 
     private func phaseEnded() {
-        NSSound(named: "Glass")?.play()
         flashFinished()
+        postDoneAlert()
         Log.info("Timer phase ended: \(kind)")
         switch kind {
         case .countdown:
@@ -160,6 +160,31 @@ final class TimerController: ObservableObject {
         isActive = false
         remaining = 0
         total = 0
+    }
+
+    /// "Time's up" drops out of the notch (sound "Glass", gone after 6 s).
+    private func postDoneAlert() {
+        let title: String, subtitle: String?
+        switch kind {
+        case .countdown:
+            title = label.map { "\($0.prefix(1).uppercased() + $0.dropFirst()) is done" } ?? "Time's up"
+            subtitle = total > 0 ? "\(Self.minutesText(total)) timer" : nil
+        case .pomodoroFocus:
+            let longBreak = pomodoroRound % 4 == 0
+            title = "Focus done"
+            subtitle = "Take a \(Int(longBreak ? 15 : pomodoroRestMinutes)) min break"
+        case .pomodoroBreak:
+            title = "Break's over"
+            subtitle = "Back to focus · \(Int(pomodoroFocusMinutes)) min"
+        }
+        NotchAlertCenter.shared.post(NotchAlert(
+            id: "timer", kind: .timer, symbol: "timer", tint: NotchAlertTint.done,
+            title: title, subtitle: subtitle, duration: 6))
+    }
+
+    private static func minutesText(_ seconds: TimeInterval) -> String {
+        let m = Int((seconds / 60).rounded())
+        return m >= 60 ? "\(m / 60)h\(m % 60 > 0 ? " \(m % 60)m" : "")" : "\(max(1, m)) min"
     }
 
     private func flashFinished() {
