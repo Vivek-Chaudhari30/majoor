@@ -48,6 +48,11 @@ enum Speaker {
     private static var generation = 0
     private static var player: AVAudioPlayer?
     private static let synth = AVSpeechSynthesizer()
+    /// Lives as long as `synth`. TextToSpeech delivers didCancel
+    /// asynchronously after stopSpeaking(), so a delegate freed in stop()
+    /// crashed (EXC_BAD_ACCESS in objc_retain) when you switched from the Mac
+    /// voice to OpenAI mid-sentence or pressed push-to-talk during a reply.
+    private static let synthDelegate = SynthDelegate()
     private static var finisher: Finisher?
 
     /// Speak the given text and resume only after the speech finishes
@@ -150,7 +155,8 @@ enum Speaker {
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             let f = Finisher(cont)
             finisher = f
-            synth.delegate = f
+            synthDelegate.track(utterance, f)
+            synth.delegate = synthDelegate
             synth.speak(utterance)
         }
     }
@@ -177,8 +183,31 @@ enum Speaker {
     }()
 }
 
+/// The synthesizer's one delegate. Finishes only the utterance it was given,
+/// so a late didCancel for a stopped utterance can't end the next one.
+private final class SynthDelegate: NSObject, AVSpeechSynthesizerDelegate {
+    private let lock = NSLock()
+    private var utterance: AVSpeechUtterance?
+    private var finisher: Finisher?
+
+    func track(_ u: AVSpeechUtterance, _ f: Finisher) {
+        lock.lock(); utterance = u; finisher = f; lock.unlock()
+    }
+
+    private func done(_ u: AVSpeechUtterance) {
+        lock.lock()
+        let f = u === utterance ? finisher : nil
+        if f != nil { utterance = nil; finisher = nil }
+        lock.unlock()
+        f?.finish()
+    }
+
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { done(u) }
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { done(u) }
+}
+
 /// Resumes a speak() continuation exactly once: on finish, error, or stop().
-private final class Finisher: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
+private final class Finisher: NSObject, AVAudioPlayerDelegate {
     private var cont: CheckedContinuation<Void, Never>?
     private let lock = NSLock()
 
@@ -191,8 +220,6 @@ private final class Finisher: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesiz
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { finish() }
     func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) { finish() }
-    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { finish() }
-    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { finish() }
 }
 
 /// On-disk clip cache: ~/Library/Caches/Majoor/tts/<sha256>.mp3.
