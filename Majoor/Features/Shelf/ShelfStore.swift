@@ -203,14 +203,28 @@ final class ShelfStore: ObservableObject {
     /// image data, web links, text. Returns false if nothing usable.
     @discardableResult
     func ingest(_ pb: NSPasteboard) -> Bool {
+        #if DEBUG
+        Log.info("Shelf: drop types \((pb.types ?? []).map(\.rawValue).joined(separator: ", "))")
+        #endif
         if let urls = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
            !urls.isEmpty {
             urls.forEach(addFile)
             return true
         }
+        let webURL = (pb.readObjects(forClasses: [NSURL.self]) as? [URL])?
+            .first { ["http", "https"].contains($0.scheme?.lowercased() ?? "") }
         if let promises = pb.readObjects(forClasses: [NSFilePromiseReceiver.self]) as? [NSFilePromiseReceiver],
            !promises.isEmpty {
-            promises.forEach(receive)
+            // Browsers offer a .webloc promise for links: keep those as links.
+            let types = promises.flatMap(\.fileTypes)
+            let onlyLocations = !types.isEmpty && types.allSatisfy {
+                UTType($0)?.conforms(to: .internetLocation) ?? $0.contains("internet-location")
+            }
+            if onlyLocations, let webURL {
+                addLink(webURL, from: pb)
+            } else {
+                promises.forEach(receive)
+            }
             return true
         }
         if let image = imageData(from: pb) {
@@ -218,11 +232,8 @@ final class ShelfStore: ObservableObject {
             storeData(image.data, named: name)
             return true
         }
-        if let urls = pb.readObjects(forClasses: [NSURL.self]) as? [URL],
-           let url = urls.first(where: { ["http", "https"].contains($0.scheme?.lowercased() ?? "") }) {
-            var item = ShelfItem(kind: .link, name: linkTitle(pb, url: url))
-            item.url = url.absoluteString
-            insert(item)
+        if let webURL {
+            addLink(webURL, from: pb)
             return true
         }
         if let string = pb.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines), !string.isEmpty {
@@ -240,6 +251,16 @@ final class ShelfStore: ObservableObject {
             return true
         }
         return false
+    }
+
+    private func addLink(_ url: URL, from pb: NSPasteboard) {
+        if let existing = items.first(where: { $0.kind == .link && $0.url == url.absoluteString }) {
+            bump(existing.id)
+            return
+        }
+        var item = ShelfItem(kind: .link, name: linkTitle(pb, url: url))
+        item.url = url.absoluteString
+        insert(item)
     }
 
     private func addFile(_ url: URL) {

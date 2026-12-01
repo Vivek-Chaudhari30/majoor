@@ -27,6 +27,7 @@ struct ShelfTabView: View {
                 }
             }
             .frame(maxWidth: .infinity)
+            .opacity(store.dropActive ? 0 : 1)
             .overlay { if store.dropActive { dropZone } }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -34,7 +35,10 @@ struct ShelfTabView: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
         .animation(.easeInOut(duration: 0.15), value: store.dropActive)
         .animation(.easeInOut(duration: 0.12), value: store.dropTargeted)
-        .onChange(of: rec.isOn) { _, on in if !on { store.revealWhileRecording = false } }
+        .onChange(of: rec.isOn) { _, on in
+            // Nothing hidden stays selected (keyboard shortcuts act on it).
+            if on { store.selection = [] } else { store.revealWhileRecording = false }
+        }
     }
 
     // MARK: Header
@@ -70,7 +74,7 @@ struct ShelfTabView: View {
     private var summary: String {
         let n = store.items.count
         guard n > 0 else { return "" }
-        if !store.selection.isEmpty { return "\(store.selection.count) of \(n) selected" }
+        if !store.selection.isEmpty && !hidden { return "\(store.selection.count) of \(n) selected" }
         return n == 1 ? "1 item" : "\(n) items"
     }
 
@@ -191,7 +195,7 @@ struct ShelfTabView: View {
     private var dropZone: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.black.opacity(0.85))
+                .fill(Color(white: 0.07))
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(theme.accent.opacity(store.dropTargeted ? 0.22 : 0.08))
             RoundedRectangle(cornerRadius: 12, style: .continuous)
