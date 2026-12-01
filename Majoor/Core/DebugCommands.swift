@@ -10,6 +10,8 @@ enum DebugCommands {
     private static weak var panel: NSPanel?
     /// Keeps the island open without hovering (for screenshots).
     static var holdOpen = false
+    /// Push-to-talk releases stop the recording but send nothing (tests).
+    static var dryRun = ProcessInfo.processInfo.environment["MAJOOR_DRYRUN"] == "1"
     private static var observer: NSObjectProtocol?
 
     static func install(panel: NSPanel) {
@@ -25,6 +27,14 @@ enum DebugCommands {
     }
 
     private static func run(_ raw: String) {
+        // "@<pid> <command>" targets one build when several debug builds run
+        // at once (they share this notification). Older builds ignore it.
+        var raw = raw
+        if raw.hasPrefix("@") {
+            let pieces = raw.dropFirst().split(separator: " ", maxSplits: 1).map(String.init)
+            guard pieces.count == 2, Int32(pieces[0]) == ProcessInfo.processInfo.processIdentifier else { return }
+            raw = pieces[1]
+        }
         let parts = raw.split(separator: ":", maxSplits: 1).map(String.init)
         let cmd = parts.first ?? ""
         let arg = parts.count > 1 ? parts[1] : ""
@@ -79,7 +89,7 @@ enum DebugCommands {
         case "timer.cancel": TimerController.shared.cancel()
         case "notch.expand": NotchState.shared.isExpanded = true
         case "notch.collapse": NotchState.shared.isExpanded = false
-        case "tab": if let t = NotchState.Tab(rawValue: arg) { NotchState.shared.tab = t }
+        case "tab": NotchState.shared.tab = NotchState.Tab(stored: arg)   // old names (Recents, History) map to Assistant
         case "notch.hold": holdOpen = (arg == "on")
         case "theme": if let t = NotchTheme(rawValue: arg) { UserDefaults.standard.set(t.rawValue, forKey: NotchTheme.storageKey) }
         case "onboarding.show": AppActions.shared.showOnboarding()
@@ -119,7 +129,7 @@ enum DebugCommands {
         case "tts.engine": UserDefaults.standard.set(arg, forKey: Speaker.engineKey)   // openai | system
         case "tts.voice": UserDefaults.standard.set(arg, forKey: Speaker.voiceKey)
         case "tts.clearcache": TTSCache.clear()
-        case "tts.choose": Speaker.choose(openAIVoice: arg == "mac" ? nil : arg)   // what the Recents voice picker does
+        case "tts.choose": Speaker.choose(openAIVoice: arg == "mac" ? nil : arg)   // what the voice picker does (Voice card, Assistant → Settings)
         case "tool":
             // tool:timer {"action":"start","minutes":25,"label":null}
             // Runs one voice tool directly (no model) and logs its result.
@@ -173,6 +183,47 @@ enum DebugCommands {
         case "alerts.sound":    // <kind>=on|off
             let kv = arg.split(separator: "=").map(String.init)
             if kv.count == 2, let k = NotchAlertKind(rawValue: kv[0]) { NotchAlertSettings.shared.setSound(k, kv[1] == "on") }
+        case "hotkey.set":   // preset id (ctrl-option, right-command, fn…) or keys (control+shift, rightOption)
+            if let p = PushToTalkShortcut.presets.first(where: { $0.id == arg }) {
+                PushToTalkSettings.shared.shortcut = p.shortcut
+            } else if let s = PushToTalkShortcut(storageValue: arg) {
+                PushToTalkSettings.shared.shortcut = s
+            } else {
+                Log.warn("DEBUG hotkey.set: unknown or rejected shortcut \(arg)")
+            }
+        case "hotkey.flags":   // simulate the modifiers that are down: "leftControl+leftOption", "" = none
+            HotkeyMonitor.shared.flagsChanged(modifiers(arg.split(separator: "+").map(String.init)))
+        case "hotkey.status":   // noperm | failed | running (display only; the tap keeps running)
+            HotkeyMonitor.shared.debugShowStatus(arg == "noperm" ? .noPermission : arg == "failed" ? .failed : .running)
+        case "hotkey.dryrun": dryRun = (arg == "on")
+        case "hotkey.trace": HotkeyMonitor.shared.trace = (arg == "on")   // log every tap event
+        case "hotkey.key": HotkeyMonitor.shared.otherKeyPressed()   // a non-modifier key went down
+        case "hotkey.sim":
+            // Timed sequence run in-app, so the timing is exact:
+            // "+leftControl,+leftOption,wait:0.05,key,-leftOption,-leftControl"
+            var down: PhysicalModifiers = []
+            var at: TimeInterval = 0
+            for step in arg.split(separator: ",").map(String.init) {
+                if step.hasPrefix("wait:") { at += Double(step.dropFirst(5)) ?? 0; continue }
+                if step == "key" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + at) {
+                        MainActor.assumeIsolated { HotkeyMonitor.shared.otherKeyPressed() }
+                    }
+                    continue
+                }
+                let key = modifiers([String(step.dropFirst())])
+                if step.hasPrefix("+") { down.formUnion(key) } else { down.subtract(key) }
+                let snapshot = down
+                DispatchQueue.main.asyncAfter(deadline: .now() + at) {
+                    MainActor.assumeIsolated { HotkeyMonitor.shared.flagsChanged(snapshot) }
+                }
+            }
+        case "hotkey.record":   // what Settings → Record does
+            PushToTalkSettings.shared.record { message in
+                Log.info("DEBUG hotkey.record → \(message ?? "ok") shortcut=\(PushToTalkSettings.shared.shortcut.storageValue)")
+            }
+        case "hotkey.test": if arg == "off" { HotkeyMonitor.shared.endTest() } else { HotkeyMonitor.shared.startTest() }
+        case "assistant.section": UserDefaults.standard.set(arg, forKey: AssistantTabView.sectionKey)   // voice | clipboard | settings
         case "state": break
         default: Log.warn("DEBUG unknown command: \(raw)")
         }
@@ -180,6 +231,15 @@ enum DebugCommands {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             MainActor.assumeIsolated { logState() }
         }
+    }
+
+    /// "leftControl", "rightOption", "fn"… → the physical keys.
+    private static func modifiers(_ names: [String]) -> PhysicalModifiers {
+        let all: [String: PhysicalModifiers] = [
+            "leftControl": .leftControl, "rightControl": .rightControl, "leftOption": .leftOption,
+            "rightOption": .rightOption, "leftShift": .leftShift, "rightShift": .rightShift,
+            "leftCommand": .leftCommand, "rightCommand": .rightCommand, "fn": .fn]
+        return names.reduce(into: []) { $0.formUnion(all[$1] ?? []) }
     }
 
     private static func logState() {
@@ -209,7 +269,9 @@ enum DebugCommands {
         ]
         let al = NotchAlertCenter.shared
         let alertLine = "alerts current=\(al.current.map { "\($0.kind.rawValue)[\($0.id)] \"\($0.title)\" \($0.subtitle ?? "")" } ?? "-") queued=\(al.queue.map(\.kind.rawValue)) hover=\(al.isHovering) focus=\(FocusStatus.isOn) lead=\(NotchAlertSettings.shared.meetingLeadMinutes) upcoming=\(c.upcoming.map { "\($0.title) in \(Int($0.start.timeIntervalSinceNow))s" } ?? "none") power=\(PowerAlerts.read().map { "\($0.percent)% ac=\($0.onAC) charging=\($0.charging) full=\($0.toFull ?? -1)" } ?? "none")"
-        for line in lines + [ShelfStore.shared.debugSummary, alertLine] { Log.info("STATE " + line) }
+        let h = HotkeyMonitor.shared
+        let hotkeyLine = "hotkey status=\(h.status) shortcut=\(h.shortcut.storageValue) (\(h.shortcut.symbols)) settings=\(PushToTalkSettings.shared.shortcut.storageValue) held=\(h.chordHeld) test=\(h.test.map { "\($0)" } ?? "-") capture=\(h.capture.map { "\($0)" } ?? "-") warnings=\(ShortcutConflicts.warnings(for: h.shortcut).count) section=\(UserDefaults.standard.string(forKey: AssistantTabView.sectionKey) ?? "-")"
+        for line in lines + [ShelfStore.shared.debugSummary, alertLine, hotkeyLine] { Log.info("STATE " + line) }
     }
 }
 #endif

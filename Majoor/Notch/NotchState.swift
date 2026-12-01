@@ -8,18 +8,29 @@ final class NotchState: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
         case home = "Home"
         case shelf = "Shelf"
-        case recents = "Recents"
+        case assistant = "Assistant"
         case agents = "Agents"
         case notes = "Notes"
         case prompter = "Prompter"
         case stats = "Stats"
         var id: String { rawValue }
 
+        /// Reads a stored or typed tab name, including names from older
+        /// builds: the Assistant tab was "History", then "Recents". Anything
+        /// unknown falls back to Home so nobody lands on a missing tab.
+        init(stored raw: String) {
+            if let tab = Tab(rawValue: raw) { self = tab; return }
+            switch raw.lowercased() {
+            case "history", "recents", "assistant", "voice", "clipboard": self = .assistant
+            default: self = Tab.allCases.first { $0.rawValue.lowercased() == raw.lowercased() } ?? .home
+            }
+        }
+
         var symbol: String {
             switch self {
             case .home: return "square.grid.2x2"
             case .shelf: return "tray.full"
-            case .recents: return "clock.arrow.circlepath"
+            case .assistant: return "person.wave.2"
             case .agents: return "sparkles"
             case .notes: return "note.text"
             case .prompter: return "text.alignleft"

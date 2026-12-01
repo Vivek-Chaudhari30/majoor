@@ -3,8 +3,8 @@ import SwiftUI
 /// The notch island. Collapsed: a black band that hugs the hardware notch with
 /// a "wing" on each side (now playing on the left; recording / timer /
 /// keep-awake on the right; voice status overrides both). The next meeting
-/// only appears in the expanded Home tab. Expanded: tabs for
-/// Home, Clipboard and Notes.
+/// only appears in the expanded Home tab. Expanded: the Home, Shelf,
+/// Assistant, Stats, Agents, Notes and Prompter tabs.
 struct NotchView: View {
     @ObservedObject private var notch = NotchState.shared
     @ObservedObject private var app = AppState.shared
@@ -285,15 +285,9 @@ struct NotchView: View {
                 HomeActionsBar()
                     .padding(.horizontal, 4)
             }
-        case .recents:
-            // Voice requests (⌃⌥) on the left, clipboard on the right.
-            HStack(alignment: .top, spacing: 12) {
-                card { VoiceHistoryView().frame(maxHeight: .infinity, alignment: .top) }
-                    .frame(width: 308)
-                card { ClipboardExpandedView().frame(maxHeight: .infinity, alignment: .top) }
-                    .frame(width: 308)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+        case .assistant:
+            // Voice requests, clipboard history and settings.
+            AssistantTabView()
         case .notes:
             // Both cards share the taller one's height.
             HStack(alignment: .top, spacing: 12) {

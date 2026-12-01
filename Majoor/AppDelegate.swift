@@ -109,6 +109,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
             Log.info("Recording saved → \(url.path)")
+            #if DEBUG
+            if DebugCommands.dryRun {
+                // Hotkey + recorder for real, no request (tests).
+                Log.info("DRYRUN: request not sent.")
+                try? FileManager.default.removeItem(at: url)
+                Task { @MainActor in self.returnToIdle() }
+                return
+            }
+            #endif
             self.runPipeline(url: url)
         }
         hotkey.onCancelled = { [weak self] in
