@@ -5,7 +5,7 @@ Cadence: solo maintainer → **2 pieces / month** after launch, plus a changelog
 ## Phase 1 (weeks 1–4): foundation pages
 | Wk | Page | Target query | Notes |
 |---|---|---|---|
-| 1 | `/` rewrite (title, H1 support line, visible FAQ, trust fixes) | free open source notch app mac | Title from `fixes/04` |
+| 1 | `/` update: add **Agents** and **File shelf** sections (v1.6.0), fix the FAQ (shelf, transcribe/TTS) | free open source notch app mac | Title, FAQ and schema already shipped |
 | 2 | `/docs/install` | install majoor / notch app permissions | Gatekeeper + Accessibility re-grant |
 | 3 | `/privacy` | — (trust) | Local vs OpenAI, key storage |
 | 4 | `/changelog` (back-filled from GitHub releases) | majoor changelog | Freshness signal |
@@ -17,7 +17,7 @@ Cadence: solo maintainer → **2 pieces / month** after launch, plus a changelog
 | 6 | `/docs/claude-code-setup` | claude code hooks notification setup |
 | 7 | `/compare` hub | notchnook vs boring notch vs alcove |
 | 8 | `/compare/notchnook` | notchnook alternative free |
-| 9 | `/features/teleprompter` | notch teleprompter mac |
+| 9 | `/features/teleprompter` + `/features/file-shelf` | notch teleprompter mac · notch file shelf mac |
 | 10 | `/compare/boring-notch` | boring notch alternative |
 | 11 | Guide: "Get notified when Claude Code needs permission on Mac" | claude code needs permission alert |
 | 12 | `/docs/codex-setup` + guide "Codex CLI notification when done" | codex cli notification |
@@ -25,7 +25,7 @@ Cadence: solo maintainer → **2 pieces / month** after launch, plus a changelog
 ## Phase 3 (weeks 13–24): breadth
 | Month | Pieces |
 |---|---|
-| Mar 2027 | `/features/voice`; guide "Open apps by voice on Mac with a hold-to-talk key" |
+| Mar 2027 | `/features/voice`; guide "Open apps by voice on Mac with a hold-to-talk key"; `/features/notch-alerts` if released; guide "See your Claude Code usage limit without leaving your work" |
 | Apr 2027 | `/features/now-playing`; `/features/timer-notes` |
 | May 2027 | `/compare/alcove`; guide "Does a notch app work on Macs without a notch?" (after testing) |
 | Jun 2027 | Guide "Use a teleprompter in Zoom / Meet without the audience seeing it" (verify screen-share behaviour first); `/docs/troubleshooting` |

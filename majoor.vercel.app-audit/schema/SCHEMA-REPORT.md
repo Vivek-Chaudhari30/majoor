@@ -1,31 +1,25 @@
-# Schema report: majoor.vercel.app (2026-11-30)
+# Schema report: majoor.vercel.app (re-run 2026-12-01)
 
 ## Detection (live homepage)
-- JSON-LD: 0 blocks. Microdata: none. RDFa: none.
-- Open Graph and Twitter cards are present and complete (title, description, 1024×1024 image).
-- No `<link rel="canonical">` (Technical, not schema, but pairs with `@id`s below).
-
-The earlier audit's fixes (`fixes/01`, `fixes/02`) were never shipped.
+- JSON-LD: 1 block, a `@graph` of WebSite, Person, SoftwareApplication and FAQPage. It's in the server-rendered HTML.
+- Microdata / RDFa: none (fine, JSON-LD is preferred).
+- Canonical: `https://majoor.vercel.app` ✅ (new since the last run).
 
 ## Validation results
-| Schema | Type | Status | Issues |
-|---|---|---|---|
-| (none live) | n/a | ❌ | No structured data on the page |
-| fixes/02-software-schema.jsonld | SoftwareApplication | ⚠️ | Claims `license: MIT`, but the repo has no LICENSE file and GitHub reports no license. Removed in the new file. `availability: InStock` is a physical-goods value, so it's dropped. |
-| schema/generated-schema.json | WebSite + Person + SoftwareApplication (@graph) | ✅ | Valid JSON. Absolute URLs. Every fact checked against the repo and the live site. |
+| Entity | Status | Notes |
+|---|---|---|
+| WebSite `#website` | ✅ | Absolute URLs; `publisher` and `about` resolve to nodes in the graph |
+| Person `#person` | ✅ | |
+| SoftwareApplication `#software` | ✅ | `softwareVersion` 1.6.0 and the `.dmg` downloadUrl both come from the GitHub release. `license: MIT` is now true (LICENSE committed). All screenshot URLs return 200. |
+| FAQPage `#faq` | ⚠️ Info + one factual error | The answers match the visible FAQ. No Google rich result since May 7, 2026, so it does no harm but brings no SERP benefit. **The NotchNook answer says "NotchNook has a file shelf … which Majoor doesn't have," but the Shelf shipped in v1.6.0** (`Features/Shelf/`, a commit included in tag v1.6.0). |
 
 ## Recommendations
-1. **High: ship `schema/generated-schema.json`** in `site/app/page.tsx` as one `<script type="application/ld+json">` that is rendered on the server. Add `softwareVersion` from `release.tag_name` (minus the leading `v`) when the GitHub fetch succeeds. The live site shows v1.5.1. Leave it out when the fetch fails, because the current fallback is the string `"latest"`.
-2. **Medium: add a canonical URL**: `alternates: { canonical: "/" }` in `layout.tsx` metadata (`metadataBase` is already set).
-3. **Info: rich-result eligibility.** Google's software-app rich result needs `aggregateRating` or `review`, and Majoor has neither. Don't invent them. For now this markup adds entity clarity (the app, its author and the GitHub repo), not a star snippet.
-4. Don't add FAQPage (no Google rich result since May 2026) or HowTo (deprecated). The "Up and running in a minute" steps don't need markup.
+1. **High: fix the NotchNook answer** in `site/app/page.tsx:476`. That one string feeds both the visible FAQ and the JSON-LD, so a single edit fixes both. Check: the live page no longer contains "which Majoor doesn't have".
+2. **Medium: add the Shelf to the SoftwareApplication `description`** (and to the features grid if it isn't there yet), so the entity matches v1.6.0.
+3. **Info:** leave FAQPage as it is (removing it isn't needed). Don't add HowTo.
+4. **Info:** no `aggregateRating` or `review`, so no star snippet. That's expected; don't make ratings up.
 
-## How to tell it worked / failed
-- Rich Results Test on the live URL detects "Software App". It will warn about missing rating/review; that's expected. Schema.org validator: 0 errors.
-- Failure looks like this: the test finds nothing (the script isn't in the server HTML), or `softwareVersion` shows "latest".
-- Leading indicator: Search Console → Enhancements shows a Software App item within about 2 weeks of a recrawl.
-
-## TO CONFIRM (left out on purpose)
-- **License**: add `"license": "<url>"` only after a LICENSE file is committed. The site says "open source" but the repo has no license.
-- Ratings, reviews, download counts: none exist.
-- A square logo URL for the Person/app (`/icon.svg` exists, but Google prefers a raster logo, 112px or larger).
+## Verify
+- Rich Results Test → detects "Software App" (a warning about the missing rating is expected). Schema.org validator → 0 errors.
+- Failure looks like this: `softwareVersion` is missing after a deploy (the GitHub API fetch failed at build or revalidate time).
+- Leading indicator: Search Console → Enhancements → Software App item after a recrawl.

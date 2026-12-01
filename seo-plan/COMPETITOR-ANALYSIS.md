@@ -6,8 +6,8 @@ Source: WebSearch during the 2026-11-30 audit (`majoor.vercel.app-audit/findings
 
 | Product | Price (reported) | Strength | SEO assets observed | Majoor angle |
 |---|---|---|---|---|
-| NotchNook | Paid (~$25 lifetime or ~$3/mo) | File shelf, polish, works on non-notch Macs | Own domain, press coverage, many "best notch app" roundups | Free, open source, voice + agent alerts + teleprompter |
-| Boring Notch (boring.notch) | Free, OSS | Music-first, community | GitHub stars, own site, appears in OSS queries | Broader feature set (timer, notes, prompter, voice, agents) |
+| NotchNook | Paid (~$25 lifetime or ~$3/mo) | File shelf, polish, works on non-notch Macs | Own domain, press coverage, many "best notch app" roundups | Free, open source; **has a shelf too since v1.6.0** (plus AirDrop, auto-expiry); voice + agent alerts + teleprompter |
+| Boring Notch (boring.notch) | Free, OSS | Music-first, community, has a shelf | GitHub stars, own site, appears in OSS queries | Broader feature set (timer, notes, prompter, voice, agents, alerts). Majoor's shelf has a hard 1 GB / 100-item cap. Only claim Boring Notch's shelf grows without limit if you can link a public issue that shows it |
 | Alcove | Paid | Animation polish | Own domain, App Store-style presence | Free, OSS |
 | Atoll | Free/OSS (reported) | Dynamic-Island look | Ranks for brand and category queries | Different features |
 | MewNotch | Free/OSS (reported) | Lightweight | Appears for "free open source notch app" | Feature depth |
@@ -17,7 +17,7 @@ Source: WebSearch during the 2026-11-30 audit (`majoor.vercel.app-audit/findings
 
 | Wedge | Rivals | Gap |
 |---|---|---|
-| Claude Code / Codex alerts | Vibe Island, ClaudeNotch | Do one thing. Majoor bundles alerts with a full notch, answers permission prompts from the notch (opt-in), covers Codex too |
+| Claude Code / Codex alerts | Vibe Island, ClaudeNotch | Do one thing. Majoor bundles alerts with a full notch, answers permission prompts from the notch (on by default), shows Claude Code / Codex usage limits, covers Codex too |
 | Teleprompter | Notchie (paid), CueNotch, NotchPrompter (OSS) | Majoor's prompter is part of a free all-in-one |
 
 ## Where competitors win (and what to copy)

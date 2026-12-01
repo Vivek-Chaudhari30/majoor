@@ -7,6 +7,8 @@ Template: SaaS, trimmed for a free app (no /pricing, /customers, /solutions by i
 ├── /features                       Hub: all features, one section each, links to spokes
 │   ├── /features/agent-alerts      Claude Code & Codex alerts in the notch   ← wedge
 │   ├── /features/teleprompter      Notch teleprompter                         ← wedge
+│   ├── /features/file-shelf        Drop files/links/text on the notch, AirDrop, Quick Look, auto-expiry
+│   ├── /features/notch-alerts      AirPods, charging, downloads, meetings (publish with its release)
 │   ├── /features/voice             Hold ⌃⌥ voice assistant (and its privacy)
 │   ├── /features/now-playing       Music controls in the notch
 │   └── /features/timer-notes       Timer, notes, keep awake, next meeting (one page; each too thin alone)
@@ -18,6 +20,7 @@ Template: SaaS, trimmed for a free app (no /pricing, /customers, /solutions by i
 │   ├── /docs/install               Download, Gatekeeper, permissions (Mic, Accessibility)
 │   ├── /docs/claude-code-setup     Connect, what it writes to ~/.claude/settings.json, how to undo
 │   ├── /docs/codex-setup           ~/.codex/hooks.json
+│   ├── /docs/agent-usage-meter     Claude Code / Codex usage limits in the notch (opt-in statusline)
 │   ├── /docs/openai-key            Key setup, cost (~$0.05–0.15/day), what is sent
 │   └── /docs/troubleshooting       Hotkey not working (re-grant Accessibility), etc.
 ├── /guides                         Top-of-funnel how-tos (see CONTENT-CALENDAR.md)

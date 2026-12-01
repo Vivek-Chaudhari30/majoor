@@ -21,9 +21,9 @@ const geistMono = Geist_Mono({
 const SITE_URL = "https://majoor.vercel.app";
 const TITLE = "Majoor: Free MacBook Notch App with Music, Timers & Voice";
 const DESCRIPTION =
-  "Free, open-source MacBook notch app for macOS 14+: now playing, clipboard history, timers and Pomodoro, notes, next meeting, a teleprompter and push-to-talk voice (hold Ctrl+Option).";
+  "Free, open-source notch app for macOS 14+: music, a file shelf, Claude Code and Codex alerts, timers, notes, a teleprompter and push-to-talk voice.";
 const SHORT_DESCRIPTION =
-  "Music, timers, notes and a teleprompter up top. Hold ⌃⌥ and just tell it what to do. Free and MIT licensed.";
+  "Music, a file shelf, Claude Code alerts, timers and a teleprompter in your MacBook notch. Hold ⌃⌥ and tell it what to do. Free and MIT licensed.";
 
 // The social images come from the file conventions next to this file
 // (opengraph-image.png and twitter-image.png, 1200x630, with .alt.txt).
@@ -42,6 +42,8 @@ export const metadata: Metadata = {
     "dynamic island for Mac",
     "Mac teleprompter",
     "NotchNook alternative",
+    "Claude Code notifications Mac",
+    "notch file shelf",
   ],
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
