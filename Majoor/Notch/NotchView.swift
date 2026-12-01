@@ -79,18 +79,8 @@ struct NotchView: View {
         .frame(minWidth: notch.isExpanded ? nil
                : todos.alerting != nil ? ReminderBannerView.width + 20
                : agents.bannerRequest != nil ? AgentRequestBanner.width + 20 : nil)
-        .background(
-            // Opaque black always (it meets the hardware notch); when expanded a
-            // faint theme tint rises from the bottom edge on top of it.
-            ZStack {
-                islandShape.fill(Color.black)
-                if notch.isExpanded {
-                    islandShape.fill(LinearGradient(
-                        colors: [Color.clear, theme.tint.opacity(0.55)],
-                        startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom))
-                }
-            }
-        )
+        // Solid black only: no tint, no shadow, nothing drawn outside the island.
+        .background(islandShape.fill(Color.black))
         .overlay(
             UnevenRoundedRectangle(
                 bottomLeadingRadius: notch.isExpanded ? 24 : 12,
@@ -100,7 +90,6 @@ struct NotchView: View {
             .strokeBorder(Color(red: 0.35, green: 0.85, blue: 0.55),
                           lineWidth: timer.justFinished ? 2 : 0)
         )
-        .shadow(color: .black.opacity(notch.isExpanded ? 0.45 : 0), radius: 18, y: 8)
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: notch.isExpanded)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: app.phase)
         .animation(.easeInOut(duration: 0.25), value: timer.justFinished)

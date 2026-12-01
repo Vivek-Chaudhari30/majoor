@@ -4,8 +4,8 @@ import SwiftUI
 ///
 /// The collapsed notch always stays pure black so it blends with the hardware
 /// cutout; a theme only changes the accent (selected tab, active chips, the
-/// listening waveform, onboarding buttons) and a faint tint on the expanded
-/// panel. Status colours (recording red, timer-done green, warnings) never
+/// listening waveform, onboarding buttons). The notch island is plain black,
+/// expanded too. Status colours (recording red, timer-done green, warnings) never
 /// change with the theme.
 ///
 /// Swatches come from the Majoor palette set: Graphite (ink), Coral (accent)
