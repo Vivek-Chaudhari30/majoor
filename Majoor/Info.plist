@@ -25,7 +25,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Majoor listens to your voice while you hold Ctrl+Option so it can interpret your command.</string>
+	<string>Majoor listens to your voice while you hold the push-to-talk shortcut (Control + Option by default) so it can interpret your command.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Majoor shows and controls the song playing in Spotify or Music from the notch.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>

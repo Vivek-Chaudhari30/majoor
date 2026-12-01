@@ -90,6 +90,7 @@ private struct BackgroundGradient: View {
 
 private struct WelcomeStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -105,7 +106,7 @@ private struct WelcomeStep: View {
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
 
-            Text("A voice-first assistant for your Mac.\nHold ⌃⌥, speak, get things done.")
+            Text("A voice-first assistant for your Mac.\nHold \(ptt.shortcut.symbols), speak, get things done.")
                 .font(.system(size: 14, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.72))
                 .multilineTextAlignment(.center)
@@ -158,13 +159,14 @@ private extension View {
 
 private struct MicrophoneStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @State private var requested = false
 
     var body: some View {
         StepLayout(
             icon: "mic.fill",
             title: "Microphone access",
-            blurb: "Majoor records your voice while you hold ⌃⌥. The audio is sent to OpenAI for transcription and not stored on your Mac.",
+            blurb: "Majoor records your voice while you hold \(ptt.shortcut.symbols). The audio is sent to OpenAI for transcription and not stored on your Mac.",
             statusOK: state.micGranted,
             statusOKText: "Microphone granted",
             statusBadText: requested ? "Permission still missing — open System Settings → Privacy & Security → Microphone." : "Not granted yet",
@@ -193,20 +195,21 @@ private struct MicrophoneStep: View {
 
 private struct AccessibilityStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @State private var checkTick = 0
 
     var body: some View {
         StepLayout(
             icon: "command",
             title: "Accessibility access",
-            blurb: "The ⌃⌥ hotkey is global — Majoor uses CGEventTap to detect it, which requires Accessibility permission. Without this, the hotkey silently does nothing.",
+            blurb: "The \(ptt.shortcut.symbols) push-to-talk shortcut is global — Majoor uses CGEventTap to detect it, which requires Accessibility permission. Without this, the shortcut does nothing. You can change the shortcut later in the notch: Assistant → Settings.",
             statusOK: state.accessibilityGranted,
             statusOKText: "Accessibility granted",
             statusBadText: "Not granted yet — click below to open Settings.",
             actionLabel: state.accessibilityGranted ? "Granted ✓" : "Open System Settings",
             actionDisabled: state.accessibilityGranted,
             action: { openSettings() },
-            footnote: state.accessibilityGranted ? nil : "After enabling Majoor in the list, quit and relaunch Majoor for the change to take effect."
+            footnote: state.accessibilityGranted ? nil : "After enabling Majoor in the list, push-to-talk starts within a few seconds. If it doesn't, quit and relaunch Majoor."
         ) {
             NavRow(canContinue: state.accessibilityGranted)
         }
@@ -352,6 +355,7 @@ private struct APIKeyStep: View {
 
 private struct DemoStep: View {
     @EnvironmentObject var state: OnboardingState
+    @ObservedObject private var ptt = PushToTalkSettings.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     @Environment(\.colorScheme) private var scheme
     var onDone: () -> Void
@@ -370,7 +374,7 @@ private struct DemoStep: View {
 
             Text(state.hotkeyFiredOnce
                  ? "Got it. Now say something like \"open Safari\" or \"what's the capital of France\"."
-                 : "Hold Ctrl + Option, then release. Try it now.")
+                 : "Hold \(ptt.shortcut.name), then release. Try it now.")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.78))
                 .multilineTextAlignment(.center)
@@ -382,7 +386,7 @@ private struct DemoStep: View {
                 Circle()
                     .fill(state.hotkeyFiredOnce ? Color.green : Color.primary.opacity(0.5))
                     .frame(width: 9, height: 9)
-                Text(state.hotkeyFiredOnce ? "Hotkey detected ✓" : "Waiting for ⌃⌥…")
+                Text(state.hotkeyFiredOnce ? "Shortcut detected ✓" : "Waiting for \(ptt.shortcut.symbols)…")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(Color.primary.opacity(0.85))
             }

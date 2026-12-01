@@ -1,7 +1,22 @@
 import AppKit
+import ApplicationServices
 import CoreGraphics
 
-final class HotkeyMonitor {
+/// Push-to-talk: a CGEvent tap on `flagsChanged` + `keyDown` that watches for
+/// the chosen modifier-only chord (`PushToTalkSettings`, default ⌃⌥).
+///
+/// - Held = every key of the chord is down and no other modifier is.
+/// - Another key (or modifier) during the hold makes it someone else's
+///   shortcut: `onCancelled`, and nothing re-triggers until the chord is let go.
+/// - Holds shorter than `minimumHold` are taps: `onCancelled`.
+/// - The chord can change at any time; the tap stays as it is.
+///
+/// The tap's run-loop source is on the main run loop, so the callback runs on
+/// the main thread.
+@MainActor
+final class HotkeyMonitor: ObservableObject {
+    static let shared = HotkeyMonitor()
+
     var onPressed: (() -> Void)?
     var onReleased: (() -> Void)?
     /// The hold turned out not to be a voice request: another key joined the
@@ -12,17 +27,168 @@ final class HotkeyMonitor {
     /// Holds shorter than this are accidental taps, not requests.
     static let minimumHold: TimeInterval = 0.15
 
+    enum Status: Equatable {
+        case starting
+        case running
+        /// Accessibility isn't granted. Retried every 2 s without prompting.
+        case noPermission
+        /// Granted, but CGEvent.tapCreate still failed. Retried too.
+        case failed
+    }
+
+    @Published private(set) var status: Status = .starting
+    /// The chord is down right now (and not cancelled).
+    @Published private(set) var chordHeld = false
+
+    var shortcut: PushToTalkShortcut = PushToTalkSettings.stored {
+        didSet {
+            guard shortcut != oldValue else { return }
+            // A hold of the old chord in progress ends here, unused.
+            if isHeld && !isCancelled { finishCancelled() }
+            isHeld = false
+            isCancelled = false
+            chordHeld = false
+        }
+    }
+
+    // MARK: Test mode (Settings → "Test")
+
+    enum TestResult: Equatable {
+        case waiting
+        case holding
+        case ok(TimeInterval)
+        case tooShort
+        case cancelled
+    }
+
+    /// Non-nil while testing: holds light the indicator and report here
+    /// instead of starting a voice request.
+    @Published private(set) var test: TestResult?
+    private var testTimeout: DispatchWorkItem?
+
+    func startTest() {
+        cancelCapture()
+        test = .waiting
+        armTestTimeout()
+    }
+
+    func endTest() {
+        testTimeout?.cancel()
+        testTimeout = nil
+        test = nil
+    }
+
+    /// Test mode ends by itself 30 s after the last result.
+    private func armTestTimeout() {
+        testTimeout?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.test != .holding else { return }
+                self.test = nil
+            }
+        }
+        testTimeout = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: work)
+    }
+
+    // MARK: Capture mode (Settings → "Record")
+
+    enum CaptureState: Equatable {
+        case waiting
+        case holding(PhysicalModifiers)
+    }
+
+    enum CaptureError: Error, Equatable {
+        case notModifier, cancelled, timedOut, tapNotRunning
+    }
+
+    /// Non-nil while recording a new chord. Holds don't start voice requests.
+    @Published private(set) var capture: CaptureState?
+    private var capturePeak: PhysicalModifiers = []
+    private var captureDone: ((Result<PushToTalkShortcut, CaptureError>) -> Void)?
+    private var captureTimeout: DispatchWorkItem?
+
+    /// Records the next modifier-only chord: the widest set held before
+    /// everything is released. Esc or a letter key ends it unrecorded.
+    func startCapture(_ done: @escaping (Result<PushToTalkShortcut, CaptureError>) -> Void) {
+        endTest()
+        cancelCapture()
+        guard status == .running else { done(.failure(.tapNotRunning)); return }
+        if isHeld && !isCancelled { finishCancelled() }
+        isHeld = false
+        isCancelled = false
+        chordHeld = false
+        capturePeak = []
+        captureDone = done
+        capture = .waiting
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.finishCapture(.failure(.timedOut), stillDown: []) }
+        }
+        captureTimeout = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: work)
+    }
+
+    func cancelCapture() {
+        guard capture != nil else { return }
+        finishCapture(.failure(.cancelled), stillDown: capturePeak)
+    }
+
+    private func finishCapture(_ result: Result<PushToTalkShortcut, CaptureError>,
+                               stillDown: PhysicalModifiers) {
+        guard capture != nil else { return }
+        captureTimeout?.cancel()
+        captureTimeout = nil
+        capture = nil
+        capturePeak = []
+        // A chord still down from the capture must be let go before it counts.
+        isHeld = shortcut.requiredDown(in: stillDown)
+        isCancelled = isHeld
+        let done = captureDone
+        captureDone = nil
+        done?(result)
+    }
+
+    // MARK: Hold state
+
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var isHeld = false
-    /// Set when another key was pressed during the hold. Stays set until both
-    /// modifiers are released so the rest of that chord can't re-trigger.
+    /// Set when another key was pressed during the hold. Stays set until the
+    /// chord is released so the rest of that chord can't re-trigger.
     private var isCancelled = false
-    private var pressedAt = Date.distantPast
+    /// When the chord went down, in seconds since boot (the events' clock).
+    private var pressedAt: TimeInterval = 0
 
+    #if DEBUG
+    /// Logs every event the tap sees (debug command `hotkey.trace:on`).
+    var trace = false
+    #endif
+    private var retryTimer: Timer?
+    private var promptedOnce = false
+
+    private init() {}
+
+    // MARK: Start / stop
+
+    /// Creates the tap. Asks for Accessibility once; if it isn't granted (or
+    /// the tap can't be made) it retries quietly every 2 s, so granting it in
+    /// System Settings starts push-to-talk without a relaunch. Never crashes.
     func start() {
-        guard ensureAccessibilityPermission() else {
-            Log.warn("Accessibility not granted. Hotkey will not fire. Enable Majoor in System Settings → Privacy & Security → Accessibility, then quit and relaunch.")
+        guard eventTap == nil else { return }
+        let trusted: Bool
+        if promptedOnce {
+            trusted = AXIsProcessTrusted()
+        } else {
+            promptedOnce = true
+            let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+            trusted = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+        }
+        guard trusted else {
+            if status != .noPermission {
+                Log.warn("Accessibility not granted. Push-to-talk won't fire until Majoor is enabled in System Settings → Privacy & Security → Accessibility.")
+            }
+            status = .noPermission
+            scheduleRetry()
             return
         }
 
@@ -37,26 +203,35 @@ final class HotkeyMonitor {
             eventsOfInterest: mask,
             callback: { _, type, event, refcon in
                 guard let refcon else { return Unmanaged.passUnretained(event) }
-                let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(refcon).takeUnretainedValue()
-                monitor.handle(type: type, event: event)
+                // The source is on the main run loop: this is the main thread.
+                MainActor.assumeIsolated {
+                    let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(refcon).takeUnretainedValue()
+                    monitor.handle(type: type, event: event)
+                }
                 return Unmanaged.passUnretained(event)
             },
             userInfo: opaqueSelf
         ) else {
-            Log.error("Failed to create CGEvent tap. Accessibility permission likely missing.")
+            if status != .failed { Log.error("Failed to create CGEvent tap even though Accessibility is granted; retrying.") }
+            status = .failed
+            scheduleRetry()
             return
         }
 
-        self.eventTap = tap
+        retryTimer?.invalidate()
+        retryTimer = nil
+        eventTap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        self.runLoopSource = source
+        runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
-
-        Log.info("HotkeyMonitor started. Hold Ctrl+Option to trigger.")
+        status = .running
+        Log.info("HotkeyMonitor started. Hold \(shortcut.name) to talk.")
     }
 
     func stop() {
+        retryTimer?.invalidate()
+        retryTimer = nil
         if let source = runLoopSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
             runLoopSource = nil
@@ -65,59 +240,139 @@ final class HotkeyMonitor {
             CGEvent.tapEnable(tap: tap, enable: false)
             eventTap = nil
         }
+        status = .starting
     }
+
+    private func scheduleRetry() {
+        guard retryTimer == nil else { return }
+        retryTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.eventTap == nil else { return }
+                self.start()
+            }
+        }
+    }
+
+    #if DEBUG
+    /// Shows a status without touching the tap (Settings screenshots).
+    func debugShowStatus(_ s: Status) { status = s }
+    #endif
+
+    static func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    // MARK: Events
 
     private func handle(type: CGEventType, event: CGEvent) {
         // macOS may disable a tap that takes too long; just re-enable it.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let tap = eventTap {
-                CGEvent.tapEnable(tap: tap, enable: true)
-            }
+            if let tap = eventTap { CGEvent.tapEnable(tap: tap, enable: true) }
             return
         }
+        // Event time, not processing time: a busy main thread (the recorder
+        // starting) must not make a long hold look like a tap.
+        let time = TimeInterval(event.timestamp) / 1_000_000_000
+        #if DEBUG
+        if trace {
+            Log.info(String(format: "TAP %@ code=%lld flags=0x%llx t=%.3f",
+                            type == .keyDown ? "keyDown" : "flags",
+                            event.getIntegerValueField(.keyboardEventKeycode), event.flags.rawValue, time))
+        }
+        #endif
         if type == .keyDown {
-            // Any real key while ⌃⌥ is held means this is someone else's shortcut.
-            if isHeld && !isCancelled {
-                isCancelled = true
-                Log.info("Hotkey cancelled: another key was pressed during the hold.")
-                DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+            if capture != nil {
+                // Esc backs out; any other key means it isn't modifier-only.
+                let code = event.getIntegerValueField(.keyboardEventKeycode)
+                finishCapture(.failure(code == 53 ? .cancelled : .notModifier),
+                              stillDown: PhysicalModifiers(flags: event.flags))
+                return
             }
+            otherKeyPressed()
             return
         }
         guard type == .flagsChanged else { return }
+        flagsChanged(PhysicalModifiers(flags: event.flags), at: time)
+    }
 
-        let flags = event.flags
-        let hasBoth = flags.contains(.maskControl) && flags.contains(.maskAlternate)
-        // ⌘ or ⇧ joining the chord also makes it someone else's shortcut.
-        let hasOthers = flags.contains(.maskCommand) || flags.contains(.maskShift)
+    /// The hold logic, fed the set of modifiers that are down. Internal so
+    /// DEBUG builds can drive it without real key presses.
+    func flagsChanged(_ down: PhysicalModifiers,
+                      at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        if capture != nil {
+            if down.isEmpty {
+                guard !capturePeak.isEmpty else { return }
+                finishCapture(.success(.captured(capturePeak)), stillDown: [])
+            } else {
+                capturePeak.formUnion(down)
+                capture = .holding(capturePeak)
+            }
+            return
+        }
 
-        if hasBoth && !isHeld {
+        let required = shortcut.requiredDown(in: down)
+        // Any modifier outside the chord (⌘ or ⇧ joining ⌃⌥…) makes it
+        // someone else's shortcut.
+        let extras = shortcut.hasExtras(in: down)
+
+        if required && !isHeld {
             isHeld = true
-            isCancelled = hasOthers
-            pressedAt = Date()
-            guard !hasOthers else { return }
-            DispatchQueue.main.async { [weak self] in self?.onPressed?() }
-        } else if hasBoth && isHeld && hasOthers && !isCancelled {
-            isCancelled = true
-            DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
-        } else if !hasBoth && isHeld {
+            isCancelled = extras
+            pressedAt = time
+            guard !extras else { return }
+            chordHeld = true
+            if test != nil {
+                test = .holding
+            } else {
+                DispatchQueue.main.async { [weak self] in self?.onPressed?() }
+            }
+        } else if required && isHeld && extras && !isCancelled {
+            finishCancelled()
+        } else if !required && isHeld {
             isHeld = false
+            chordHeld = false
             if isCancelled {
                 isCancelled = false
                 return
             }
-            if Date().timeIntervalSince(pressedAt) < Self.minimumHold {
+            let held = time - pressedAt
+            if held < Self.minimumHold {
                 Log.info("Hotkey tap too short; ignored.")
-                DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+                if test != nil {
+                    test = .tooShort
+                    armTestTimeout()
+                } else {
+                    DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+                }
                 return
             }
-            DispatchQueue.main.async { [weak self] in self?.onReleased?() }
+            if test != nil {
+                test = .ok(held)
+                armTestTimeout()
+            } else {
+                DispatchQueue.main.async { [weak self] in self?.onReleased?() }
+            }
         }
     }
 
-    private func ensureAccessibilityPermission() -> Bool {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        let opts = [key: true] as CFDictionary
-        return AXIsProcessTrustedWithOptions(opts)
+    /// A non-modifier key went down: during a hold, the chord is someone
+    /// else's shortcut (⌃⌥←, ⌘C with Right ⌘…).
+    func otherKeyPressed() {
+        guard isHeld && !isCancelled else { return }
+        Log.info("Hotkey cancelled: another key was pressed during the hold.")
+        finishCancelled()
+    }
+
+    private func finishCancelled() {
+        isCancelled = true
+        chordHeld = false
+        if test != nil {
+            test = .cancelled
+            armTestTimeout()
+        } else {
+            DispatchQueue.main.async { [weak self] in self?.onCancelled?() }
+        }
     }
 }
