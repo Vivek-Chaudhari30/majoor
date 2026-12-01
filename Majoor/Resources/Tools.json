@@ -14,7 +14,9 @@
             "description": "Canonical macOS application name as it appears in /Applications. Examples: 'Safari', 'Notes', 'Visual Studio Code', 'Spotify'."
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       }
     }
   },
@@ -33,7 +35,9 @@
             "description": "Full URL including https://. If the user said a bare domain, prepend https://."
           }
         },
-        "required": ["url"]
+        "required": [
+          "url"
+        ]
       }
     }
   },
@@ -56,7 +60,10 @@
             "description": "The app name as the user said it. Examples: 'Safari', 'Google Chrome', 'Arc', 'Firefox', 'Brave Browser'."
           }
         },
-        "required": ["url", "app"]
+        "required": [
+          "url",
+          "app"
+        ]
       }
     }
   },
@@ -75,7 +82,9 @@
             "description": "A clean Google search query stripped of filler words (no 'can you', 'please', 'open and')."
           }
         },
-        "required": ["query"]
+        "required": [
+          "query"
+        ]
       }
     }
   },
@@ -94,7 +103,9 @@
             "description": "A concise factual statement to persist."
           }
         },
-        "required": ["fact"]
+        "required": [
+          "fact"
+        ]
       }
     }
   },
@@ -110,11 +121,263 @@
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["toggle_dark_mode", "mute", "unmute", "empty_trash", "sleep", "lock"],
+            "enum": [
+              "toggle_dark_mode",
+              "mute",
+              "unmute",
+              "empty_trash",
+              "sleep",
+              "lock"
+            ],
             "description": "The system action to perform."
           }
         },
-        "required": ["command"]
+        "required": [
+          "command"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "timer",
+      "description": "Majoor's own countdown timer and Pomodoro focus timer, shown on the notch. Use for ANY timer, alarm-style countdown or focus session: 'set a timer for 10 minutes', 'wake me in 20', 'pasta timer 8 minutes', 'start a pomodoro', 'focus for 50 minutes', 'stop the timer', 'how long is left on my timer'. Never use search_web or open_app for timers.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "focus",
+              "stop",
+              "pause",
+              "resume",
+              "status"
+            ],
+            "description": "start = plain countdown (needs minutes). focus = Pomodoro focus session with breaks (minutes optional, default 25). stop = cancel. pause / resume. status = how much time is left."
+          },
+          "minutes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Duration in minutes. Convert spoken durations: 'half an hour' = 30, 'an hour and a half' = 90, '90 seconds' = 1.5. null when not given."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Short name for the timer if the user gave one ('pasta', 'laundry'), else null."
+          }
+        },
+        "required": [
+          "action",
+          "minutes",
+          "label"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "keep_awake",
+      "description": "Majoor's Keep Awake: stop the Mac from going to sleep (like caffeinate / Amphetamine), or turn that off. Use for 'keep my mac awake', 'don't let it sleep for 2 hours', 'keep the screen on', 'stop keeping it awake', 'let my mac sleep again'. This is NOT system_command sleep.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "description": "true to keep the Mac awake, false to turn Keep Awake off."
+          },
+          "duration_minutes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "How long to stay awake, in minutes ('2 hours' = 120). null = until turned off."
+          },
+          "keep_screen_on": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true if the user wants the display kept on too, false if they say the screen can sleep, null if not mentioned."
+          }
+        },
+        "required": [
+          "on",
+          "duration_minutes",
+          "keep_screen_on"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_todo",
+      "description": "Add a to-do to Majoor's to-do list in the notch's Notes tab, optionally with a reminder. Use for 'add buy milk to my todos', 'remind me to call mom in half an hour', 'remind me tomorrow at 9 to send the report', 'put X on my list'. Use this for every 'remind me to…'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The task in a few words, imperative, without the time ('Call mom', 'Send the report')."
+          },
+          "remind_in_minutes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Relative reminder in minutes: 'in half an hour' = 30, 'in 2 hours' = 120. null if not relative."
+          },
+          "remind_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absolute reminder time exactly as spoken, e.g. 'tomorrow 9am', 'at 5 pm', 'friday at noon', 'tonight'. null if none or if remind_in_minutes is used."
+          }
+        },
+        "required": [
+          "text",
+          "remind_in_minutes",
+          "remind_at"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_note",
+      "description": "Save a free-form quick note in the notch's Notes tab. Use for 'take a note…', 'note that…', 'jot down…', 'write down…'. For tasks or anything with 'remind me', use add_todo instead.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The note text, cleaned of filler words but otherwise as the user said it."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "media",
+      "description": "Control the music playing in Spotify or Apple Music, or say what's playing. Use for 'pause', 'pause the music', 'play', 'resume', 'skip this song', 'next track', 'go back a song', 'previous', 'what song is this', 'what's playing'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "play",
+              "pause",
+              "play_pause",
+              "next",
+              "previous",
+              "now_playing"
+            ],
+            "description": "play / pause when the user is explicit, play_pause for a plain toggle, next / previous to change track, now_playing to name the current song."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "meeting",
+      "description": "The user's next calendar meeting. Use for 'what's my next meeting', 'when is my next call', 'do I have any meetings', 'join my meeting', 'join the zoom call', 'open the meet link'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "info",
+              "join"
+            ],
+            "description": "info = say the next meeting's title and time. join = open its video link."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_clipboard",
+      "description": "Read the most recently copied text aloud from Majoor's clipboard history. Use for 'what did I just copy', 'read my clipboard', 'what's on my clipboard'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "start_prompter",
+      "description": "Find a note and play it in Majoor's teleprompter (scrolling script under the notch). Use for 'start the teleprompter with my demo script', 'prompter my intro note', 'open the prompter'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "note_query": {
+            "type": "string",
+            "description": "Words identifying the note (its title or topic, e.g. 'demo script', 'intro'). Empty string to use the most recent note."
+          }
+        },
+        "required": [
+          "note_query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "agent_status",
+      "description": "Summarize the user's Claude Code and Codex coding-agent sessions (working, needs you, done) from the notch's Agents tab. Use for 'how are my agents doing', 'is claude done', 'does codex need me', 'agent status'.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
       }
     }
   }

@@ -166,13 +166,25 @@ final class OpenAIClient {
                     Log.warn("Model returned no text and no tools on iteration \(iteration + 1).")
                     return ChatResult(reply: "Sorry, I didn't get that.", actions: actions)
                 }
+                // The model sometimes writes a tool call as text, copying the
+                // few-shot format ("timer(action=…)"). Never speak that: ask
+                // it once more to make the real call.
+                if Self.looksLikeToolCallText(content), iteration + 1 < maxIterations {
+                    Log.warn("Model wrote a tool call as text; re-asking: \(content)")
+                    messages.append(["role": "system",
+                                     "content": "You wrote a function call as text. Make that call with tool calling instead, or reply in plain spoken words."])
+                    continue
+                }
+                if Self.looksLikeToolCallText(content) {
+                    return ChatResult(reply: "Sorry, I didn't get that.", actions: actions)
+                }
                 return ChatResult(reply: content, actions: actions)
             }
 
             // 3) Execute each tool, append a tool result message per call.
             for call in toolCalls {
                 Log.info("Tool: \(call.name)  args: \(call.arguments)")
-                let result = ToolExecutor.execute(call)
+                let result = await ToolExecutor.execute(call)
                 Log.info("Result: \(result.summary) (ok=\(result.ok))")
                 actions.append(.init(summary: result.summary, ok: result.ok))
                 messages.append([
@@ -189,6 +201,13 @@ final class OpenAIClient {
     }
 
     // MARK: - HTTP helper
+
+    /// "timer(action=\"start\")" or "read_clipboard()" where a spoken reply belongs.
+    static func looksLikeToolCallText(_ text: String) -> Bool {
+        let names = Tools.all.compactMap { ($0["function"] as? [String: Any])?["name"] as? String }
+        let t = text.trimmingCharacters(in: CharacterSet(charactersIn: "` \n"))
+        return names.contains { t.hasPrefix($0 + "(") }
+    }
 
     private func postChatCompletion(body: [String: Any]) async throws -> [String: Any] {
         let endpoint = URL(string: "https://api.openai.com/v1/chat/completions")!

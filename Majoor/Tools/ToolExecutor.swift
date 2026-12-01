@@ -3,14 +3,25 @@ import Foundation
 /// Result of executing a tool. `summary` is the natural-language phrase fed
 /// back to the model as the tool's `content`, e.g. "Opened Gmail in Safari".
 /// The model uses it to produce its final spoken reply.
-struct ToolResult {
+struct ToolResult: Sendable {
     let ok: Bool
     let summary: String
 }
 
 enum ToolExecutor {
+    /// Run one model-chosen tool. Notch tools hop to the main actor (their
+    /// controllers are main-actor); the rest run `open` / `osascript` off it.
     @discardableResult
-    static func execute(_ call: ToolCall) -> ToolResult {
+    static func execute(_ call: ToolCall) async -> ToolResult {
+        if NotchTools.names.contains(call.name) {
+            let name = call.name
+            let args = call.arguments
+            return await MainActor.run { NotchTools.execute(name, args) }
+        }
+        return executeSystemTool(call)
+    }
+
+    private static func executeSystemTool(_ call: ToolCall) -> ToolResult {
         switch call.name {
         case "open_app":
             guard let raw = call.arguments["name"] as? String, !raw.isEmpty else {
