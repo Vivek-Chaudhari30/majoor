@@ -42,6 +42,20 @@ final class TodosStore: ObservableObject {
         updateChecker()
         // Reminders that came due while Majoor was closed fire right away.
         checkDue()
+        dropOrphanedSystemNotifications()
+    }
+
+    /// Backup notifications for to-dos that no longer exist or no longer
+    /// have a reminder (deleted or edited while Majoor was closed). Only
+    /// to-dos schedule notifications in Majoor, so every pending one is ours.
+    private func dropOrphanedSystemNotifications() {
+        let keep = Set(items.filter { !$0.done && $0.remindAt != nil }.map(\.id.uuidString))
+        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            let stale = requests.map(\.identifier).filter { !keep.contains($0) }
+            guard !stale.isEmpty else { return }
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: stale)
+            Log.info("Todos: removed \(stale.count) orphaned reminder notification(s).")
+        }
     }
 
     // MARK: Lists
