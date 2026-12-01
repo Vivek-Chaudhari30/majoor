@@ -428,7 +428,12 @@ final class AgentAlertsController: ObservableObject {
         }
         lastAnswerAt = Date()
         settle(r.id, reply: data)
+        #if DEBUG
+        Log.info(String(format: "Agent alerts: %@ %@ from the notch (sent at %.4f).",
+                        action, r.tool, lastAnswerAt!.timeIntervalSince1970))
+        #else
         Log.info("Agent alerts: \(action) \(r.tool) from the notch.")
+        #endif
     }
 
     /// Closes the request's hook connection (writing `reply`, if any) and
@@ -537,6 +542,9 @@ final class AgentAlertsController: ObservableObject {
         }
         let id = UUID().uuidString
         connections[id] = connection
+        #if DEBUG
+        Log.info(String(format: "Agent alerts: request %@ received at %.4f", id, Date().timeIntervalSince1970))
+        #endif
         handle(obj, requestID: id)
         // `handle` may have decided not to keep it (unparseable input…).
         if !requests.contains(where: { $0.id == id }) { settle(id, reply: nil) } else { watchHooks() }
@@ -635,10 +643,7 @@ final class AgentAlertsController: ObservableObject {
         }
         sessions.removeAll { $0.id == id }
         sessions.insert(s, at: 0)
-        if let newRequest {
-            requests.append(newRequest)
-            if !newRequest.quiet && !wasNeedingYou { bounce += 1 }
-        }
+        if let newRequest { requests.append(newRequest) }
 
         if looking {
             return

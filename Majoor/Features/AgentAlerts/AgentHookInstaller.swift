@@ -24,8 +24,15 @@ enum AgentHookInstaller {
     /// Every command we add contains this, so we can find (and only remove) ours.
     static let marker = "/.majoor/bin/agent-hook"
 
-    /// Settable so tests can point the installer at a scratch folder.
-    static var home: URL = FileManager.default.homeDirectoryForCurrentUser
+    /// Settable so tests can point the installer at a scratch folder;
+    /// `$MAJOOR_AGENT_HOME` does the same for a whole test build, so it never
+    /// reads or upgrades the real `~/.claude` / `~/.codex`.
+    static var home: URL = {
+        if let dir = ProcessInfo.processInfo.environment["MAJOOR_AGENT_HOME"], !dir.isEmpty {
+            return URL(fileURLWithPath: dir, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
+    }()
 
     static var scriptURL: URL { home.appendingPathComponent(".majoor/bin/agent-hook") }
 
