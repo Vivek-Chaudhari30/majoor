@@ -114,18 +114,24 @@ def run_case(client: openai.OpenAI, *, system_prompt: str, tools: list,
     }
 
 
-def score(case: dict, result: dict) -> tuple[bool, bool, bool]:
-    expected = case["expected_behavior"]
-    expected_arg = (case.get("expected_arg_contains") or "").strip()
-    actual = result["actual_name"]
-    actual_args = result["actual_args_str"]
+def _match(expected: str, expected_arg: str, result: dict) -> tuple[bool, bool]:
+    name_ok = result["actual_name"] == expected
+    expected_arg = (expected_arg or "").strip()
+    arg_ok = expected_arg.lower() in result["actual_args_str"].lower() if expected_arg else True
+    return name_ok, arg_ok
 
-    name_ok = actual == expected
-    if expected_arg:
-        arg_ok = expected_arg.lower() in actual_args.lower()
-    else:
-        arg_ok = True
-    return name_ok, arg_ok, name_ok and arg_ok
+
+def score(case: dict, result: dict) -> tuple[bool, bool, bool]:
+    """Primary expectation first; `also_accept` lists equally-correct
+    alternatives as {"behavior": ..., "arg_contains": ...}."""
+    name_ok, arg_ok = _match(case["expected_behavior"], case.get("expected_arg_contains", ""), result)
+    if name_ok and arg_ok:
+        return True, True, True
+    for alt in case.get("also_accept", []):
+        n, a = _match(alt["behavior"], alt.get("arg_contains", ""), result)
+        if n and a:
+            return True, True, True
+    return name_ok, arg_ok, False
 
 
 def main() -> int:

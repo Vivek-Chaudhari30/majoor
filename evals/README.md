@@ -47,6 +47,6 @@ cases are expected to FAIL in the baseline — that is the test of the refactor.
 
 ## Files
 
-- `cases.json` — 25 labelled transcripts across 8 categories.
+- `cases.json` — labelled transcripts across categories (original routing + Majoor notch tools). A case may list `also_accept` alternatives when two routes are equally correct.
 - `run_eval.py` — the runner. Reads prompt + tools + cases, hits the API per case, prints a table + per-category breakdown.
 - `baseline.json` / `post_refactor.json` — generated per-case results (when `--save` is used). Gitignored.

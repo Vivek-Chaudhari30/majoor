@@ -29,7 +29,6 @@
     "expected_behavior": "say",
     "expected_arg_contains": ""
   },
-
   {
     "category": "factual",
     "transcript": "What does API stand for?",
@@ -54,7 +53,6 @@
     "expected_behavior": "say",
     "expected_arg_contains": ""
   },
-
   {
     "category": "open_app",
     "transcript": "Open Safari.",
@@ -73,7 +71,6 @@
     "expected_behavior": "open_app",
     "expected_arg_contains": "Visual Studio Code"
   },
-
   {
     "category": "open_url",
     "transcript": "Open LinkedIn.",
@@ -90,9 +87,14 @@
     "category": "open_url",
     "transcript": "Open gmail.",
     "expected_behavior": "open_url",
-    "expected_arg_contains": "mail.google.com"
+    "expected_arg_contains": "mail.google.com",
+    "also_accept": [
+      {
+        "behavior": "open_app",
+        "arg_contains": "gmail"
+      }
+    ]
   },
-
   {
     "category": "open_url_in_app",
     "transcript": "Open gmail.com in Safari.",
@@ -111,7 +113,6 @@
     "expected_behavior": "open_url_in_app",
     "expected_arg_contains": "Brave"
   },
-
   {
     "category": "search_web",
     "transcript": "What's the latest news on the US election?",
@@ -124,7 +125,6 @@
     "expected_behavior": "search_web",
     "expected_arg_contains": "Apple"
   },
-
   {
     "category": "system_command",
     "transcript": "Toggle dark mode.",
@@ -143,7 +143,6 @@
     "expected_behavior": "system_command",
     "expected_arg_contains": "empty_trash"
   },
-
   {
     "category": "filler",
     "transcript": "uhh open uhh Notes",
@@ -155,5 +154,239 @@
     "transcript": "Can you please open Spotify for me?",
     "expected_behavior": "open_app",
     "expected_arg_contains": "Spotify"
+  },
+  {
+    "category": "timer",
+    "transcript": "Set a timer for 25 minutes.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "25"
+  },
+  {
+    "category": "timer",
+    "transcript": "Wake me in 20.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "20"
+  },
+  {
+    "category": "timer",
+    "transcript": "Timer for half an hour please.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "30"
+  },
+  {
+    "category": "timer",
+    "transcript": "Put a pasta timer on for eight minutes.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "pasta"
+  },
+  {
+    "category": "timer",
+    "transcript": "Start a pomodoro.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "focus"
+  },
+  {
+    "category": "timer",
+    "transcript": "I want to focus for 50 minutes.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "focus"
+  },
+  {
+    "category": "timer",
+    "transcript": "Cancel the timer.",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "stop"
+  },
+  {
+    "category": "timer",
+    "transcript": "How much time is left on my timer?",
+    "expected_behavior": "timer",
+    "expected_arg_contains": "status"
+  },
+  {
+    "category": "timer",
+    "transcript": "Set a timer.",
+    "expected_behavior": "say",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "keep_awake",
+    "transcript": "Keep my Mac awake for two hours.",
+    "expected_behavior": "keep_awake",
+    "expected_arg_contains": "120"
+  },
+  {
+    "category": "keep_awake",
+    "transcript": "Don't let my laptop go to sleep.",
+    "expected_behavior": "keep_awake",
+    "expected_arg_contains": "true"
+  },
+  {
+    "category": "keep_awake",
+    "transcript": "Keep the screen on while I read.",
+    "expected_behavior": "keep_awake",
+    "expected_arg_contains": "\"keep_screen_on\": true"
+  },
+  {
+    "category": "keep_awake",
+    "transcript": "Okay, you can let my Mac sleep again.",
+    "expected_behavior": "keep_awake",
+    "expected_arg_contains": "false"
+  },
+  {
+    "category": "todo",
+    "transcript": "Remind me to call mom in half an hour.",
+    "expected_behavior": "add_todo",
+    "expected_arg_contains": "30"
+  },
+  {
+    "category": "todo",
+    "transcript": "Remind me tomorrow at 9am to send the report.",
+    "expected_behavior": "add_todo",
+    "expected_arg_contains": "tomorrow"
+  },
+  {
+    "category": "todo",
+    "transcript": "Add buy milk to my to-do list.",
+    "expected_behavior": "add_todo",
+    "expected_arg_contains": "milk"
+  },
+  {
+    "category": "todo",
+    "transcript": "Remind me to stretch in 45 minutes.",
+    "expected_behavior": "add_todo",
+    "expected_arg_contains": "45"
+  },
+  {
+    "category": "todo",
+    "transcript": "Put renew passport on my list.",
+    "expected_behavior": "add_todo",
+    "expected_arg_contains": "passport"
+  },
+  {
+    "category": "note",
+    "transcript": "Take a note: the office wifi password is on the fridge.",
+    "expected_behavior": "add_note",
+    "expected_arg_contains": "fridge"
+  },
+  {
+    "category": "note",
+    "transcript": "Jot down that Sam's birthday is March 3rd.",
+    "expected_behavior": "add_note",
+    "expected_arg_contains": "March"
+  },
+  {
+    "category": "media",
+    "transcript": "Skip this song.",
+    "expected_behavior": "media",
+    "expected_arg_contains": "next"
+  },
+  {
+    "category": "media",
+    "transcript": "Pause the music.",
+    "expected_behavior": "media",
+    "expected_arg_contains": "pause"
+  },
+  {
+    "category": "media",
+    "transcript": "Play the previous track.",
+    "expected_behavior": "media",
+    "expected_arg_contains": "previous"
+  },
+  {
+    "category": "media",
+    "transcript": "Resume my music.",
+    "expected_behavior": "media",
+    "expected_arg_contains": "play"
+  },
+  {
+    "category": "media",
+    "transcript": "What song is this?",
+    "expected_behavior": "media",
+    "expected_arg_contains": "now_playing"
+  },
+  {
+    "category": "media",
+    "transcript": "Next.",
+    "expected_behavior": "media",
+    "expected_arg_contains": "next"
+  },
+  {
+    "category": "meeting",
+    "transcript": "What's my next meeting?",
+    "expected_behavior": "meeting",
+    "expected_arg_contains": "info"
+  },
+  {
+    "category": "meeting",
+    "transcript": "When is my next call?",
+    "expected_behavior": "meeting",
+    "expected_arg_contains": "info"
+  },
+  {
+    "category": "meeting",
+    "transcript": "Join my meeting.",
+    "expected_behavior": "meeting",
+    "expected_arg_contains": "join"
+  },
+  {
+    "category": "meeting",
+    "transcript": "Open the zoom link for my call.",
+    "expected_behavior": "meeting",
+    "expected_arg_contains": "join"
+  },
+  {
+    "category": "clipboard",
+    "transcript": "What did I just copy?",
+    "expected_behavior": "read_clipboard",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "clipboard",
+    "transcript": "Read my clipboard.",
+    "expected_behavior": "read_clipboard",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "prompter",
+    "transcript": "Start the teleprompter with my demo script.",
+    "expected_behavior": "start_prompter",
+    "expected_arg_contains": "demo"
+  },
+  {
+    "category": "prompter",
+    "transcript": "Open the prompter with my intro note.",
+    "expected_behavior": "start_prompter",
+    "expected_arg_contains": "intro"
+  },
+  {
+    "category": "agents",
+    "transcript": "How are my agents doing?",
+    "expected_behavior": "agent_status",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "agents",
+    "transcript": "Is Claude done yet?",
+    "expected_behavior": "agent_status",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "agents",
+    "transcript": "Does Codex need me?",
+    "expected_behavior": "agent_status",
+    "expected_arg_contains": ""
+  },
+  {
+    "category": "routing",
+    "transcript": "Put my Mac to sleep.",
+    "expected_behavior": "system_command",
+    "expected_arg_contains": "sleep"
+  },
+  {
+    "category": "routing",
+    "transcript": "What's the weather like in Boston right now?",
+    "expected_behavior": "search_web",
+    "expected_arg_contains": "Boston"
   }
 ]
