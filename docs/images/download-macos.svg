@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="60" viewBox="0 0 248 60" role="img" aria-label="Download for macOS">
+  <rect x="0.5" y="0.5" width="247" height="59" rx="14" fill="#0b0b0c" stroke="#3a3a3c"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 17v19"/>
+    <path d="M22.5 29l7.5 7.5 7.5-7.5"/>
+    <path d="M21 42.5h18"/>
+  </g>
+  <text x="54" y="28" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600">Download for macOS</text>
+  <text x="54" y="45" fill="#a1a1a6" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12">Free · macOS 14+ · .dmg</text>
+</svg>
