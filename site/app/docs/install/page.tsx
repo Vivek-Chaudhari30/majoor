@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Callout, SubPage, Table } from "../../components";
 import { AUTHOR, SITE_URL, pageMetadata } from "../../site";
@@ -30,7 +31,7 @@ export default function InstallPage() {
       trail={[["/docs/install", "Install"]]}
       eyebrow="docs"
       title="Install Majoor on your Mac"
-      lead="Download the DMG, drag Majoor into Applications, open it once with right-click → Open, and let onboarding ask for Microphone and Accessibility. It takes about a minute on macOS 14 or later."
+      lead="Download the DMG, drag Majoor into Applications, allow it once in System Settings → Privacy & Security, and let onboarding ask for Microphone and Accessibility. It takes about two minutes on macOS 14 or later. No API key needed to start."
       updated="Dec 2, 2026"
       schema={schema}
     >
@@ -44,23 +45,47 @@ export default function InstallPage() {
 
       <h2 id="download">1. Download and install</h2>
       <ol>
-        <li>Click <strong>Download for Mac</strong> on this page. You get <code>Majoor-vX.Y.Z.dmg</code> from GitHub Releases. A <code>.zip</code> is there too.</li>
-        <li>Open the DMG and drag <strong>Majoor</strong> into <strong>Applications</strong>.</li>
+        <li>Click <strong>Download for Mac</strong> on this page. You get <code>Majoor-vX.Y.Z.dmg</code> from GitHub Releases.</li>
+        <li>Open the DMG from your Downloads folder and drag <strong>Majoor</strong> onto <strong>Applications</strong>.</li>
         <li>Eject the DMG. You can delete it afterwards.</li>
       </ol>
+      <Shot src="/install/1-drag-to-applications.png" width={1280} height={856} max={640} alt="The Majoor disk image window: drag the Majoor icon onto the Applications folder" />
 
-      <h2 id="first-open">2. Open it the first time</h2>
+      <h2 id="first-open">2. Open it the first time (one-time step)</h2>
       <p>
-        Majoor is code-signed but not notarized by Apple yet, so macOS warns you on the first launch. You confirm once and it opens normally
-        after that.
+        Majoor is free and open source, but it isn&apos;t notarized by Apple yet, so macOS blocks the very first launch. This is expected. You
+        allow it once and it opens normally after that, including every automatic update.
       </p>
       <ol>
-        <li>In Applications, <strong>right-click</strong> Majoor and choose <strong>Open</strong>.</li>
-        <li>Click <strong>Open</strong> in the dialog.</li>
+        <li>
+          Open <strong>Majoor</strong> from Applications. macOS shows <strong>&ldquo;Majoor&rdquo; Not Opened</strong>. Click{" "}
+          <strong>Done</strong>, not Move to Trash.
+          <Shot src="/install/2-not-opened-click-done.png" width={580} height={596} max={290} alt="macOS dialog: “Majoor” Not Opened, with the Done button circled" />
+        </li>
+        <li>
+          Open <strong>System Settings → Privacy &amp; Security</strong> and scroll down to <strong>Security</strong>. Next to{" "}
+          &ldquo;Majoor was blocked to protect your Mac&rdquo;, click <strong>Open Anyway</strong>.
+          <Shot src="/install/3-privacy-security-open-anyway.png" width={1010} height={650} max={505} alt="System Settings, Privacy & Security: “Majoor” was blocked to protect your Mac, with the Open Anyway button circled" />
+        </li>
+        <li>
+          macOS asks once more. Click <strong>Open Anyway</strong>, then confirm with your password or Touch ID.
+          <Shot src="/install/4-confirm-open-anyway.png" width={580} height={760} max={290} alt="macOS dialog: Open “Majoor”?, with the Open Anyway button circled" />
+        </li>
       </ol>
+      <Callout>
+        <strong>Careful:</strong> in the last dialog the blue, highlighted button is <strong>Move to Trash</strong>. Click the grey{" "}
+        <strong>Open Anyway</strong> button. The Open Anyway button in Settings only shows up for about an hour after you tried to open the app,
+        so if you don&apos;t see it, open Majoor again and go back to Settings.
+      </Callout>
       <p>
-        If macOS says the app &ldquo;can&apos;t be opened&rdquo;, go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down
-        and click <strong>Open Anyway</strong>. All of the source is on GitHub if you&apos;d rather read it or build it yourself in Xcode.
+        Prefer Terminal? This does the same thing in one line:{" "}
+        <code>xattr -dr com.apple.quarantine /Applications/Majoor.app</code>, then open Majoor normally. Right-click → Open no longer skips this
+        check on macOS 15 and later. All of the source is on{" "}
+        <a href="https://github.com/Vivek-Chaudhari30/my_majoor" target="_blank" rel="noopener noreferrer">GitHub</a> if you&apos;d rather read
+        it or build it yourself in Xcode.
+      </p>
+      <p>
+        Majoor has no Dock icon. Once it&apos;s open, the onboarding window appears and the notch at the top of your screen comes alive.
       </p>
 
       <h2 id="permissions">3. Grant permissions</h2>
@@ -81,7 +106,11 @@ export default function InstallPage() {
         <strong>System Settings → Privacy &amp; Security → Accessibility</strong>, remove Majoor, add it again and switch it on.
       </Callout>
 
-      <h2 id="openai-key">4. Add an OpenAI key (voice only)</h2>
+      <h2 id="openai-key">4. Add an OpenAI key (optional, voice only)</h2>
+      <p>
+        You don&apos;t need a key to use Majoor. The file shelf, timer, notes, now playing, alerts, teleprompter and agent status all work
+        without one. On the key step of onboarding, click <strong>Skip, no voice for now</strong> and add a key any time later.
+      </p>
       <p>
         <Link href="/features/voice">Push-to-talk voice</Link> uses your own OpenAI key. You pay OpenAI directly, roughly $0.05–$0.15 a day
         at light use. Onboarding has a field for it. To set it by hand:
@@ -127,7 +156,10 @@ chmod 600 ~/.majoor/config.json`}</code>
         account has billing set up. Voice needs a key and an internet connection to transcribe; without them Majoor says it couldn&apos;t hear you and goes back to idle.
       </p>
       <h3>&ldquo;Majoor can&apos;t be opened&rdquo;</h3>
-      <p>Use right-click → Open, or <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security.</p>
+      <p>
+        That&apos;s the one-time Gatekeeper check. Follow <a href="#first-open">step 2</a>: click Done, then <strong>Open Anyway</strong> in
+        System Settings → Privacy &amp; Security.
+      </p>
       <h3>No song shows in Now playing</h3>
       <p>Allow Automation for Spotify or Music in System Settings → Privacy &amp; Security → Automation.</p>
 
@@ -142,5 +174,21 @@ chmod 600 ~/.majoor/config.json`}</code>
         </li>
       </ol>
     </SubPage>
+  );
+}
+
+function Shot({ src, width, height, max, alt }: { src: string; width: number; height: number; max: number; alt: string }) {
+  return (
+    <figure className="not-prose my-5">
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes={`${max}px`}
+        style={{ maxWidth: max }}
+        className={max > 300 ? "h-auto w-full rounded-xl border border-fg/10 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.45)]" : "h-auto w-full"}
+      />
+    </figure>
   );
 }

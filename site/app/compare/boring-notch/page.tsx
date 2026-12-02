@@ -62,7 +62,7 @@ export default function VsBoringNotch() {
           ["Community", "New, solo maintainer", "Large (about 11.5k GitHub stars)"],
           ["macOS to run", "14 or later", "14 Sonoma or later"],
           ["Install", "DMG, then automatic updates", "DMG or Homebrew cask"],
-          ["Notarized", "No (signed, right-click → Open once)", "No (README explains the first-launch warning)"],
+          ["Notarized", "No (signed, Open Anyway once)", "No (README explains the first-launch warning)"],
           ["Now playing", "Spotify and Apple Music, seekable", "Yes, with a visualizer"],
           ["File shelf", "AirDrop, Quick Look, auto-expiry, 1 GB / 100-item cap", "Yes, with AirDrop"],
           ["Calendar", "Next meeting with one-click Join", "Calendar integration"],

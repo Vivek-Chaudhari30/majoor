@@ -18,7 +18,7 @@ Features:
 - Push-to-talk voice: hold Ctrl+Option (or another modifier-only shortcut chosen in Assistant → Settings), speak, release. Add Shift to dictate into any text field instead. Uses your own OpenAI key (gpt-4o-mini-transcribe, gpt-4o-mini and gpt-4o-mini-tts). Only voice requests (the audio, the transcript and the reply text) are sent to OpenAI
 - Automatic updates (Sparkle), three accent themes: Graphite, Coral and Sky
 
-Install: download the DMG from GitHub Releases and drag Majoor into Applications. The app is code-signed but not notarized yet, so open it the first time with right-click → Open. Onboarding asks for Microphone and Accessibility access.
+Install: download the DMG from GitHub Releases and drag Majoor into Applications. The app is code-signed but not notarized yet, so macOS blocks the first launch: click Done, then Open Anyway in System Settings → Privacy & Security and confirm (one time only; screenshots at /docs/install#first-open). Onboarding asks for Microphone and Accessibility access.
 
 Macs without a notch (including Intel Macs): release builds are universal, and Majoor draws its own island at the top of the screen.
 

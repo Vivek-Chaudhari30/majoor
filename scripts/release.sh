@@ -67,11 +67,18 @@ cp "$UPDATES/appcast.xml" dist/appcast.xml
 
 (cd dist && shasum -a 256 "Majoor-$TAG.dmg" "Majoor-$TAG.zip")
 
+# The GitHub release page always ends with the first-time install steps
+# (scripts/release-install.md, screenshots served from the site's
+# public/install/). Sparkle's in-app notes above stay without them: people
+# who see those already have Majoor installed.
+GH_NOTES="build/updates/$TAG/release-notes-github.md"
+{ cat "$NOTES"; echo; cat scripts/release-install.md; } > "$GH_NOTES"
+
 if [[ "$PUBLISH" == "--publish" ]]; then
   echo "==> Publishing GitHub release $TAG"
   gh release create "$TAG" "dist/Majoor-$TAG.dmg" "dist/Majoor-$TAG.zip" dist/appcast.xml \
     --repo "$REPO" --target "$(git rev-parse HEAD)" \
-    --title "${TITLE:-$TAG}" --notes-file "$NOTES" --latest
+    --title "${TITLE:-$TAG}" --notes-file "$GH_NOTES" --latest
 else
   echo "==> Built. Re-run with --publish \"Title\" to create the GitHub release."
 fi

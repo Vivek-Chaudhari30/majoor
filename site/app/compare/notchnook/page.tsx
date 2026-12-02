@@ -90,7 +90,7 @@ export default function VsNotchNook() {
           <strong>Paid support.</strong> You&apos;re a customer, with a refund window and a developer whose job is the app.
         </li>
         <li>
-          <strong>Install friction.</strong> Majoor is signed but not notarized yet, so the first launch needs right-click → Open (see{" "}
+          <strong>Install friction.</strong> Majoor is signed but not notarized yet, so the first launch needs a one-time Open Anyway in Privacy &amp; Security (see{" "}
           <Link href="/docs/install">install</Link>).
         </li>
       </ul>

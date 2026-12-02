@@ -264,7 +264,7 @@ export default async function Home() {
           <ol className="mx-auto mt-14 grid max-w-5xl gap-5 sm:grid-cols-3">
             {[
               ["Download", "Grab the DMG, open it, and drag Majoor into Applications."],
-              ["Open once", "Right-click Majoor → Open → confirm. It's signed but not notarized yet."],
+              ["Allow it once", "macOS blocks the first launch (not notarized yet). Click Done, then Open Anyway in System Settings → Privacy & Security."],
               ["Grant access", "Onboarding walks you through Microphone and Accessibility. Add a key for voice, or skip it."],
             ].map(([t, b], i) => (
               <Reveal as="li" key={t} delay={i * 100} className="rounded-[28px] bg-surface p-7">
@@ -453,7 +453,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is it safe to install? It's not notarized.",
-    a: "Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Right-click Majoor, choose Open and confirm once (or click Open Anyway in System Settings → Privacy & Security). All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the push-to-talk shortcut.",
+    a: "Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Click Done on the warning, then Open Anyway in System Settings → Privacy & Security and confirm. You only do this once; the install guide has screenshots of every step. All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the push-to-talk shortcut.",
   },
   {
     q: "How is it different from NotchNook?",

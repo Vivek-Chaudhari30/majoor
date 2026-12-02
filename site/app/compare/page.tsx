@@ -80,7 +80,7 @@ export default function ComparePage() {
         <Link href="/features/teleprompter">under-camera teleprompter</Link>, a recording mode that hides the notch from screen shares,{" "}
         <Link href="/features/agent-alerts">live Claude Code and Codex status</Link> with permission prompts you can answer from the notch, and{" "}
         <Link href="/features/voice">push-to-talk voice</Link> on ⌃⌥. It&apos;s newer and maintained by one person, and it&apos;s signed but not
-        notarized yet, so the first launch needs right-click → Open.
+        notarized yet, so the first launch needs a one-time Open Anyway in Privacy &amp; Security.
       </p>
 
       <h2>NotchNook</h2>
