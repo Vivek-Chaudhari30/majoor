@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { spotify, SPOTIFY_ART, SPOTIFY_ARTIST, SPOTIFY_TITLE, type SpotifyState } from "./spotify-player";
 
 // A working copy of Majoor's notch island on a fake Mac screen, drawn at the
 // app's own sizes (660pt expanded, 308pt cards) and scaled to fit. Hover the
@@ -11,9 +12,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 // ---------- data ----------
 
-type Track = { src: string; title: string; artist: string; art: string };
+// The first track is "Goth" on Spotify (the official player under the demo,
+// driven by these buttons); the rest are our own files.
+type Track = { src: string; title: string; artist: string; art: string; spotify?: boolean };
 
 const TRACKS: Track[] = [
+  { src: "", title: SPOTIFY_TITLE, artist: SPOTIFY_ARTIST, art: SPOTIFY_ART, spotify: true },
   { src: "/audio/golden-hour-drive.m4a", title: "Golden Hour Drive", artist: "Majoor Sessions", art: "linear-gradient(135deg,#ffb36b 0%,#f0627a 55%,#7a3bd1 100%)" },
   { src: "/audio/paper-lanterns.m4a", title: "Paper Lanterns", artist: "Majoor Sessions", art: "linear-gradient(135deg,#ffe29a 0%,#f7a35c 45%,#c4513b 100%)" },
   { src: "/audio/night-shift.m4a", title: "Night Shift", artist: "Majoor Sessions", art: "linear-gradient(135deg,#6ee7f9 0%,#3b6fd1 50%,#1d1b4f 100%)" },
@@ -112,9 +116,14 @@ export function NotchDemo({ version = "" }: { version?: string }) {
   // music
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [trackIdx, setTrackIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [filePlaying, setPlaying] = useState(false);
+  const [fileTime, setTime] = useState(0);
+  const [fileDuration, setDuration] = useState(0);
+  const [sp, setSp] = useState<SpotifyState>(spotify.get());
+  const onSpotify = !!TRACKS[trackIdx].spotify;
+  const playing = onSpotify ? !sp.paused : filePlaying;
+  const time = onSpotify ? sp.position : fileTime;
+  const duration = onSpotify ? sp.duration : fileDuration;
 
   // features
   const [timerEnd, setTimerEnd] = useState<number | null>(null);
@@ -184,7 +193,7 @@ export function NotchDemo({ version = "" }: { version?: string }) {
 
   // ----- audio -----
   useEffect(() => {
-    const a = new Audio(TRACKS[0].src);
+    const a = new Audio();
     a.preload = "metadata";
     a.volume = 0.75;
     audioRef.current = a;
@@ -205,12 +214,33 @@ export function NotchDemo({ version = "" }: { version?: string }) {
     };
   }, []);
 
+  // Spotify: mirror its state; if it starts playing (here or in its own
+  // card), it becomes the current track and our file player stops.
+  useEffect(
+    () =>
+      spotify.subscribe((s) => {
+        setSp(s);
+        if (!s.paused) {
+          audioRef.current?.pause();
+          setTrackIdx(0);
+        }
+      }),
+    [],
+  );
+
   const loadTrack = useCallback((i: number, autoplay: boolean) => {
     const a = audioRef.current;
     if (!a) return;
     const idx = (i + TRACKS.length) % TRACKS.length;
     setTrackIdx(idx);
     setTime(0);
+    if (TRACKS[idx].spotify) {
+      a.pause();
+      spotify.seek(0);
+      if (autoplay) spotify.play();
+      return;
+    }
+    spotify.pause();
     a.src = TRACKS[idx].src;
     a.load();
     if (autoplay) a.play().catch(() => {});
@@ -229,7 +259,10 @@ export function NotchDemo({ version = "" }: { version?: string }) {
   // Never play in a background tab.
   useEffect(() => {
     const onHide = () => {
-      if (document.hidden) audioRef.current?.pause();
+      if (document.hidden) {
+        audioRef.current?.pause();
+        spotify.pause();
+      }
     };
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", onHide);
@@ -240,26 +273,29 @@ export function NotchDemo({ version = "" }: { version?: string }) {
   }, []);
 
   const togglePlay = useCallback(() => {
+    if (TRACKS[trackIdx].spotify) return spotify.toggle();
     const a = audioRef.current;
     if (!a) return;
     if (a.paused) a.play().catch(() => {});
     else a.pause();
-  }, []);
+  }, [trackIdx]);
   const next = useCallback(() => loadTrack(trackIdx + 1, true), [trackIdx, loadTrack]);
   const prev = useCallback(() => {
+    if (TRACKS[trackIdx].spotify && sp.position > 3) return spotify.seek(0);
     const a = audioRef.current;
-    if (a && a.currentTime > 3) {
+    if (a && !TRACKS[trackIdx].spotify && a.currentTime > 3) {
       a.currentTime = 0;
       return;
     }
     loadTrack(trackIdx - 1, playing);
-  }, [trackIdx, loadTrack, playing]);
+  }, [trackIdx, loadTrack, playing, sp.position]);
   const seek = useCallback((frac: number) => {
+    if (TRACKS[trackIdx].spotify) return spotify.seek(Math.min(1, Math.max(0, frac)) * sp.duration);
     const a = audioRef.current;
     if (!a || !a.duration) return;
     a.currentTime = Math.min(1, Math.max(0, frac)) * a.duration;
     setTime(a.currentTime);
-  }, []);
+  }, [trackIdx, sp.duration]);
 
   // ----- actions -----
   const startTimer = useCallback((mins: number, label = `${mins}m`) => {

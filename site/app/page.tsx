@@ -4,7 +4,6 @@ import { AppleIcon, JsonLd, SiteFooter, SiteHeader } from "./components";
 import { AgentMockup, ShelfMockup } from "./mockups";
 import { NotchDemo } from "./notch-demo";
 import { Reveal } from "./reveal";
-import { SpotifyPlayer } from "./spotify-player";
 import { DEFINITION, GITHUB_REPO, SITE_URL, downloadInfo, formatBytes, getLatestRelease, type Release } from "./site";
 
 export default async function Home() {
@@ -53,9 +52,6 @@ export default async function Home() {
 
           <div className="rise mt-16 w-full sm:mt-20" style={{ animationDelay: "0.35s" }}>
             <NotchDemo version={version} />
-          </div>
-          <div className="mx-auto mt-8 w-full max-w-xl">
-            <SpotifyPlayer />
           </div>
         </section>
 
