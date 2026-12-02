@@ -249,6 +249,12 @@ export function DownloadBlock({ downloadUrl, size, version, date }: { downloadUr
         <AppleIcon className="h-[18px] w-[18px]" />
         Download Majoor for Mac
       </a>
+      <p className="mt-3 text-[13px] text-fg/70">
+        First launch needs one extra click in System Settings.{" "}
+        <Link href="/docs/install#first-open" className="inline-block py-1 font-semibold text-fg/85 underline underline-offset-2 hover:text-fg">
+          See the 2-minute install guide
+        </Link>
+      </p>
       <p className="mt-4 text-[13px] font-medium text-fg/70">
         {version}
         {date && ` · released ${date}`} · macOS 14 or later · Apple Silicon &amp; Intel{size && ` · ${size}`}

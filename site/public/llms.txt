@@ -37,4 +37,4 @@ Macs without a notch (including Intel Macs): release builds are universal, and M
 - [Claude Code & Codex setup](https://majoor.vercel.app/docs/claude-code-setup): exactly what Connect writes and how to undo it
 - [Privacy](https://majoor.vercel.app/privacy): what stays on your Mac and what goes to OpenAI
 - [Changelog](https://majoor.vercel.app/changelog): every release
-- [Source code](https://github.com/Vivek-Chaudhari30/my_majoor): repository and README
+- [Source code](https://github.com/Vivek-Chaudhari30/majoor): repository and README

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://majoor.vercel.app";
-export const GITHUB_REPO = "Vivek-Chaudhari30/my_majoor";
+export const GITHUB_REPO = "Vivek-Chaudhari30/majoor";
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 export const AUTHOR = { name: "Vivek Chaudhari", url: "https://github.com/Vivek-Chaudhari30" };
 

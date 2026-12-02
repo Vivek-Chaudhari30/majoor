@@ -20,7 +20,7 @@ export default async function Home() {
         {/* hero */}
         <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-14 text-center sm:px-6 sm:pt-20">
           <p className="rise mb-5 rounded-full bg-surface px-4 py-1.5 text-[13.5px] font-semibold text-fg/80">Free, open-source notch app for macOS</p>
-          <h1 className="rise text-[52px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-[84px] lg:text-[104px]">
+          <h1 className="text-[52px] font-bold leading-[0.98] tracking-[-0.045em] sm:text-[84px] lg:text-[104px]">
             The <span className="marker">super notch</span>
             <br />
             for your Mac.
@@ -48,6 +48,12 @@ export default async function Home() {
           <p className="rise mt-6 text-[13px] font-medium text-fg/70" style={{ animationDelay: "0.28s" }}>
             {version}
             {releaseDate && ` · released ${releaseDate}`} · macOS 14+ · Apple Silicon &amp; Intel · works on Macs without a notch · MIT licensed
+          </p>
+          <p className="rise mt-1 text-[13px] text-fg/70" style={{ animationDelay: "0.3s" }}>
+            First launch needs one extra click.{" "}
+            <Link href="/docs/install#first-open" className="inline-block py-1 font-semibold text-fg/85 underline underline-offset-2 hover:text-fg">
+              2-minute install guide
+            </Link>
           </p>
 
           <div className="rise mt-16 w-full sm:mt-20" style={{ animationDelay: "0.35s" }}>
@@ -320,6 +326,9 @@ export default async function Home() {
                 or get the .zip
               </a>
             )}
+            <Link href="/docs/install#first-open" className="mt-1 inline-block py-1.5 text-[13px] font-semibold text-fg/80 underline underline-offset-2 hover:text-fg">
+              First launch needs one extra click: see the install guide
+            </Link>
           </Reveal>
         </section>
       </main>

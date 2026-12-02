@@ -26,7 +26,7 @@ cd "$(dirname "$0")/.."
 NOTES="${1:?usage: scripts/release.sh NOTES.md [--publish \"Title\"]}"
 PUBLISH="${2:-}"
 TITLE="${3:-}"
-REPO="Vivek-Chaudhari30/my_majoor"
+REPO="Vivek-Chaudhari30/majoor"
 
 VERSION=$(sed -nE 's/^ *MARKETING_VERSION: *"([^"]+)".*/\1/p' project.yml)
 BUILD=$(sed -nE 's/^ *CURRENT_PROJECT_VERSION: *"([^"]+)".*/\1/p' project.yml)

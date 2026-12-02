@@ -37,7 +37,7 @@
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>Majoor shows a notch alert with Open and Reveal buttons when a download finishes.</string>
 	<key>SUFeedURL</key>
-	<string>https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/Vivek-Chaudhari30/majoor/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>zuZiu4dzrNn7fnf7ElhQIYUbXTm+IFhvqnhuX9KchfQ=</string>
 	<key>SUEnableAutomaticChecks</key>

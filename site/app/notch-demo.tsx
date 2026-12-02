@@ -1122,7 +1122,7 @@ function AssistantTab({
   speak: boolean;
   onSpeak: () => void;
 }) {
-  const clips = ["brew install xcodegen", "https://github.com/Vivek-Chaudhari30/my_majoor", "Meeting moved to Thursday 3pm", "#E2664B"];
+  const clips = ["brew install xcodegen", "https://github.com/Vivek-Chaudhari30/majoor", "Meeting moved to Thursday 3pm", "#E2664B"];
   const [copied, setCopied] = useState<string | null>(null);
   const sections: [AssistantSection, string][] = [
     ["Voice", "mic"],

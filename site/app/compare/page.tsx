@@ -123,7 +123,7 @@ export default function ComparePage() {
 
       <Callout>
         Product names belong to their owners and are used here only to compare. Majoor isn&apos;t affiliated with any of these apps. Spot
-        something out of date? <a href="https://github.com/Vivek-Chaudhari30/my_majoor/issues">Open an issue</a> and we&apos;ll fix it.
+        something out of date? <a href="https://github.com/Vivek-Chaudhari30/majoor/issues">Open an issue</a> and we&apos;ll fix it.
       </Callout>
     </SubPage>
   );

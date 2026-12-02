@@ -4,9 +4,9 @@ import { Callout, SubPage, Table } from "../../components";
 import { AUTHOR, SITE_URL, pageMetadata } from "../../site";
 
 export const metadata = pageMetadata({
-  title: "Install Majoor on your Mac: Setup & Permissions",
+  title: "Install Majoor on Mac: First Launch & Open Anyway Steps",
   description:
-    "How to install Majoor on macOS 14+: download the DMG, open it the first time, grant Microphone and Accessibility, add an OpenAI key for voice, and update.",
+    "How to install Majoor on macOS 14+: download the DMG, get past “Majoor” Not Opened with Open Anyway, grant Microphone and Accessibility, and add an OpenAI key.",
   path: "/docs/install",
 });
 
@@ -21,6 +21,7 @@ const schema = [
     datePublished: "2026-12-01",
     dateModified: "2026-12-02",
     inLanguage: "en",
+    image: `${SITE_URL}/install/1-drag-to-applications.png`,
     about: { "@id": `${SITE_URL}/#software` },
   },
 ];
@@ -45,16 +46,18 @@ export default function InstallPage() {
 
       <h2 id="download">1. Download and install</h2>
       <ol>
-        <li>Click <strong>Download for Mac</strong> on this page. You get <code>Majoor-vX.Y.Z.dmg</code> from GitHub Releases.</li>
+        <li>Click <strong>Download for Mac</strong> (top right, or at the bottom of this page). You get <code>Majoor-vX.Y.Z.dmg</code> from GitHub Releases.</li>
         <li>Open the DMG from your Downloads folder and drag <strong>Majoor</strong> onto <strong>Applications</strong>.</li>
         <li>Eject the DMG. You can delete it afterwards.</li>
       </ol>
       <Shot src="/install/1-drag-to-applications.png" width={1280} height={856} max={640} alt="The Majoor disk image window: drag the Majoor icon onto the Applications folder" />
 
-      <h2 id="first-open">2. Open it the first time (one-time step)</h2>
+      <h2 id="first-open">2. Open it the first time: &ldquo;Majoor&rdquo; Not Opened (one-time step)</h2>
       <p>
-        Majoor is free and open source, but it isn&apos;t notarized by Apple yet, so macOS blocks the very first launch. This is expected. You
-        allow it once and it opens normally after that, including every automatic update.
+        If macOS says <strong>&ldquo;Majoor&rdquo; Not Opened</strong>, that Apple could not verify it is free of malware, or (on older
+        versions) that it can&apos;t be opened because it&apos;s from an unidentified developer, that&apos;s expected: Majoor is free and open
+        source but isn&apos;t notarized by Apple yet, so macOS blocks the very first launch. You allow it once with <strong>Open Anyway</strong>{" "}
+        in Privacy &amp; Security, and it opens normally after that, including every automatic update.
       </p>
       <ol>
         <li>
@@ -81,7 +84,7 @@ export default function InstallPage() {
         Prefer Terminal? This does the same thing in one line:{" "}
         <code>xattr -dr com.apple.quarantine /Applications/Majoor.app</code>, then open Majoor normally. Right-click → Open no longer skips this
         check on macOS 15 and later. All of the source is on{" "}
-        <a href="https://github.com/Vivek-Chaudhari30/my_majoor" target="_blank" rel="noopener noreferrer">GitHub</a> if you&apos;d rather read
+        <a href="https://github.com/Vivek-Chaudhari30/majoor" target="_blank" rel="noopener noreferrer">GitHub</a> if you&apos;d rather read
         it or build it yourself in Xcode.
       </p>
       <p>
@@ -188,7 +191,7 @@ function Shot({ src, width, height, max, alt }: { src: string; width: number; he
         alt={alt}
         width={width}
         height={height}
-        sizes={`${max}px`}
+        sizes={`(min-width: ${max + 64}px) ${max}px, calc(100vw - 32px)`}
         style={{ maxWidth: max }}
         className={max > 300 ? "h-auto w-full rounded-xl border border-fg/10 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.45)]" : "h-auto w-full"}
       />

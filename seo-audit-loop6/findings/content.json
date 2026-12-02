@@ -1,0 +1,35 @@
+{
+ "scores": {"content_quality": 90, "on_page_seo": 95},
+ "delta_vs_loop5": {"content_quality": "+1 (89->90)", "on_page_seo": "+1 (94->95)"},
+ "eeat": {"experience": 84, "expertise": 84, "authoritativeness": 55, "trustworthiness": 90},
+ "content_quality_py": {"page": "homepage", "overall_quality": 86, "filler_score": 0, "ai_pattern_score": 0, "information_density": 0.538, "repetition_score": 15, "flags": []},
+ "metadata_template_py": {"pages": 13, "templated": 0, "templated_ratio": 0.0, "shared_cta_phrases": [], "site_risk": "low", "note": "site_flags empty; 0 templated"},
+ "ai_citation_readiness": 92,
+ "fact_contradictions": [],
+ "pages": {"crawled": 13, "thin_under_300w": 0, "min_words": {"privacy": 542, "features": 646}, "install_words": 1032, "titles_len": "42-57", "descriptions_len": "136-159", "one_h1_each": true, "install_image_alt_missing": 0},
+ "install_page_review": {
+  "file": "site/app/docs/install/page.tsx",
+  "verdict": "clear, accurate, consistent with site; screenshots match the text (checked 2 and 4: Done circled; Open Anyway grey circled, Move to Trash blue)",
+  "consistency": "home FAQ (page.tsx:455), home step (page.tsx:267), compare/page.tsx:83, compare/notchnook:93, compare/boring-notch:20,65 all say signed but not notarized, Done then Open Anyway once; no contradictions. Keychain story matches privacy/page.tsx:54.",
+  "alt_text": "4/4 descriptive, name the dialog and the circled button; none keyword-stuffed",
+  "issues": [
+   {"severity":"medium","title":"Query-language gap for 'unidentified developer' searches","detail":"Page never uses 'unidentified developer', 'cannot be opened because Apple cannot check it for malicious software' or 'Apple could not verify ... is free of malware'. H2 '2. Open it the first time (one-time step)' and title 'Setup & Permissions' carry no first-launch keywords. Searchers use those phrases.","fix":"Rename H2 to 'Open Majoor the first time: fix the \"Not Opened\" / unidentified developer warning'; add one sentence quoting the macOS texts; consider adding 'first launch' to the title or description (e.g. 'Install Majoor on Mac: Open Anyway & Permissions')."},
+  {"severity":"low","title":"Troubleshooting h3 wording differs from step 2","detail":"Step 2 says '\"Majoor\" Not Opened' (what the screenshot shows) but troubleshooting h3 is '\"Majoor can't be opened\"' (older macOS wording).","fix":"Use both: 'Majoor is Not Opened / can't be opened'."},
+  {"severity":"low","title":"Screenshots 2-4 not in text-order headings, no captions","detail":"Steps are inside <li> with no figcaption; fine for users, slightly weak for citation.","fix":"Optional figcaption 'Step 2a/2b/2c'."},
+  {"severity":"low","title":"No Apple source cited for Open Anyway / quarantine claims","detail":"'about an hour' and 'Right-click -> Open no longer skips this on macOS 15+' are accurate but unsourced.","fix":"Link support.apple.com 'Open a Mac app from an unknown developer'."},
+  {"severity":"info","title":"Download button reference","detail":"Step 1 says 'Click Download for Mac on this page'; the header label is hidden below the sm breakpoint (icon only on mobile), and mobile users can't install a Mac app anyway.","fix":"None needed; optionally add a direct GitHub Releases link in step 1."}
+ ],
+ "question_headings": {"checked": 16, "mismatches": 0, "remaining_minor": [
+  {"file":"site/app/features/voice/page.tsx","heading":"Can I dictate into any text field?","note":"optional 'Yes.' first"},
+  {"file":"site/app/features/agent-alerts/page.tsx","heading":"Why not just use terminal notifications?","note":"fragment lead"}]},
+ "previous_findings_status": [
+  {"title":"No About/author/E-E-A-T page","status":"still_open (partly mitigated: install TechArticle and home carry Person author)"},
+  {"title":"Alcove 'Paid' unsourced","status":"still_open"},
+  {"title":"/features card titles h2 nested under h2","status":"not rechecked in source; carry over, low"},
+  {"title":"Uniform lastmod","status":"improved: install updated 2026-12-02 in site.ts:96"}
+ ],
+ "regressed": [],
+ "new_findings": ["install page query-language gap (medium)", "troubleshooting wording mismatch (low)", "unsourced Apple claims (low)"],
+ "strengths": ["13/13 200, one H1, titles 42-57, descriptions 136-159, no duplicates", "install page: numbered steps, 4 descriptive alts, Terminal xattr alternative, Careful callout, troubleshooting, uninstall, dated", "no contradictions on notarization, key storage, pricing, 1 GB/100 items", "no filler or AI-pattern hits"],
+ "csv": null
+}

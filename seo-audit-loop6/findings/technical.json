@@ -1,0 +1,12 @@
+{"category":"Technical SEO","score":94,"pass":{"crawlability":true,"indexability":true,"security":"mostly","url_structure":true,"mobile":true,"structured_data":true,"js_rendering":"SSR/prerendered","indexnow":"not implemented (optional)"},
+"findings":[
+{"id":"L6-1","title":"/docs/install: first screenshot lazy-loaded (page_checks Medium)","severity":"Low","evidence":"loading=lazy on /_next/image?url=%2Finstall%2F1-drag-to-applications.png; sits under H2 '1. Download and install' after ~200 words, so below the fold on most viewports, not the LCP element","recommendation":"No action (same class as accepted gallery image). If it ever moves above the text, add priority.","file":"site/app/docs/install/page.tsx","status":"new, no action"},
+{"id":"L5-1","title":"Inline CSS/RSC payload makes raw HTML large; brotli small (home 23.8KB, install 14.2KB, compare 11.8KB, privacy 10.9KB)","severity":"Low","file":"site/next.config.ts","status":"unchanged, acceptable"},
+{"id":"L4-1","title":"First gallery image lazy-loaded (accepted)","severity":"Low","file":"site/app/page.tsx","status":"accepted"},
+{"id":"L4-2","title":"CSP report-only, unsafe-inline, no object-src (accepted)","severity":"Low","recommendation":"Add object-src 'none' when enforcing.","file":"site/next.config.ts","status":"accepted"},
+{"id":"L4-3","title":"www.majoor.vercel.app cert mismatch (moot on vercel.app; transport_check flags Medium)","severity":"Low","file":"site/app/site.ts","status":"still open, moot"},
+{"id":"L4-4","title":"Sitemap lastmod likely build-date based","severity":"Low","file":"site/app/sitemap.ts","status":"still open"},
+{"id":"L4-5","title":"Homepage canonical without trailing slash vs sitemap '/'","severity":"Low","file":"site/app/layout.tsx","status":"still open"}],
+"fixed":[],"regressed":[],"new":["L6-1"],
+"passes":["robots 200, explicit AI crawler allows + Content-Signal, Sitemap declared and validated (urlset, 13 URLs, 13/13 200, no orphans/dupes/chains/broken links)","HTTP->HTTPS single 308, TLS1.3, cert 57d, HSTS 2y preload-ready","XFO DENY, nosniff, referrer-policy, permissions-policy","page_checks 45 run on home and install: 0 Critical/High, 1 Medium each (lazy first image)","install: title, description, canonical, robots index, BreadcrumbList + TechArticle JSON-LD valid; 4 screenshots all 200 via /_next/image as webp (18-26KB), width/height set (no CLS), descriptive alt","404 returns real 404"],
+"notes":"No render run, no sandbox warnings. Score 94, unchanged vs loop5."}
