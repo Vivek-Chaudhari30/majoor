@@ -91,25 +91,21 @@
 
 /* Highlighter swipe behind a word. */
 .marker {
-  position: relative;
   white-space: nowrap;
-  z-index: 0;
-}
-.marker::after {
-  content: "";
-  position: absolute;
-  left: -0.08em;
-  right: -0.08em;
-  bottom: 0.04em;
-  height: 0.38em;
-  background: var(--mark);
-  z-index: -1;
-  transform-origin: left;
-  transform: scaleX(0) skewX(-6deg);
+  /* The bar is the span's own background, not a z-index:-1 pseudo-element:
+     Safari composites an animated pseudo on its own layer and paints it over
+     the text (cut "super notch" once the h1 stopped animating). A background
+     always paints under its own text. */
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.04em);
+  background-size: 0% 0.38em;
   animation: swipe 0.8s 0.7s cubic-bezier(0.6, 0, 0.2, 1) forwards;
 }
 @keyframes swipe {
-  to { transform: scaleX(1) skewX(-6deg); }
+  to { background-size: 100% 0.38em; }
 }
 
 /* Hand-drawn circle around a phrase. */
@@ -199,12 +195,12 @@
   .rise,
   .float,
   .pop,
-  .marker::after,
+  .marker,
   .reveal.in .scribble path {
     animation: none;
   }
-  .marker::after {
-    transform: skewX(-6deg);
+  .marker {
+    background-size: 100% 0.38em;
   }
   .scribble path {
     stroke-dashoffset: 0;
