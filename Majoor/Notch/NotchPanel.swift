@@ -28,6 +28,10 @@ final class NotchPanel: NSPanel {
     private var dragBaseline: Int?
     /// A drag from another app reached the notch's drop zone.
     private var externalDrag = false
+    /// Menus opened from the notch (Alerts, Keep awake, ...) that are still up.
+    /// They close with the island: leaving both the island and the menu
+    /// collapses the notch and dismisses the menu too.
+    private var openMenus: [NSMenu] = []
 
     init() {
         super.init(
@@ -46,6 +50,11 @@ final class NotchPanel: NSPanel {
         isOpaque = false
         hasShadow = false
         ignoresMouseEvents = true
+        // The island is always black. `.preferredColorScheme(.dark)` alone
+        // doesn't reach AppKit-backed controls (checkboxes, segmented pickers,
+        // sliders) or default-coloured Text: in light mode they drew black on
+        // black (the Prompter tab).
+        appearance = NSAppearance(named: .darkAqua)
 
         let host = NSHostingView(rootView: NotchView())
         host.frame = NSRect(origin: .zero, size: Self.panelSize)
@@ -158,6 +167,19 @@ final class NotchPanel: NSPanel {
         }
         RunLoop.main.add(t, forMode: .common)
         tracker = t
+
+        NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated {
+                guard let self, let menu = note.object as? NSMenu, NotchState.shared.isExpanded else { return }
+                if !self.openMenus.contains(where: { $0 === menu }) { self.openMenus.append(menu) }
+            }
+        }
+        NotificationCenter.default.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated {
+                guard let self, let menu = note.object as? NSMenu else { return }
+                self.openMenus.removeAll { $0 === menu }
+            }
+        }
 
         // Global monitor: only clicks that went to another app, i.e. outside.
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -314,7 +336,7 @@ final class NotchPanel: NSPanel {
         if state.isExpanded {
             // Stay open while dragging out of the shelf or previewing from it.
             let shelfBusy = ShelfStore.shared.isDraggingOut || ShelfQuickLook.shared.isVisible
-            if inside || isEditingText || shelfBusy || externalDrag && dropZone.contains(mouse) {
+            if inside || isEditingText || shelfBusy || externalDrag && dropZone.contains(mouse) || overOpenMenu(mouse) {
                 outsideSince = nil
             } else if let since = outsideSince {
                 if Date().timeIntervalSince(since) > 0.4 { collapse(returnFocus: true) }
@@ -403,7 +425,24 @@ final class NotchPanel: NSPanel {
         }
     }
 
+    /// True while the pointer is on (or just next to) a menu the notch opened,
+    /// including its submenus.
+    private func overOpenMenu(_ mouse: NSPoint) -> Bool {
+        guard !openMenus.isEmpty else { return false }
+        return NSApp.windows.contains { w in
+            w !== self && w.isVisible && w.level.rawValue >= NSWindow.Level.popUpMenu.rawValue
+                && w.frame.insetBy(dx: -10, dy: -10).contains(mouse)
+        }
+    }
+
+    private func closeOpenMenus() {
+        let menus = openMenus
+        openMenus.removeAll()
+        for m in menus { m.cancelTracking() }
+    }
+
     private func collapse(returnFocus: Bool) {
+        closeOpenMenus()
         outsideSince = nil
         hoverSince = nil
         let wasKey = isKeyWindow

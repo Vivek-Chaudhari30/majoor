@@ -297,6 +297,7 @@ struct ClipboardExpandedView: View {
                 }
             }
             .foregroundStyle(Color.white.opacity(0.7))
+            .frame(height: 20)
 
             if controller.items.isEmpty {
                 Text("Copy something — it shows up here")
