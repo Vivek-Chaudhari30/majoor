@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Install help (the "Open Anyway" step)
+    url: https://majoor.vercel.app/docs/install
+    about: Step-by-step first launch with screenshots and troubleshooting.
+  - name: Report a security problem
+    url: https://github.com/Vivek-Chaudhari30/majoor/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately, not as an issue.

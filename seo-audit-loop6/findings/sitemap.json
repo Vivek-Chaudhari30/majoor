@@ -1,5 +1,0 @@
-{"category":"Sitemap","score":98,"sitemap_url":"https://majoor.vercel.app/sitemap.xml","valid_xml":true,"url_count":13,"unique":13,"duplicates":0,"status_200":13,"non_200":0,"redirected":0,"orphans":0,"missing_from_sitemap":0,"deprecated_tags":false,"lastmod_present":13,"lastmod_distinct_values":["2026-12-02"],"lastmod_identical_share":1.0,"robots_declares_sitemap":true,"index_needed":false,
-"delta_vs_loop5":{"score":"99 -> 98","resolved":["/compare/notchnook lastmod moved 12-01 -> 12-02, matches git"],"new_issues":["all 13 lastmod identical (share 1.0, was 0.92)"]},
-"lastmod_vs_git":{"all 13":"match last commit date on main (2026-12-02); /docs/install, home, compare, privacy verified"},
-"issues":[{"severity":"low","issue":"All 13 lastmod identical (2026-12-02); accurate per git but gives crawlers no differentiation. Hand-maintained in ROUTES; derive from git per page."}],
-"opportunities":["/features/dictation","/features/notch-alerts","/docs/push-to-talk-shortcut","/docs/openai-key","/faq","more /compare pages"]}

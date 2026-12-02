@@ -71,3 +71,9 @@ __pycache__/
 
 # /brag launch-video renders (hundreds of MB, regeneratable)
 brag-output*/
+
+# Site SEO audit output (kept locally, not in the repo: it made GitHub list
+# the project as HTML instead of Swift)
+seo-audit-loop*/
+majoor.vercel.app-audit*/
+seo-plan/

@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea for the notch, voice or agents.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task or annoyance, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Majoor help?
+      description: What you'd click or say, and what should happen.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you use today?
+      description: Another app, a shortcut, a workaround?

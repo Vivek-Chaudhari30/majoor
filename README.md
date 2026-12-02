@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Majoor/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="96" height="96" alt="Majoor app icon">
+</p>
+
 <h1 align="center">Majoor</h1>
 
 <p align="center"><b>Your MacBook's notch, put to work.</b><br>
@@ -5,8 +9,10 @@ Music, a file shelf, timers, notes, a teleprompter, meeting and AirPods alerts, 
 Free, open source (MIT), native Swift. macOS 14+.</p>
 
 <p align="center">
-  <a href="https://github.com/Vivek-Chaudhari30/majoor/releases/latest"><b>⬇️ Download for macOS</b></a>
-  &nbsp;·&nbsp;
+  <a href="https://github.com/Vivek-Chaudhari30/majoor/releases/latest"><img src="docs/images/download-macos.svg" width="248" height="60" alt="Download Majoor for macOS"></a>
+</p>
+
+<p align="center">
   <a href="https://majoor.vercel.app">🌐 Website</a>
   &nbsp;·&nbsp;
   <a href="#install">Install guide</a>
@@ -25,13 +31,15 @@ Free, open source (MIT), native Swift. macOS 14+.</p>
   <img src="docs/images/demo.gif" width="880" alt="Majoor on a Mac desktop: Claude Code is waiting for permission in Terminal; hovering the notch opens Home, Shelf, Assistant and Stats, the Agents tab allows the request and Terminal continues the build, then holding Control + Option asks Majoor to play the next song">
 </p>
 
+<p align="center"><i>If Majoor saves you a click, a ⭐ helps other people find it. It's a one-person project.</i></p>
+
+<p align="center"><sub>Coming from Boring Notch? Majoor also has now playing, a file shelf with AirDrop and your next meeting, and adds clipboard history, notes and to-dos, timers, a teleprompter and Claude Code / Codex approvals. <a href="https://majoor.vercel.app/compare">Full comparison →</a></sub></p>
+
 - **No account, no tracking.** The notch features need no API key and never send anything off your Mac. Only voice uses your own OpenAI key.
 - **One app for the whole notch.** Now playing, file shelf, clipboard, notes and to-dos, timer, teleprompter, system stats and alerts, with your coding agents in the same place.
 - **Claude Code and Codex built in.** See every session (working, needs you, done), allow or deny Claude Code's permission prompts from the notch, answer its questions, and watch your 5-hour and weekly limits.
 - **Voice that does things.** Hold Ctrl+Option and speak to open apps, set timers, control music or ask a question; add Shift to dictate into any text field; select text and say "make this more formal".
 - **Updates itself.** New versions download quietly and install when you quit (or click **Update now** on Home).
-
-<p align="center"><i>If Majoor saves you a click, a ⭐ helps other people find it. It's a one-person project.</i></p>
 
 Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Shelf**, **Assistant** (voice and clipboard history side by side, settings behind the gear) and **Stats** on the left, and **Agents**, **Notes** (with your to-dos) and **Prompter** (teleprompter + recording mode) on the right, following whichever display your cursor is on. Hold Ctrl+Option (or the shortcut you chose) and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
 
@@ -348,6 +356,10 @@ These are deliberately deferred — see [`MASTER_PLAN.md` §11](MASTER_PLAN.md) 
 What might get built later (see [`FEATURES.md`](FEATURES.md)): screenshot + OCR, browser bookmark recall via memory, calendar / email / GitHub integrations.
 
 ---
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test, and [SECURITY.md](SECURITY.md) to report a security problem privately. Release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

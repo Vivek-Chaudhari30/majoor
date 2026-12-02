@@ -1,8 +1,0 @@
-{"category":"Performance","score":96,"previous_score":97,"data_source":"lab: Lighthouse 13.5.0 mobile, simulated throttling, 2026-12-02, run WITH the Chromium sandbox (no --no-sandbox); no CrUX/PSI field data (PSI keyless rate limited)",
-"lighthouse_scores":{"/":{"runs":[97,96,96],"wrapper_runs":[96,97,97],"median":96},"/features/voice":100,"/docs/install":100},
-"cwv_lab":{"/":{"LCP_ms":[2586,2727,2655],"LCP_median_ms":2655,"LCP_status":"borderline/fail in lab (limit 2500)","TBT_ms":[0,30,3.5],"TBT_median_ms":3.5,"CLS":0,"FCP_ms_run1":1026},
-"/features/voice":{"LCP_ms":1381,"TBT_ms":0,"CLS":0.003},"/docs/install":{"LCP_ms":1373,"TBT_ms":0,"CLS":0}},
-"fonts_preloaded":{"now":1,"loop3":3,"note":"home HTML has one woff2 preload link (plus icon.svg image and a low-priority script preload)"},
-"vs_loop3":{"home_LCP":"2576 to 2655 ms median (no improvement, +79 ms, within noise)","voice_LCP":"1526 to 1381","install_LCP":"1522 to 1373","TBT":"0 to 3.5 ms","CLS":"unchanged 0","score":"97 to 96"},
-"issues":[{"sev":"low","fix":"Home LCP still ~2.6s lab; font preload trim did not help, so the bottleneck is the render-blocking CSS plus simulated throttle, not font count. Try experimental.inlineCss in site/next.config.*, and make the header 'Majoor' text paint with a system fallback font (font-display swap / adjustFontFallback)"},
-{"sev":"low","fix":"Add real-user LCP/INP reporting (Vercel Speed Insights) since lab is borderline and no field data exists"}]}

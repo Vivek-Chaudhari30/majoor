@@ -1,6 +1,0 @@
-{"category":"Performance","score":94,"data_source":"lab (Lighthouse 13.5.0 local mobile); no CrUX",
-"lighthouse_scores":{"/":100,"/features/voice":100,"/docs/install":100},
-"cwv":{"LCP":"pass (implied by score 100, value not extracted)","INP":"unknown (no field data; TBT good implied)","CLS":"pass (implied, images sized)"},
-"ttfb_s":0.13,"html_br_kb":22.8,"js_br_kb_home":203,"css_kb":11,"fonts_kb":127,"images":"WebP via next/image, lazy, sized","audio_mb":3.4,
-"issues":[{"sev":"low","fix":"Subset/limit fonts in site/app/layout.tsx (74.6 KB file)"},{"sev":"low","fix":"next/dynamic or facade for site/app/notch-demo.tsx and spotify-player.tsx"},{"sev":"low","fix":"Set images.deviceSizes in site/next.config.ts to drop 3840w"},{"sev":"low","fix":"Redeploy: live CSP missing frame-src spotify"},{"sev":"low","fix":"Add Speed Insights/web-vitals for field INP/LCP"}],
-"limitations":["no desktop run","no per-metric values extracted","unpinned npx lighthouse blocked"]}

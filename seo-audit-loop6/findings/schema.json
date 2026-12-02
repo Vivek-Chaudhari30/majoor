@@ -1,7 +1,0 @@
-{"score":93,"pages":13,"formats":["JSON-LD"],"live_verified":true,"errors":[],
-"warnings":["Changelog ItemList (10 items) still depends on GitHub API at build time (carried from loop5)"],
-"info":["FAQPage now on 4 pages (home, features/agent-alerts, compare/notchnook, compare/boring-notch): no Google SERP feature since 2026-05-07, AI/GEO benefit unconfirmed. Loop5 noted home only; verify whether the 3 extra are new","/docs/install TechArticle valid: dateModified 2026-12-02, datePublished 2026-12-01, image resolves (200) but is the generic opengraph-image.png, not an install screenshot","HowTo not recommended: rich results retired Sept 2023 (type deprecated for this audit); no markup added","No aggregateRating/review (correctly not invented)","All 13 pages: 1 valid JSON-LD block, @context https://schema.org, no http:// URLs; BreadcrumbList on 12 subpages"],
-"vs_loop5":"score 94 -> 93 (only change: FAQPage count noted at 4 pages); no regressions in validity",
-"regressed":[],
-"unconfirmed_facts":["datePublished/dateModified equal build dates, not verified as true editorial dates","aggregateRating/review","SoftwareApplication fileSize '5MB' vs actual dmg 5,658,988 bytes (~5.4 MiB): acceptable, could be '5.4 MB'"],
-"fixes":[]}
