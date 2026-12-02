@@ -17,6 +17,7 @@ const schema = [
     description: "Download, first launch, permissions, OpenAI key, updates, troubleshooting and uninstall for Majoor on macOS 14+.",
     url: `${SITE_URL}/docs/install`,
     author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url },
+    datePublished: "2026-12-01",
     dateModified: "2026-12-01",
     inLanguage: "en",
     about: { "@id": `${SITE_URL}/#software` },

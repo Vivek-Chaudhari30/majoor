@@ -27,8 +27,8 @@ const SPOKES: { href: string; title: string; body: string }[] = [
   },
   {
     href: "/features/voice",
-    title: "Push-to-talk voice",
-    body: "Hold ⌃⌥ and say it: open apps and sites, set timers, add to-dos, skip songs, join your meeting. Uses your own OpenAI key.",
+    title: "Push-to-talk voice & dictation",
+    body: "Hold ⌃⌥ and say it: open apps and sites, set timers, add to-dos, skip songs, join your meeting. Add ⇧ to type with your voice in any app. Uses your own OpenAI key.",
   },
 ];
 

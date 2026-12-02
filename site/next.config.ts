@@ -20,6 +20,9 @@ const SECURITY = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // No 3840w variants: the widest image slot is ~1100px, so 2x is enough.
+  images: { deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048] },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY },

@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://majoor.vercel.app/compare/boring-notch#webpage",
+      "url": "https://majoor.vercel.app/compare/boring-notch",
+      "name": "Majoor vs Boring Notch: Free Notch Apps Compared",
+      "inLanguage": "en",
+      "dateModified": "2026-12-01",
+      "isPartOf": { "@id": "https://majoor.vercel.app/#website" },
+      "about": { "@id": "https://majoor.vercel.app/#software" }
+    }
+  ]
+}

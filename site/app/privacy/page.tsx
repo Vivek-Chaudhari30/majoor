@@ -3,7 +3,7 @@ import { Callout, SubPage, Table } from "../components";
 import { GITHUB_URL, SITE_URL, pageMetadata } from "../site";
 
 export const metadata = pageMetadata({
-  title: "Majoor Privacy: What Stays on Your Mac",
+  title: "Majoor Privacy Policy: What Stays on Your Mac",
   description:
     "Majoor keeps your clipboard, notes, shelf and agent data on your Mac. Only voice requests go to OpenAI, with your own key. No analytics, no account.",
   path: "/privacy",

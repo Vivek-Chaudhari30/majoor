@@ -8,7 +8,7 @@ export const AUTHOR = { name: "Vivek Chaudhari", url: "https://github.com/Vivek-
 // The one-sentence definition used at the top of pages, in llms.txt and in
 // schema. Keep them in sync.
 export const DEFINITION =
-  "Majoor is a free, open-source notch app for macOS 14+: now playing, a file shelf, clipboard history, notes, timers, a teleprompter, live Claude Code and Codex agent status, and push-to-talk voice on ⌃⌥.";
+  "Majoor is a free, open-source notch app for macOS 14+: now playing, a file shelf, clipboard history, notes, timers, a teleprompter, live Claude Code and Codex agent status, and push-to-talk voice (hold ⌃⌥ by default).";
 
 export type Release = {
   tag_name: string;
@@ -61,25 +61,35 @@ export function formatBytes(n: number) {
 
 // Per-page metadata with a canonical URL and matching Open Graph / Twitter
 // tags. The social image comes from app/opengraph-image.png (inherited).
+// A page that sets its own openGraph / twitter object replaces the inherited
+// one, image included, so the card image is named here explicitly.
+const OG_IMAGE = {
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "Majoor, the super notch for your Mac: a free MacBook notch app for music, timers, notes, teleprompter and voice.",
+};
+
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "website", url: path, siteName: "Majoor", locale: "en_US", title, description },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "website", url: path, siteName: "Majoor", locale: "en_US", title, description, images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images: [{ url: "/twitter-image.png", alt: OG_IMAGE.alt }] },
   };
 }
 
 // Every indexable route, with the date its content last changed. The sitemap
 // is built from this list; add a page here when it ships.
 export const ROUTES: { path: string; updated: string }[] = [
-  { path: "/", updated: "2026-12-01" },
+  { path: "/", updated: "2026-12-02" },
   { path: "/features", updated: "2026-12-01" },
   { path: "/features/agent-alerts", updated: "2026-12-01" },
   { path: "/features/file-shelf", updated: "2026-12-01" },
   { path: "/features/teleprompter", updated: "2026-12-01" },
-  { path: "/features/voice", updated: "2026-12-01" },
+  { path: "/features/voice", updated: "2026-12-02" },
   { path: "/compare", updated: "2026-12-01" },
   { path: "/compare/notchnook", updated: "2026-12-01" },
   { path: "/compare/boring-notch", updated: "2026-12-01" },

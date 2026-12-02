@@ -3,7 +3,7 @@ import { Callout, SubPage, Table } from "../../components";
 import { AUTHOR, SITE_URL, pageMetadata } from "../../site";
 
 export const metadata = pageMetadata({
-  title: "Claude Code & Codex Setup for Majoor's Notch",
+  title: "Set Up Claude Code & Codex Hooks: Majoor Setup Guide",
   description:
     "Connect Claude Code and Codex to Majoor: exactly which hooks it writes, how to answer permission prompts from the notch, the usage meter, and how to undo it.",
   path: "/docs/claude-code-setup",
@@ -17,6 +17,7 @@ const schema = [
     description: "What Majoor writes to ~/.claude/settings.json and ~/.codex/hooks.json, answering from the notch, the usage meter, and disconnecting.",
     url: `${SITE_URL}/docs/claude-code-setup`,
     author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url },
+    datePublished: "2026-12-01",
     dateModified: "2026-12-01",
     inLanguage: "en",
     about: { "@id": `${SITE_URL}/#software` },
@@ -28,7 +29,7 @@ export default function ClaudeCodeSetupPage() {
     <SubPage
       trail={[["/docs/claude-code-setup", "Claude Code & Codex setup"]]}
       eyebrow="docs"
-      title="Claude Code & Codex setup"
+      title="Set up the Claude Code & Codex hooks"
       lead="Open the notch's Agents tab and click Connect next to Claude Code or Codex. Majoor adds a few hooks to your agent's settings, keeps a backup, and shows every session's status in the notch. Disconnect removes only what it added."
       updated="Dec 1, 2026"
       schema={schema}

@@ -5,9 +5,9 @@ import { SITE_URL, pageMetadata } from "../../site";
 const PATH = "/features/voice";
 
 export const metadata = pageMetadata({
-  title: "Push-to-Talk Voice Assistant for Mac (Hold ⌃⌥)",
+  title: "Push-to-Talk Voice Assistant & Dictation for Mac",
   description:
-    "Hold Control+Option, speak, release. Majoor opens apps and sites, sets timers, adds to-dos, controls music and answers questions. Uses your own OpenAI key.",
+    "Hold a shortcut (Control+Option by default), speak, release: Majoor opens apps, sets timers, answers questions or dictates into any app. Your own OpenAI key.",
   path: PATH,
 });
 
@@ -32,11 +32,11 @@ export default function VoicePage() {
       title="A push-to-talk voice assistant for your Mac."
       lead={
         <>
-          Hold <kbd>⌃ Control</kbd> + <kbd>⌥ Option</kbd>, say what you want, and let go. Majoor opens apps and websites, runs the notch for
+          Hold <kbd>⌃ Control</kbd> + <kbd>⌥ Option</kbd> (the default shortcut; you can change it), say what you want, and let go. Majoor opens apps and websites, runs the notch for
           you, answers short questions and remembers things you tell it. No wake word and no always-on microphone.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={[
         {
           "@type": "WebPage",
@@ -44,7 +44,7 @@ export default function VoicePage() {
           url: `${SITE_URL}${PATH}`,
           name: "Push-to-talk voice assistant for Mac",
           about: { "@id": `${SITE_URL}/#software` },
-          dateModified: "2026-12-01",
+          dateModified: "2026-12-02",
         },
       ]}
     >
@@ -66,6 +66,17 @@ export default function VoicePage() {
       <p>
         The microphone is only on while you hold the keys. Nothing listens in the background, so there is no wake word to trigger by
         accident.
+      </p>
+
+      <h2>Dictation: type with your voice</h2>
+      <p>
+        Add <kbd>⇧ Shift</kbd> to the shortcut (<kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⇧</kbd> by default) and Majoor types what you say into the
+        text field you&apos;re in, in any app. Dictation skips the model: your audio is transcribed and the words are pasted at the cursor, so
+        nothing is opened or run. The notch shows &ldquo;Dictating…&rdquo; while you speak and the Voice list logs where the text went.
+      </p>
+      <p>
+        You can press Shift at any point while you hold the shortcut. Dictation never types into password fields, and your clipboard is put
+        back after the paste. It isn&apos;t available when your push-to-talk shortcut already uses Shift.
       </p>
 
       <h2>Things you can say</h2>

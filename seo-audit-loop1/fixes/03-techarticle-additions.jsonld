@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://majoor.vercel.app/docs/install#article",
+  "headline": "Install Majoor on your Mac",
+  "url": "https://majoor.vercel.app/docs/install",
+  "mainEntityOfPage": "https://majoor.vercel.app/docs/install",
+  "image": "https://majoor.vercel.app/opengraph-image.png",
+  "dateModified": "2026-12-01",
+  "inLanguage": "en",
+  "author": { "@id": "https://majoor.vercel.app/#person" },
+  "publisher": { "@id": "https://majoor.vercel.app/#person" },
+  "isPartOf": { "@id": "https://majoor.vercel.app/#website" },
+  "about": { "@id": "https://majoor.vercel.app/#software" }
+}

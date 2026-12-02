@@ -39,8 +39,12 @@ export default function AgentAlertsPage() {
       <div className="not-prose my-4">
         <AgentMockup />
       </div>
+      <p>
+        Setup is one click in the notch&apos;s Agents tab. The <Link href="/docs/claude-code-setup">setup guide</Link> lists exactly which
+        hooks Majoor adds to Claude Code and Codex, and how to remove them.
+      </p>
 
-      <h2>The problem it solves</h2>
+      <h2>Why not just use terminal notifications?</h2>
       <p>
         Coding agents work in the background. You start a task in Claude Code or Codex, switch to something else, and come back ten minutes
         later to find it stopped on a permission prompt after thirty seconds. Or it finished long ago and you didn&apos;t notice. Terminal bells

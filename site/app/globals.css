@@ -28,7 +28,7 @@
     --ink: #2a2522;
     --ink-fg: #fbf1e4;
     --mark: #f6b8b0;
-    --accent: #e8664f;
+    --accent: #b0402a; /* 5.2:1 on the paper background, 4.7:1 on surface */
   }
 
   :root.dark {

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MobileMenu } from "./mobile-menu";
 import { ThemeToggle } from "./theme-toggle";
 import { AUTHOR, GITHUB_URL, SITE_URL, downloadInfo, formatBytes, getLatestRelease } from "./site";
 
@@ -11,10 +12,10 @@ export function SiteHeader({ downloadUrl, version, releasesUrl }: { downloadUrl:
       <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-2.5">
           <Link href="/" className="flex items-center gap-2.5">
-            <Image src="/icon.svg" alt="Majoor app icon: a black notch pill glowing cyan to violet" width={34} height={34} className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
+            <Image src="/icon.svg" alt="Majoor app icon: a black notch pill glowing cyan to violet" width={34} height={34} priority className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
             <span className="text-[19px] font-bold tracking-tight">Majoor</span>
           </Link>
-          <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="-mt-3 rounded-md border border-fg/15 px-1.5 text-[10.5px] font-semibold text-fg/70 hover:text-fg">
+          <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="-mt-3 inline-flex min-h-6 items-center rounded-md border border-fg/15 px-1.5 text-[10.5px] font-semibold text-fg/70 hover:text-fg">
             {version}
           </a>
         </div>
@@ -26,6 +27,7 @@ export function SiteHeader({ downloadUrl, version, releasesUrl }: { downloadUrl:
             <GitHubIcon /> GitHub
           </a>
           <ThemeToggle />
+          <MobileMenu />
           <a href={downloadUrl} className="btn-soft ml-1 flex items-center gap-2 rounded-xl px-4 py-2.5">
             <AppleIcon className="h-4 w-4" />
             <span className="hidden sm:inline">Download for Mac</span>
@@ -78,22 +80,22 @@ export function SiteFooter() {
           </Link>
           <p className="mt-3 max-w-xs text-[13.5px] leading-relaxed text-fg/70">
             A free, open-source notch app for macOS 14+. Built by{" "}
-            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg hover:underline">
+            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 font-semibold text-fg hover:underline">
               {AUTHOR.name}
             </a>
             . MIT licensed.
           </p>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-fg/80 hover:text-fg">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 py-1.5 text-[13.5px] font-semibold text-fg/80 hover:text-fg">
             <GitHubIcon /> Source on GitHub
           </a>
         </div>
         {FOOTER_LINKS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <h2 className="text-[13px] font-bold uppercase tracking-wider text-fg/70">{col.title}</h2>
-            <ul className="mt-3 flex flex-col gap-2 text-[14px]">
+            <ul className="mt-2 flex flex-col text-[14px]">
               {col.links.map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} className="text-fg/80 hover:text-fg hover:underline">
+                  <Link href={href} className="inline-block py-1.5 text-fg/80 hover:text-fg hover:underline">
                     {label}
                   </Link>
                 </li>
@@ -129,6 +131,38 @@ export function breadcrumbLd(trail: [string, string][]) {
   };
 }
 
+// Fills in what every page-level node should carry (site, author, language,
+// image) so pages only state what's specific to them, and gives pages that
+// have no page node of their own a plain WebPage.
+const PAGE_TYPES = ["WebPage", "CollectionPage", "TechArticle", "AboutPage", "FAQPage"];
+const PERSON_REF = { "@type": "Person", "@id": `${SITE_URL}/#person`, name: AUTHOR.name, url: AUTHOR.url };
+
+function pageSchema(trail: [string, string][], schema: object[], title: React.ReactNode): object[] {
+  const [path, crumb] = trail[trail.length - 1];
+  const name = typeof title === "string" ? title.replace(/\.$/, "") : crumb;
+  const url = `${SITE_URL}${path}`;
+  const common = {
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    inLanguage: "en",
+    image: `${SITE_URL}/opengraph-image.png`,
+  };
+  const nodes = schema as Record<string, unknown>[];
+  const out = nodes.map((n) => {
+    if (!PAGE_TYPES.includes(n["@type"] as string)) return n;
+    const node: Record<string, unknown> = { ...common, ...n };
+    if (n["@type"] === "TechArticle") {
+      node.author = PERSON_REF;
+      node.publisher = node.publisher ?? PERSON_REF;
+      node.mainEntityOfPage = node.mainEntityOfPage ?? url;
+    }
+    return node;
+  });
+  if (!nodes.some((n) => PAGE_TYPES.includes(n["@type"] as string))) {
+    out.push({ "@type": "WebPage", "@id": `${url}#webpage`, url, name, about: { "@id": `${SITE_URL}/#software` }, ...common });
+  }
+  return out;
+}
+
 // Layout for every page except the home page: header, breadcrumbs, a hero
 // with a one-line answer, the page body, a download block and the footer.
 // `trail` is the breadcrumb path after Home, ending with this page.
@@ -153,13 +187,13 @@ export async function SubPage({
   const d = downloadInfo(release);
   return (
     <div className="relative min-h-screen overflow-x-clip">
-      <JsonLd data={{ "@context": "https://schema.org", "@graph": [breadcrumbLd(trail), ...schema] }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [breadcrumbLd(trail), ...pageSchema(trail, schema, title)] }} />
       <SiteHeader downloadUrl={d.downloadUrl} version={d.version} releasesUrl={d.releasesUrl} />
       <main className="mx-auto w-full max-w-4xl px-4 sm:px-6">
         <nav aria-label="Breadcrumb" className="pt-8 text-[13.5px] text-fg/70">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="hover:text-fg hover:underline">Home</Link>
+              <Link href="/" className="inline-block py-1 hover:text-fg hover:underline">Home</Link>
             </li>
             {trail.map(([href, name], i) => (
               <li key={href} className="flex items-center gap-1.5">
@@ -167,7 +201,7 @@ export async function SubPage({
                 {i === trail.length - 1 ? (
                   <span aria-current="page" className="font-semibold text-fg">{name}</span>
                 ) : (
-                  <Link href={href} className="hover:text-fg hover:underline">{name}</Link>
+                  <Link href={href} className="inline-block py-1 hover:text-fg hover:underline">{name}</Link>
                 )}
               </li>
             ))}
@@ -177,7 +211,15 @@ export async function SubPage({
           <p className="font-hand text-[26px] text-accent">{eyebrow}</p>
           <h1 className="mt-1 text-balance text-[40px] font-bold leading-[1.02] tracking-[-0.04em] sm:text-[60px]">{title}</h1>
           <p className="mt-6 max-w-2xl text-pretty text-[18px] leading-relaxed text-fg/80">{lead}</p>
-          {updated && <p className="mt-4 text-[13px] text-fg/65">Updated {updated}</p>}
+          {updated && (
+            <p className="mt-4 text-[13px] text-fg/65">
+              Updated {updated} · By{" "}
+              <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg/80 hover:underline">
+                {AUTHOR.name}
+              </a>
+              , who builds Majoor
+            </p>
+          )}
         </div>
         <div className="prose-majoor mt-12">{children}</div>
         <DownloadBlock downloadUrl={d.downloadUrl} size={d.primary ? formatBytes(d.primary.size) : null} version={d.version} date={d.releaseDate} />

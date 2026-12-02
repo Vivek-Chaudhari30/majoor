@@ -1,0 +1,25 @@
+{
+ "scores": {"content_quality": 86, "on_page_seo": 93},
+ "eeat": {"experience": 80, "expertise": 82, "authoritativeness": 55, "trustworthiness": 90},
+ "content_quality_py": {"page": "homepage", "overall_quality": 86, "filler_score": 0, "ai_pattern_score": 0, "information_density": 0.527, "repetition_score": 14, "flags": []},
+ "metadata_template_py": {"pages": 13, "templated": 0, "shared_cta_phrases": [], "site_risk": "none"},
+ "ai_citation_readiness": 86,
+ "fact_contradictions": [],
+ "fact_gaps": ["Alcove column 'Paid' unsourced (compare/page.tsx)", "Homepage FAQ and site.ts description still say Control+Option / ⌃⌥ without 'default'"],
+ "previous_findings_status": [
+  {"title":"Dictation undocumented","status":"fixed","evidence":"dictat now in page.tsx (2), features/page.tsx (1), features/voice/page.tsx (6); voice title now '...Voice Assistant & Dictation'"},
+  {"title":"Voice title/description fixed Control+Option","status":"fixed","evidence":"description says 'Control+Option by default'"},
+  {"title":"No About/author/E-E-A-T page","status":"still_open","evidence":"No About page; Person schema on homepage and author in TechArticle schema of docs; compare pages have visible 'Checked: Dec 1, 2026' but no visible byline/maintainer block, no stars/testimonials"},
+  {"title":"Competitor claims unverified","status":"partially_fixed","evidence":"NotchNook/Boring Notch now have 'Checked: Dec 1, 2026' plus source links and a clear '-' meaning; Alcove still 'Paid'/closed with no source"},
+  {"title":"Thin-ish feature pages / missing feature pages","status":"still_open","evidence":"Words: features 591, teleprompter 674, privacy 531, compare 694; no pages for clipboard, notch alerts, timers/notes, stats"},
+  {"title":"Image missing alt","status":"still_open_low","evidence":"Homepage 1, others 2: decorative icon.svg alt='' (components.tsx 78, 234) counted by crawler; homepage extra one unidentified"},
+  {"title":"Identical lastmod / canonical without slash","status":"still_open_info","evidence":"All 13 ROUTES updated 2026-12-01 in site.ts"},
+  {"title":"Short titles changelog/privacy","status":"fixed","evidence":"49 and 45 chars"}
+ ],
+ "new_findings": [
+  {"title":"robots.ts replaced by public/robots.txt","severity":"info","evidence":"Live robots.txt 200, valid, Sitemap declared, Content-Signal; no issue (robots.ts deletion staged in git)"},
+  {"title":"Uniform lastmod now overstated freshness","severity":"low","evidence":"Every page dated Dec 1 2026 though many unchanged; set real per-page dates","file":"site/app/site.ts"}
+ ],
+ "strengths": ["13/13 pages 200, one H1, no duplicate/missing titles or descriptions, titles 42-57, descriptions 136-165 chars (voice 165 slightly over ~160)", "metadata_template site_risk none", "No cross-page contradictions found", "Rich schema and llms.txt, 12 inlinks per page, no orphans/broken links", "Honest limitations (not notarized, unverified cells)"],
+ "csv": null
+}

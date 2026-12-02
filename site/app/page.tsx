@@ -48,7 +48,7 @@ export default async function Home() {
           </div>
           <p className="rise mt-6 text-[13px] font-medium text-fg/70" style={{ animationDelay: "0.28s" }}>
             {version}
-            {releaseDate && ` · released ${releaseDate}`} · macOS 14+ · Apple Silicon &amp; Intel · MIT licensed
+            {releaseDate && ` · released ${releaseDate}`} · macOS 14+ · Apple Silicon &amp; Intel · works on Macs without a notch · MIT licensed
           </p>
 
           <div className="rise mt-16 w-full sm:mt-20" style={{ animationDelay: "0.35s" }}>
@@ -82,7 +82,7 @@ export default async function Home() {
                 </h3>
                 <p className="mt-2 max-w-[220px] text-[13.5px] leading-snug text-fg/70">{f.body}</p>
                 {f.href && (
-                  <Link href={f.href} className="mt-2 text-[13px] font-semibold text-accent hover:underline">
+                  <Link href={f.href} className="mt-1 inline-block py-1 text-[13px] font-semibold text-accent hover:underline">
                     Learn more<span className="sr-only"> about {f.title.join(" ").replace("&", "and")}</span> →
                   </Link>
                 )}
@@ -119,7 +119,7 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/features/agent-alerts" className="mt-8 inline-block text-[15px] font-semibold text-accent hover:underline">
+                <Link href="/features/agent-alerts" className="mt-7 inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
                   How agent alerts work →
                 </Link>
               </div>
@@ -152,7 +152,7 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/features/file-shelf" className="mt-8 inline-block text-[15px] font-semibold text-accent hover:underline">
+                <Link href="/features/file-shelf" className="mt-7 inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
                   More about the file shelf →
                 </Link>
               </div>
@@ -213,7 +213,7 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/features/teleprompter" className="mt-8 inline-block text-[15px] font-semibold text-accent hover:underline">
+                <Link href="/features/teleprompter" className="mt-7 inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
                   More about the teleprompter →
                 </Link>
               </div>
@@ -235,7 +235,7 @@ export default async function Home() {
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-fg/70">
               Push-to-talk, no wake word, no always-on mic. Majoor opens what you asked for, answers your question, or remembers what you
-              told it.
+              told it. Add ⇧ Shift and it types your words into any text field instead.
             </p>
           </Reveal>
 
@@ -249,7 +249,7 @@ export default async function Home() {
           </div>
           <p className="mt-10 text-center text-[13px] text-fg/70">Voice uses your own OpenAI key · roughly $0.05–$0.15 a day at light use</p>
           <p className="mt-3 text-center">
-            <Link href="/features/voice" className="text-[15px] font-semibold text-accent hover:underline">
+            <Link href="/features/voice" className="inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
               Everything you can say →
             </Link>
           </p>
@@ -274,7 +274,7 @@ export default async function Home() {
             ))}
           </ol>
           <p className="mt-8 text-center">
-            <Link href="/docs/install" className="text-[15px] font-semibold text-accent hover:underline">
+            <Link href="/docs/install" className="inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
               Full install guide and troubleshooting →
             </Link>
           </p>
@@ -315,7 +315,7 @@ export default async function Home() {
               {primary && ` · ${formatBytes(primary.size)}`}
             </p>
             {dmg && zip && (
-              <a href={zip.browser_download_url} className="mt-2 text-[13px] text-fg/70 underline-offset-2 hover:text-fg/70 hover:underline">
+              <a href={zip.browser_download_url} className="mt-1 inline-block py-1.5 text-[13px] text-fg/70 underline-offset-2 hover:text-fg hover:underline">
                 or get the .zip
               </a>
             )}
@@ -428,7 +428,7 @@ const SCREENS = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is Majoor?",
-    a: "Majoor is a free, open-source notch app for macOS 14 and later. It turns the MacBook notch into a small island with now playing, a file shelf, clipboard history, notes and to-dos, timers, your next meeting, live system stats, an under-camera teleprompter, live Claude Code and Codex agent status, and a push-to-talk voice assistant on Control+Option. It has no Dock or menu-bar icon.",
+    a: "Majoor is a free, open-source notch app for macOS 14 and later. It turns the MacBook notch into a small island with now playing, a file shelf, clipboard history, notes and to-dos, timers, your next meeting, live system stats, an under-camera teleprompter, live Claude Code and Codex agent status, and a push-to-talk voice assistant (Control+Option by default). It has no Dock or menu-bar icon.",
   },
   {
     q: "Is Majoor really free?",
@@ -448,15 +448,23 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Does voice need an API key, and what is sent to OpenAI?",
-    a: "Only voice needs a key. Holding Control+Option uses your own OpenAI key: gpt-4o-mini-transcribe turns your speech into text, gpt-4o-mini decides what to do, and gpt-4o-mini-tts speaks the short reply. So the audio of the request, the transcript and the reply text go to OpenAI, and nothing else. You pay OpenAI directly, roughly $0.05 to $0.15 a day at light use. Music, the shelf, clipboard, notes, timers, stats, agent alerts and the teleprompter all work without a key.",
+    a: "Only voice needs a key. Holding the push-to-talk shortcut (Control+Option by default) uses your own OpenAI key: gpt-4o-mini-transcribe turns your speech into text, gpt-4o-mini decides what to do, and gpt-4o-mini-tts speaks the short reply. So the audio of the request, the transcript and the reply text go to OpenAI, and nothing else. You pay OpenAI directly, roughly $0.05 to $0.15 a day at light use. Music, the shelf, clipboard, notes, timers, stats, agent alerts and the teleprompter all work without a key.",
   },
   {
     q: "Is it safe to install? It's not notarized.",
-    a: "Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Right-click Majoor, choose Open and confirm once (or click Open Anyway in System Settings → Privacy & Security). All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the Control+Option shortcut.",
+    a: "Majoor is code-signed but not notarized by Apple yet, so macOS warns you the first time. Right-click Majoor, choose Open and confirm once (or click Open Anyway in System Settings → Privacy & Security). All of the source is on GitHub, so you can read it or build it yourself in Xcode. It asks for Microphone access for voice and Accessibility access for the push-to-talk shortcut.",
   },
   {
     q: "How is it different from NotchNook?",
     a: "NotchNook is a paid app ($25 lifetime or a monthly plan). Majoor is free and open source, has a file shelf with AirDrop too, and adds an under-camera teleprompter, a recording mode that hides from screen shares, live system stats, push-to-talk voice and live Claude Code and Codex agent status. NotchNook is older and more polished.",
+  },
+  {
+    q: "Can Majoor type what I say (dictation)?",
+    a: "Yes. Hold the push-to-talk shortcut plus Shift (Control+Option+Shift by default) and Majoor types your words into the text field you're in, in any app. Dictation only transcribes and pastes, so nothing is opened or run, and it never types into password fields. It uses the same OpenAI key as voice.",
+  },
+  {
+    q: "What are the alternatives to Majoor?",
+    a: "The best-known notch apps are NotchNook (paid), Boring Notch (free and open source) and Alcove (paid). Majoor is free and open source like Boring Notch, and adds live Claude Code and Codex status, an under-camera teleprompter and push-to-talk voice. The compare page lists the differences side by side.",
   },
   {
     q: "Does Majoor update itself?",
@@ -508,7 +516,7 @@ function buildJsonLd({ downloadUrl, release, size }: { downloadUrl: string; rele
           "Live system stats",
           "Under-camera teleprompter with voice pacing",
           "Recording mode hidden from screen sharing",
-          "Push-to-talk voice assistant on Control+Option",
+          "Push-to-talk voice assistant (Control+Option by default)",
           "Automatic updates",
         ],
         ...(release
@@ -527,7 +535,6 @@ function buildJsonLd({ downloadUrl, release, size }: { downloadUrl: string; rele
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         author: { "@id": `${SITE_URL}/#person` },
-        codeRepository: `https://github.com/${GITHUB_REPO}`,
         sameAs: [`https://github.com/${GITHUB_REPO}`],
       },
       {

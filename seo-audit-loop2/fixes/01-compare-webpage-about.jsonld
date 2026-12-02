@@ -1,0 +1,14 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://majoor.vercel.app/compare#webpage",
+      "url": "https://majoor.vercel.app/compare",
+      "name": "Majoor compared with other Mac notch apps",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://majoor.vercel.app/#website" },
+      "about": { "@id": "https://majoor.vercel.app/#software" }
+    }
+  ]
+}

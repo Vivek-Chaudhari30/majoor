@@ -1,0 +1,9 @@
+{"category":"Performance","score":92,"previous_score":94,"data_source":"lab (Lighthouse 13.5.0 local mobile, 2026-12-02); PSI rate-limited (keyless), no CrUX",
+"lighthouse_scores":{"/":{"runs":[84,98],"note":"high variance between runs"},"/features/voice":98,"/docs/install":100},
+"cwv":{"LCP":"not extracted (wrapper returns only category score; raw audits not retained)","INP":"unknown, no field data","CLS":"not extracted; images carry width/height"},
+"ttfb_s":0.106,"html_br_kb":23.8,"html_raw_kb":173.5,"js_br_kb_home":241,"css_br_kb":11.4,"fonts_kb":127,"favicon":{"file":"/icon.png","bytes":18429,"was":345745,"declared":"128x128","live":true},
+"largest_assets_kb":{"font a85fe84":74.6,"chunk 2cya":72.3,"chunk 07u_":41.4,"chunk 0cz1":41.3,"font caa3":29.3,"font 797e":23.1,"screens/home.png":133.6,"screens/stats.png":158.1,"audio m4a x3":"1130-1197 each"},
+"image_variants":"next/image srcSet 7 widths (640-2048, q75); fallback src 2048w; below-fold lazy",
+"issues":[{"sev":"medium","fix":"Homepage score varied 84 to 98: likely TBT/LCP jitter from notch-demo and spotify-player hydration; lazy-load or facade them (next/dynamic), then re-measure"},{"sev":"low","fix":"Fonts 127 KB over 3 files: drop unused weights/subsets"},{"sev":"low","fix":"images.deviceSizes to drop 1920/2048 for 560px slots (fallback src is 2048w)"},{"sev":"low","fix":"HTML 173 KB raw (24 KB br): check inline RSC payload"},{"sev":"low","fix":"Audio only loads on interaction? confirm preload=none (3.5 MB total)"},{"sev":"low","fix":"Add Vercel Speed Insights for field INP/LCP"}],
+"resolved_since_loop1":["favicon 346 KB to 18 KB","CSP frame-src spotify now live (report-only)"],
+"limitations":["per-metric values not extractable: lighthouse_agentic.py discards raw JSON, no standalone lighthouse binary, PSI keyless quota exhausted","mobile only","single run per page (2 for home)"]}

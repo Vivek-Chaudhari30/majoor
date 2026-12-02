@@ -2,9 +2,9 @@ import { SubPage } from "../components";
 import { GITHUB_URL, SITE_URL, formatDate, getReleases, pageMetadata, type Release } from "../site";
 
 export const metadata = pageMetadata({
-  title: "Majoor Changelog: Every Release",
+  title: "Majoor Changelog: Release Notes for Every Version",
   description:
-    "What's new in each version of Majoor, the free notch app for Mac: file shelf, Claude Code approvals, natural voice, automatic updates and more.",
+    "Release notes for every Majoor version, the free notch app for Mac: file shelf, Claude Code approvals, natural voice, custom shortcuts and automatic updates.",
   path: "/changelog",
 });
 
