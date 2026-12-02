@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, SubPage, Table } from "../../components";
+import { Callout, SubPage, Table, faqLd } from "../../components";
 import { pageMetadata } from "../../site";
 
 export const metadata = pageMetadata({
@@ -9,6 +9,25 @@ export const metadata = pageMetadata({
 });
 
 const BN = "https://github.com/TheBoredTeam/boring.notch";
+
+const FAQ: [string, string][] = [
+  [
+    "Are both apps really free?",
+    "Yes. Both are free and open source. Majoor's voice feature calls OpenAI with your own key, which costs roughly $0.05–$0.15 a day at light use; nothing else in Majoor costs money."
+  ],
+  [
+    "Which one is safer to install?",
+    "Neither is notarized by Apple, so macOS warns you the first time for both. Both publish their full source on GitHub, so you can read it or build it yourself. Majoor's first-launch steps are on the install page."
+  ],
+  [
+    "Can I run them side by side?",
+    "Not usefully. Both want the notch and the hover area under it. Quit one while you try the other."
+  ],
+  [
+    "Does Majoor replace the volume and brightness HUD?",
+    "No. If that matters to you, Boring Notch does it."
+  ]
+];
 
 export default function VsBoringNotch() {
   return (
@@ -27,6 +46,7 @@ export default function VsBoringNotch() {
         </>
       }
       updated="Dec 2, 2026"
+      schema={[faqLd("/compare/boring-notch", FAQ)]}
     >
       <p>
         If you&apos;ve decided you want a free notch app, these are the two you&apos;ll probably end up choosing between. They share the same

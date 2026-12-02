@@ -78,7 +78,7 @@ export default function FeaturesPage() {
         {SPOKES.map((s) => (
           <li key={s.href}>
             <Link href={s.href} className="group flex h-full flex-col rounded-[24px] bg-surface p-6 transition-transform hover:-translate-y-0.5">
-              <h2 className="text-[21px] font-bold tracking-tight">{s.title}</h2>
+              <h3 className="text-[21px] font-bold tracking-tight">{s.title}</h3>
               <p className="mt-2 flex-1 text-[15px] leading-relaxed text-fg/80">{s.body}</p>
               <span className="mt-4 text-[14px] font-semibold text-accent">Read more →</span>
             </Link>

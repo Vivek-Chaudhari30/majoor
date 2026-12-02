@@ -1,0 +1,11 @@
+{"category":"Technical SEO","score":94,"pass":{"crawlability":true,"indexability":true,"security":"mostly","url_structure":true,"mobile":true,"structured_data":true,"js_rendering":"SSR/prerendered","indexnow":"not implemented (optional)"},
+"findings":[
+{"id":"L5-1","title":"inlineCss: HTML doubled raw (172KB to 357KB) but only 39KB brotli; caching intact","severity":"Low","evidence":"inline <style> 61KB, inline scripts/RSC payload 227KB, svg 14KB; brotli 39,320B home, ~27KB inner pages; HTML cache-control public,max-age=0,must-revalidate + ETag, x-vercel-cache HIT; /_next/static css still immutable 1yr","recommendation":"Acceptable. Watch the 227KB RSC payload (largest share); trim large props passed to client components (notch-demo, mockups) if it grows.","file":"site/next.config.ts","status":"new, no action"},
+{"id":"L4-1","title":"First gallery image lazy-loaded (accepted)","severity":"Low","file":"site/app/page.tsx","status":"accepted"},
+{"id":"L4-2","title":"CSP report-only, unsafe-inline, no object-src (accepted)","severity":"Low","recommendation":"Add object-src 'none' when enforcing.","file":"site/next.config.ts","status":"still open (accepted)"},
+{"id":"L4-3","title":"www.majoor.vercel.app cert mismatch (moot on vercel.app)","severity":"Low","file":"site/app/site.ts","status":"still open"},
+{"id":"L4-4","title":"Sitemap lastmod likely build-date based","severity":"Low","file":"site/app/sitemap.ts","status":"still open"},
+{"id":"L4-5","title":"Homepage canonical without trailing slash vs sitemap '/'","severity":"Low","file":"site/app/layout.tsx","status":"still open"}],
+"fixed":[],"regressed":[],"new":["L5-1"],
+"passes":["robots 200 with explicit AI crawler allows + Content-Signal; sitemap valid, 13 URLs, 13/13 200, no orphans/dupes/broken/redirect chains","HTTP->HTTPS single 308, TLS1.3, cert 58d, HSTS preload-ready","XFO DENY, nosniff, referrer-policy, permissions-policy","page_checks 45 run: 0 Critical/High, 1 Medium (accepted)"],
+"notes":"No render run, no sandbox warnings. Score 94, unchanged."}

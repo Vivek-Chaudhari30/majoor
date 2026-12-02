@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, SubPage, Table } from "../../components";
+import { Callout, SubPage, Table, faqLd } from "../../components";
 import { pageMetadata } from "../../site";
 
 export const metadata = pageMetadata({
@@ -9,6 +9,25 @@ export const metadata = pageMetadata({
 });
 
 const NN = "https://lo.cafe/notchnook";
+
+const FAQ: [string, string][] = [
+  [
+    "Is Majoor a free NotchNook alternative?",
+    "Yes. Majoor is free and open source under the MIT license, and it covers NotchNook's core: now playing, a file shelf with AirDrop and your calendar. It doesn't try to copy NotchNook's widgets one for one."
+  ],
+  [
+    "Does Majoor have a file shelf like NotchNook?",
+    "Yes, since v1.6.0. Drop files, folders, images, links or text on the notch, then drag them out again, AirDrop them or open them in Quick Look."
+  ],
+  [
+    "Can I run both?",
+    "Technically yes, but both want the same hover area at the top of the screen, so they'll fight over it. Quit one while you try the other."
+  ],
+  [
+    "Does Majoor work on a Mac without a notch?",
+    "Yes. Release builds are universal (Apple Silicon and Intel) and need macOS 14 or later. Without a notch, Majoor draws its own island at the top of the screen."
+  ]
+];
 
 export default function VsNotchNook() {
   return (
@@ -26,7 +45,8 @@ export default function VsNotchNook() {
           support; pick Majoor for price, source code and the extra tools.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
+      schema={[faqLd("/compare/notchnook", FAQ)]}
     >
       <p>
         Both apps turn the MacBook notch into a panel that opens when you hover it. They overlap on the basics: music controls, a place to park

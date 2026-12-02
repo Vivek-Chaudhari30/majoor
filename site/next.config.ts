@@ -21,10 +21,6 @@ const SECURITY = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The whole Tailwind stylesheet is ~12 KB, so inlining it in <head> saves a
-  // render-blocking request for first-time visitors (most of this site's
-  // traffic). See node_modules/next/dist/docs/.../inlineCss.md.
-  experimental: { inlineCss: true },
   // No 3840w variants: the widest image slot is ~1100px, so 2x is enough.
   images: { deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048] },
   async headers() {

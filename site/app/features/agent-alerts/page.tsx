@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Callout, SubPage, Table } from "../../components";
+import { Callout, SubPage, Table, faqLd } from "../../components";
 import { AgentMockup } from "../../mockups";
 import { SITE_URL, pageMetadata } from "../../site";
 
@@ -11,6 +11,25 @@ export const metadata = pageMetadata({
     "See when Claude Code or Codex is working, done or needs you, right in the MacBook notch. Approve permission prompts and watch usage limits. Free.",
   path: PATH,
 });
+
+const FAQ: [string, string][] = [
+  [
+    "Does it slow Claude Code down?",
+    "No. Status hooks send one short message and return. Measured on a Debug build, an answer from the notch reaches Claude in about 6 ms, and a hook with no Majoor running exits straight away."
+  ],
+  [
+    "Can I keep answering prompts in the terminal?",
+    "Yes. Claude's own dialog shows as usual. If you answer there, the notch card clears within about a tenth of a second. You can also turn notch answering off in the Agents tab and keep only the status view."
+  ],
+  [
+    "Does it work with the Claude desktop app?",
+    "Yes. Sessions from the Claude app, the terminal and editors all show up, and a Claude app session opens straight to its conversation."
+  ],
+  [
+    "Is it free?",
+    "Yes. Majoor is free and MIT licensed. Agent alerts need no API key. Only the optional voice assistant uses your own OpenAI key."
+  ]
+];
 
 export default function AgentAlertsPage() {
   return (
@@ -26,6 +45,7 @@ export default function AgentAlertsPage() {
       }
       updated="Dec 2, 2026"
       schema={[
+        faqLd(PATH, FAQ),
         {
           "@type": "WebPage",
           "@id": `${SITE_URL}${PATH}#webpage`,
@@ -46,8 +66,7 @@ export default function AgentAlertsPage() {
 
       <h2>Why not just use terminal notifications?</h2>
       <p>
-        Because they&apos;re easy to miss. Terminal bells and system notifications pile up in Notification Center, while the notch is always in
-        view. Coding agents work in the background. You start a task in Claude Code or Codex, switch to something else, and come back ten minutes
+        Terminal bells and system notifications are easy to miss and pile up in Notification Center, while the notch is always in view. Coding agents work in the background. You start a task in Claude Code or Codex, switch to something else, and come back ten minutes
         later to find it stopped on a permission prompt after thirty seconds. Or it finished long ago and you didn&apos;t notice.
       </p>
       <p>

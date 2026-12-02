@@ -1,0 +1,11 @@
+# Agentic readiness, loop 5 (2026-12-02)
+- Lighthouse Agentic Browsing: not measured (PSI HTTP 429 daily quota, mobile and desktop). No X/N.
+- Agent-UX heuristic: 100/100, complete (958 a11y nodes, 39 interactive, 0 unnamed).
+- Server rendering: pass (1683 words without JS). robots.txt: 2 groups, 10 AI UAs named, none blocked.
+- Content-Signal (Cloudflare draft, checked 2026-09-23): search=yes, ai-input=yes, ai-train=yes.
+- Access policy: training allowed; search allowed; user-triggered agents allowed.
+- llms.txt: see agentic.json notes (unchanged from loop 4).
+- Markdown: none (Accept negotiation returns HTML, /index.md 404). Opportunity.
+- WebMCP, ai-catalog.json, /.well-known docs: absent (404). Drafts; no transactions on site. No action.
+- Vs loop 4: no change.
+- Open: add a Google API key for PSI; optional Spotify iframe title/inert.

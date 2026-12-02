@@ -1,0 +1,7 @@
+{"score":94,"pages":13,"formats":["JSON-LD"],"live_verified":true,"errors":[],
+"warnings":["Changelog ItemList (10 items) still depends on GitHub API at build time"],
+"info":["FAQPage on home: no Google SERP feature since 2026-05-07; AI/GEO benefit unconfirmed","No aggregateRating/review (correctly not invented)","All 13 pages: 1 valid JSON-LD block, @context https://schema.org, no http:// URLs; BreadcrumbList on 12 subpages"],
+"vs_loop4":"identical, no regressions, no new issues",
+"regressed":[],
+"unconfirmed_facts":["datePublished/dateModified equal build dates, not verified as true dates","aggregateRating/review","fileSize vs actual dmg size"],
+"fixes":[]}

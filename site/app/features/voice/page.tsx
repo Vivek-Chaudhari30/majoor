@@ -74,7 +74,7 @@ export default function VoicePage() {
 
       <h2>Can I dictate into any text field?</h2>
       <p>
-        Add <kbd>⇧ Shift</kbd> to the shortcut (<kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⇧</kbd> by default) and Majoor types what you say into the
+        Yes. Add <kbd>⇧ Shift</kbd> to the shortcut (<kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⇧</kbd> by default) and Majoor types what you say into the
         text field you&apos;re in, in any app. Dictation skips the model: your audio is transcribed and the words are pasted at the cursor, so
         nothing is opened or run. The notch shows &ldquo;Dictating…&rdquo; while you speak and the Voice list logs where the text went.
       </p>

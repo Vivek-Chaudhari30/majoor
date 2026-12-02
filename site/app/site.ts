@@ -91,7 +91,7 @@ export const ROUTES: { path: string; updated: string }[] = [
   { path: "/features/teleprompter", updated: "2026-12-02" },
   { path: "/features/voice", updated: "2026-12-02" },
   { path: "/compare", updated: "2026-12-02" },
-  { path: "/compare/notchnook", updated: "2026-12-01" },
+  { path: "/compare/notchnook", updated: "2026-12-02" },
   { path: "/compare/boring-notch", updated: "2026-12-02" },
   { path: "/docs/install", updated: "2026-12-02" },
   { path: "/docs/claude-code-setup", updated: "2026-12-02" },

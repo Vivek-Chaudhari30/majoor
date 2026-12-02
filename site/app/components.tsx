@@ -131,10 +131,20 @@ export function breadcrumbLd(trail: [string, string][]) {
   };
 }
 
+// FAQPage for a page's visible "Questions" section. The answers must be the
+// same text the page shows (plain text, no markup).
+export function faqLd(path: string, qa: [string, string][]) {
+  return {
+    "@type": "FAQPage",
+    "@id": `${SITE_URL}${path}#faq`,
+    mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
+}
+
 // Fills in what every page-level node should carry (site, author, language,
 // image) so pages only state what's specific to them, and gives pages that
 // have no page node of their own a plain WebPage.
-const PAGE_TYPES = ["WebPage", "CollectionPage", "TechArticle", "AboutPage", "FAQPage"];
+const PAGE_TYPES = ["WebPage", "CollectionPage", "TechArticle", "AboutPage"];
 const PERSON_REF = { "@type": "Person", "@id": `${SITE_URL}/#person`, name: AUTHOR.name, url: AUTHOR.url };
 
 function pageSchema(trail: [string, string][], schema: object[], title: React.ReactNode): object[] {
