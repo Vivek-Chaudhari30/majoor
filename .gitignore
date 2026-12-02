@@ -77,3 +77,9 @@ brag-output*/
 seo-audit-loop*/
 majoor.vercel.app-audit*/
 seo-plan/
+
+# Launch / marketing drafts and local tool config (kept locally, not in the repo)
+launch/
+.claude/
+seo-audit*/
+/majoor-icon-*.png
