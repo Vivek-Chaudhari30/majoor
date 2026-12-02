@@ -51,8 +51,8 @@ export default function PrivacyPage() {
         With no key, no internet, or the Mac voice picked, replies are spoken by macOS on your Mac and nothing goes to OpenAI for that step.
       </p>
       <p>
-        OpenAI&apos;s API policy is not to train on API data by default. Your key lives in <code>~/.majoor/config.json</code> with owner-only
-        permissions (<code>0600</code>). It&apos;s never in the source code.
+        OpenAI&apos;s API policy is not to train on API data by default. Your key lives in your Mac&apos;s login Keychain, encrypted, and only Majoor can read it without
+        asking you. It&apos;s never in the source code or in a plain-text file.
       </p>
 
       <h2 id="local">What stays on your Mac</h2>

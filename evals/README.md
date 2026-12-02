@@ -17,8 +17,9 @@ pip install openai
 
 API key resolution mirrors the Swift app's `Config.swift`:
 
-1. `~/.majoor/config.json` → `{"openai_api_key": "sk-..."}`
-2. `$OPENAI_API_KEY` env var
+1. `$OPENAI_API_KEY` env var (simplest for evals)
+2. `~/.majoor/config.json` → `{"openai_api_key": "sk-..."}` (only until Majoor moves it into the Keychain)
+3. The Keychain item Majoor saves (service `com.majoor.app`, account `openai`), read with `security find-generic-password`. macOS asks once whether `security` may read it: click Allow, or use the env var.
 
 ## Usage
 

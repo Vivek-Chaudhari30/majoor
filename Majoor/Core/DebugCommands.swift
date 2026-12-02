@@ -107,6 +107,9 @@ enum DebugCommands {
         case "theme": if let t = NotchTheme(rawValue: arg) { UserDefaults.standard.set(t.rawValue, forKey: NotchTheme.storageKey) }
         case "onboarding.show": AppActions.shared.showOnboarding()
         case "setup.nokey": AppActions.shared.showMissingKeyAlert()   // the ⌃⌥-without-key alert
+        case "key.state":   // where the OpenAI key comes from (never logs the key itself)
+            Log.info("KEY source=\(Config.keySource) hint=\(Config.openAIKey.map(Config.maskedKey) ?? "none") service=\(KeychainKey.service)")
+        case "key.remove": Config.removeAPIKey()
         case "tips.start": NotchTips.shared.start()
         case "tips.hide": NotchTips.shared.hideAll()
         case "nowplaying.seek": if let s = Double(arg) { NowPlayingController.shared.seek(to: s) }
