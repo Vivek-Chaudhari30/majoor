@@ -24,7 +24,7 @@ export default function FileShelfPage() {
           it, or open it in Quick Look. Items expire on their own, and the shelf never grows past 1 GB.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={[
         {
           "@type": "WebPage",
@@ -32,7 +32,7 @@ export default function FileShelfPage() {
           url: `${SITE_URL}${PATH}`,
           name: "Notch file shelf for Mac",
           about: { "@id": `${SITE_URL}/#software` },
-          dateModified: "2026-12-01",
+          dateModified: "2026-12-02",
         },
       ]}
     >
@@ -40,17 +40,17 @@ export default function FileShelfPage() {
         <ShelfMockup />
       </div>
 
-      <h2>Why a shelf</h2>
+      <h2>What is a notch file shelf for?</h2>
       <p>
         Moving a file between two apps often means two windows side by side, or a desktop full of things you meant to put away. A shelf is a
         middle step: drop the file on the notch, go find the place it belongs, and drag it out there. The notch is reachable from every app,
         every Space and full-screen windows, so the shelf is always one move away.
       </p>
 
-      <h2>Drop anything in</h2>
+      <h2>What can I drop on the shelf?</h2>
       <p>
-        Start dragging and move toward the top of the screen. The drop zone around the notch is generous, and the shelf opens as soon as your
-        drag gets close. It accepts:
+        Files, folders, images, links and text, from Finder, a browser or almost any app. Start dragging and move toward the top of the screen:
+        the drop zone around the notch is generous, and the shelf opens as soon as your drag gets close. In detail:
       </p>
       <ul>
         <li>Files and folders from Finder or any app</li>
@@ -59,8 +59,11 @@ export default function FileShelfPage() {
         <li>Selected text from any app (up to 100,000 characters)</li>
       </ul>
 
-      <h2>Use it from the shelf</h2>
-      <p>The Shelf tab sits right after Home. Tiles work like Finder icons:</p>
+      <h2>How do I drag, AirDrop or Quick Look items?</h2>
+      <p>
+        Like Finder icons: click to select, drag a tile (or the whole selection) out to copy it anywhere, and use the right-click menu or the
+        header bar for AirDrop, Share or Quick Look. The Shelf tab sits right after Home:
+      </p>
       <Table
         head={["Action", "How"]}
         rows={[
@@ -78,10 +81,11 @@ export default function FileShelfPage() {
         you drag out or while Quick Look is up.
       </p>
 
-      <h2>Bounded on purpose</h2>
+      <h2>How much disk space does the shelf use?</h2>
       <p>
-        Some notch shelves copy every file you drop and keep it forever, which quietly eats disk space. Majoor&apos;s shelf is built to stay
-        small:
+        Very little: copies are capped at <strong>1 GB</strong>, the shelf holds at most <strong>100 items</strong>, and items expire after{" "}
+        <strong>1 day</strong> by default. Some notch shelves copy every file you drop and keep it forever, which quietly eats disk space.
+        Majoor&apos;s shelf is built to stay small:
       </p>
       <ul>
         <li>

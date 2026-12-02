@@ -12,7 +12,14 @@ export function MobileMenu() {
     if ((e.target as HTMLElement).closest("a")) e.currentTarget.closest("details")?.removeAttribute("open");
   };
   return (
-    <details className="group relative md:hidden">
+    <details
+      className="group relative md:hidden"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") return;
+        e.currentTarget.removeAttribute("open");
+        e.currentTarget.querySelector("summary")?.focus();
+      }}
+    >
       <summary
         aria-label="Menu"
         className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl hover:bg-fg/[0.06] [&::-webkit-details-marker]:hidden"

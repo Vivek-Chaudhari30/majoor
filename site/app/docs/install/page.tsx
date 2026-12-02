@@ -18,7 +18,7 @@ const schema = [
     url: `${SITE_URL}/docs/install`,
     author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url },
     datePublished: "2026-12-01",
-    dateModified: "2026-12-01",
+    dateModified: "2026-12-02",
     inLanguage: "en",
     about: { "@id": `${SITE_URL}/#software` },
   },
@@ -31,7 +31,7 @@ export default function InstallPage() {
       eyebrow="docs"
       title="Install Majoor on your Mac"
       lead="Download the DMG, drag Majoor into Applications, open it once with right-click → Open, and let onboarding ask for Microphone and Accessibility. It takes about a minute on macOS 14 or later."
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={schema}
     >
       <h2 id="requirements">Requirements</h2>

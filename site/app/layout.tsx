@@ -11,11 +11,16 @@ const hand = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
   weight: ["500", "700"],
+  // Only used for small accents below the hero, so it doesn't compete with
+  // the hero text for the first paint.
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Only kbd and code use it.
+  preload: false,
 });
 
 const SITE_URL = "https://majoor.vercel.app";

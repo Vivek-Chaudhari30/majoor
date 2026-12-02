@@ -24,7 +24,7 @@ export default function TeleprompterPage() {
           lens. Voice pacing scrolls only while you talk, and recording mode hides the notch from screen shares.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={[
         {
           "@type": "WebPage",
@@ -33,7 +33,7 @@ export default function TeleprompterPage() {
           name: "Free notch teleprompter for Mac",
           about: { "@id": `${SITE_URL}/#software` },
           primaryImageOfPage: `${SITE_URL}/screens/prompter.png`,
-          dateModified: "2026-12-01",
+          dateModified: "2026-12-02",
         },
       ]}
     >
@@ -52,14 +52,15 @@ export default function TeleprompterPage() {
         <figcaption className="mt-3 px-2 text-[14.5px] text-fg/75">The Prompter tab: pick a script, set speed, size and font, then press play.</figcaption>
       </figure>
 
-      <h2>Why under the camera</h2>
+      <h2>Why put a teleprompter under the camera?</h2>
       <p>
         On a video call or a recording, reading from a window in the middle of the screen makes your eyes drift down and away. On a MacBook the
         camera sits inside the notch. Text that scrolls in the notch is as close to the lens as text can get, so you read and keep eye contact
         at the same time. No glass rig, no second monitor, no phone app.
       </p>
 
-      <h2>How to use it</h2>
+      <h2>How do I use the notch teleprompter?</h2>
+      <p>Write the script as a note, press play, and read it as it scrolls under the camera:</p>
       <ol>
         <li>Write your script as a note in the Notes tab, or paste it in.</li>
         <li>
@@ -86,7 +87,17 @@ export default function TeleprompterPage() {
         ]}
       />
 
-      <h2>Recording mode</h2>
+      <h2>Can Majoor hide from screen shares and recordings?</h2>
+      <p>
+        Yes. Recording mode gets Majoor out of your shot. It doesn&apos;t record anything itself; you keep using QuickTime, OBS, Loom, Zoom or
+        whatever you like. Turn it on from the <strong>Record</strong> button in the Prompter tab and Majoor:
+      </p>
+      <ul>
+        <li>hides the notch from screen sharing and screen recordings, so viewers don&apos;t see your script,</li>
+        <li>puts a take timer on the closed notch, with <strong>↺</strong> to start a new take and rewind the script,</li>
+        <li>shows voice replies on the notch instead of speaking them, so nothing ends up on your audio track,</li>
+        <li>silences notch alerts and hides your <Link href="/features/file-shelf">file shelf</Link>.</li>
+      </ul>
       <figure className="not-prose my-6">
         <Image
           src="/screens/recording.png"
@@ -97,16 +108,6 @@ export default function TeleprompterPage() {
           className="h-auto w-full rounded-xl"
         />
       </figure>
-      <p>
-        Recording mode gets Majoor out of your shot. It doesn&apos;t record anything itself; you keep using QuickTime, OBS, Loom, Zoom or
-        whatever you like. Turn it on from the <strong>Record</strong> button in the Prompter tab and Majoor:
-      </p>
-      <ul>
-        <li>hides the notch from screen sharing and screen recordings, so viewers don&apos;t see your script,</li>
-        <li>puts a take timer on the closed notch, with <strong>↺</strong> to start a new take and rewind the script,</li>
-        <li>shows voice replies on the notch instead of speaking them, so nothing ends up on your audio track,</li>
-        <li>silences notch alerts and hides your <Link href="/features/file-shelf">file shelf</Link>.</li>
-      </ul>
       <Callout>
         Hiding works with apps that respect macOS&apos;s window sharing setting, which includes Zoom, OBS, QuickTime and the built-in screenshot
         tools. The notch is still visible to you on your own screen.

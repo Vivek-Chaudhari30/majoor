@@ -1,0 +1,466 @@
+{
+  "meta": {
+    "start_url": "https://majoor.vercel.app/",
+    "canonical_host": "majoor.vercel.app",
+    "pages_crawled": 13,
+    "max_pages": 100,
+    "robots_skipped": 0,
+    "robots_status": "ok",
+    "robots_http_status": 200,
+    "robots_error": null,
+    "crawl_blocked_reason": null,
+    "errors_count": 0,
+    "sitemap_urls_count": 13,
+    "depth_limited": false,
+    "rate_limited": false,
+    "truncated": false,
+    "crawl_complete": true
+  },
+  "summary": {
+    "status_counts": {
+      "200": 13
+    },
+    "duplicate_titles": [],
+    "duplicate_descriptions": [],
+    "duplicate_h1s": [],
+    "missing_titles": [],
+    "missing_descriptions": [],
+    "thin_pages_under_300w": [],
+    "redirect_chains": [],
+    "broken_internal_links": [],
+    "orphan_urls": [],
+    "orphans_verified": true,
+    "unverified_orphan_candidates": [],
+    "uncrawled_sitemap_urls": [],
+    "ai_directive_pages": [],
+    "top_linked_pages": [
+      {
+        "url": "https://majoor.vercel.app/",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/changelog",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/compare",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/compare/boring-notch",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/compare/notchnook",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/docs/claude-code-setup",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/docs/install",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/features",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/features/agent-alerts",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/features/file-shelf",
+        "inlinks": 12
+      }
+    ],
+    "least_linked_pages": [
+      {
+        "url": "https://majoor.vercel.app/",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/changelog",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/compare",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/compare/boring-notch",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/compare/notchnook",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/docs/claude-code-setup",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/docs/install",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/features",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/features/agent-alerts",
+        "inlinks": 12
+      },
+      {
+        "url": "https://majoor.vercel.app/features/file-shelf",
+        "inlinks": 12
+      }
+    ]
+  },
+  "pages": [
+    {
+      "url": "https://majoor.vercel.app/",
+      "final_url": "https://majoor.vercel.app/",
+      "status": 200,
+      "depth": 0,
+      "redirect_hops": 0,
+      "title": "Majoor: Free MacBook Notch App with Music, Timers & Voice",
+      "title_len": 57,
+      "meta_description": "Free, open-source notch app for macOS 14+: music, a file shelf, Claude Code and Codex alerts, timers, notes, a teleprompter and push-to-talk voice.",
+      "desc_len": 147,
+      "h1": [
+        "The super notch for your Mac."
+      ],
+      "h1_count": 1,
+      "word_count": 1623,
+      "canonical": "https://majoor.vercel.app",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 6,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "FAQPage",
+        "Person",
+        "SoftwareApplication",
+        "WebPage",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/changelog",
+      "final_url": "https://majoor.vercel.app/changelog",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Majoor Changelog: Release Notes for Every Version",
+      "title_len": 49,
+      "meta_description": "Release notes for every Majoor version, the free notch app for Mac: file shelf, Claude Code approvals, natural voice, custom shortcuts and automatic updates.",
+      "desc_len": 157,
+      "h1": [
+        "Changelog"
+      ],
+      "h1_count": 1,
+      "word_count": 916,
+      "canonical": "https://majoor.vercel.app/changelog",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "ItemList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/compare",
+      "final_url": "https://majoor.vercel.app/compare",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Best Notch Apps for Mac Compared (2026) | Majoor",
+      "title_len": 48,
+      "meta_description": "Majoor, NotchNook, Boring Notch and Alcove side by side: price, license, file shelf, music, teleprompter, voice and coding-agent alerts.",
+      "desc_len": 136,
+      "h1": [
+        "Notch apps for Mac, compared."
+      ],
+      "h1_count": 1,
+      "word_count": 694,
+      "canonical": "https://majoor.vercel.app/compare",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "ItemList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/compare/boring-notch",
+      "final_url": "https://majoor.vercel.app/compare/boring-notch",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Boring Notch Alternative: Majoor vs Boring Notch",
+      "title_len": 48,
+      "meta_description": "Two free, open-source notch apps for Mac. Boring Notch is music-first with HUD replacements; Majoor adds a teleprompter, voice and Claude Code alerts.",
+      "desc_len": 150,
+      "h1": [
+        "Majoor vs Boring Notch."
+      ],
+      "h1_count": 1,
+      "word_count": 789,
+      "canonical": "https://majoor.vercel.app/compare/boring-notch",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/compare/notchnook",
+      "final_url": "https://majoor.vercel.app/compare/notchnook",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "NotchNook Alternative: Majoor vs NotchNook",
+      "title_len": 42,
+      "meta_description": "Majoor is a free, open-source NotchNook alternative with a file shelf, teleprompter, voice and Claude Code alerts. Where each app is better.",
+      "desc_len": 140,
+      "h1": [
+        "Majoor vs NotchNook."
+      ],
+      "h1_count": 1,
+      "word_count": 828,
+      "canonical": "https://majoor.vercel.app/compare/notchnook",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/docs/claude-code-setup",
+      "final_url": "https://majoor.vercel.app/docs/claude-code-setup",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Set Up Claude Code & Codex Hooks: Majoor Setup Guide",
+      "title_len": 52,
+      "meta_description": "Connect Claude Code and Codex to Majoor: exactly which hooks it writes, how to answer permission prompts from the notch, the usage meter, and how to undo it.",
+      "desc_len": 157,
+      "h1": [
+        "Set up the Claude Code & Codex hooks"
+      ],
+      "h1_count": 1,
+      "word_count": 764,
+      "canonical": "https://majoor.vercel.app/docs/claude-code-setup",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "TechArticle"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/docs/install",
+      "final_url": "https://majoor.vercel.app/docs/install",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Install Majoor on your Mac: Setup & Permissions",
+      "title_len": 47,
+      "meta_description": "How to install Majoor on macOS 14+: download the DMG, open it the first time, grant Microphone and Accessibility, add an OpenAI key for voice, and update.",
+      "desc_len": 154,
+      "h1": [
+        "Install Majoor on your Mac"
+      ],
+      "h1_count": 1,
+      "word_count": 828,
+      "canonical": "https://majoor.vercel.app/docs/install",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "TechArticle"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/features",
+      "final_url": "https://majoor.vercel.app/features",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Majoor Features: Everything Your Mac Notch Can Do",
+      "title_len": 49,
+      "meta_description": "Every Majoor feature: Claude Code and Codex alerts, file shelf, teleprompter, push-to-talk voice, music, clipboard history, timers, notes and system stats.",
+      "desc_len": 155,
+      "h1": [
+        "Everything Majoor does."
+      ],
+      "h1_count": 1,
+      "word_count": 671,
+      "canonical": "https://majoor.vercel.app/features",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "CollectionPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/features/agent-alerts",
+      "final_url": "https://majoor.vercel.app/features/agent-alerts",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Claude Code & Codex Notifications in Your Mac Notch",
+      "title_len": 51,
+      "meta_description": "See when Claude Code or Codex is working, done or needs you, right in the MacBook notch. Approve permission prompts and watch usage limits. Free.",
+      "desc_len": 145,
+      "h1": [
+        "Claude Code and Codex, live in your notch."
+      ],
+      "h1_count": 1,
+      "word_count": 1086,
+      "canonical": "https://majoor.vercel.app/features/agent-alerts",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/features/file-shelf",
+      "final_url": "https://majoor.vercel.app/features/file-shelf",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Notch File Shelf for Mac: Drop, AirDrop, Drag Out",
+      "title_len": 49,
+      "meta_description": "Drop files, images, links or text on the MacBook notch, then drag them out, AirDrop them or Quick Look them. Capped at 1 GB, auto-expires. Free.",
+      "desc_len": 144,
+      "h1": [
+        "A file shelf in your notch."
+      ],
+      "h1_count": 1,
+      "word_count": 772,
+      "canonical": "https://majoor.vercel.app/features/file-shelf",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/features/teleprompter",
+      "final_url": "https://majoor.vercel.app/features/teleprompter",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Free Notch Teleprompter for Mac (Under the Camera)",
+      "title_len": 50,
+      "meta_description": "Scroll your script right under the MacBook camera so your eyes stay on the lens. Voice pacing, stage directions, and a recording mode hidden from Zoom and OBS.",
+      "desc_len": 159,
+      "h1": [
+        "A teleprompter right under your camera."
+      ],
+      "h1_count": 1,
+      "word_count": 686,
+      "canonical": "https://majoor.vercel.app/features/teleprompter",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 5,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/features/voice",
+      "final_url": "https://majoor.vercel.app/features/voice",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Push-to-Talk Voice Assistant & Dictation for Mac",
+      "title_len": 48,
+      "meta_description": "Hold a shortcut (Control+Option by default), speak, release: Majoor opens apps, sets timers, answers questions or dictates into any app. Your own OpenAI key.",
+      "desc_len": 157,
+      "h1": [
+        "A push-to-talk voice assistant for your Mac."
+      ],
+      "h1_count": 1,
+      "word_count": 918,
+      "canonical": "https://majoor.vercel.app/features/voice",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://majoor.vercel.app/privacy",
+      "final_url": "https://majoor.vercel.app/privacy",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Majoor Privacy Policy: What Stays on Your Mac",
+      "title_len": 45,
+      "meta_description": "Majoor keeps your clipboard, notes, shelf and agent data on your Mac. Only voice requests go to OpenAI, with your own key. No analytics, no account.",
+      "desc_len": 148,
+      "h1": [
+        "Privacy"
+      ],
+      "h1_count": 1,
+      "word_count": 542,
+      "canonical": "https://majoor.vercel.app/privacy",
+      "inlinks": 12,
+      "outlinks": 12,
+      "images_total": 3,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "BreadcrumbList",
+        "WebPage"
+      ],
+      "ai_directives_count": 0
+    }
+  ]
+}

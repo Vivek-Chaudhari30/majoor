@@ -1,0 +1,13 @@
+{
+ "category": "AI Search Readiness",
+ "agent_ux_score": 100,
+ "agent_ux_status": "complete",
+ "lighthouse": "unavailable (PSI 429 daily quota, mobile and desktop)",
+ "changes_vs_loop3": ["No change: Agent-UX 100, Content-Signal present, PSI still 429", "Mobile menu Esc change: no a11y regression (0 unnamed interactive nodes)"],
+ "findings": [
+  {"title":"Lighthouse Agentic Browsing not measured","severity":"medium","description":"PSI HTTP 429 (queries per day) on mobile and desktop; no X/N fraction.","recommendation":"Add a Google API key (/seo google setup) and rerun lighthouse_agentic.py --strategy both."},
+  {"title":"Spotify iframe focusable inside aria-hidden wrapper, untitled","severity":"low","description":"Carried from loop 3; not re-verified at runtime.","recommendation":"Optional: add inert to the wrapper and title='Spotify player' on the iframe."},
+  {"title":"No Markdown delivery","severity":"low","description":"Accept: text/markdown returns HTML, /index.md 404. Opportunity, no confirmed consumer (checked 2026-09-23).","recommendation":"Optional: Markdown negotiation with Vary: Accept or rel=alternate."},
+  {"title":"No WebMCP, ai-catalog.json or other well-known docs","severity":"info","description":"0 registerTool, 0 forms; well-known docs 404. Drafts; site has no transactions.","recommendation":"No action needed."}
+ ]
+}

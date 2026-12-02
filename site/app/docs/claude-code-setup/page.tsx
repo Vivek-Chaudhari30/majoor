@@ -18,7 +18,7 @@ const schema = [
     url: `${SITE_URL}/docs/claude-code-setup`,
     author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url },
     datePublished: "2026-12-01",
-    dateModified: "2026-12-01",
+    dateModified: "2026-12-02",
     inLanguage: "en",
     about: { "@id": `${SITE_URL}/#software` },
   },
@@ -31,7 +31,7 @@ export default function ClaudeCodeSetupPage() {
       eyebrow="docs"
       title="Set up the Claude Code & Codex hooks"
       lead="Open the notch's Agents tab and click Connect next to Claude Code or Codex. Majoor adds a few hooks to your agent's settings, keeps a backup, and shows every session's status in the notch. Disconnect removes only what it added."
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={schema}
     >
       <p>

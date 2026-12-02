@@ -16,7 +16,7 @@ const schema = [
     url: `${SITE_URL}/privacy`,
     name: "Majoor privacy",
     description: "What Majoor keeps on your Mac and what it sends to OpenAI when you use voice.",
-    dateModified: "2026-12-01",
+    dateModified: "2026-12-02",
     inLanguage: "en",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#software` },
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       eyebrow="the short version"
       title="Privacy"
       lead="Majoor has no account, no analytics and no telemetry. Only voice requests leave your Mac: when you hold ⌃⌥, the audio, the transcript and the spoken reply go to OpenAI with your own API key. Everything else stays local."
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={schema}
     >
       <h2 id="openai">What goes to OpenAI (voice only)</h2>
@@ -88,9 +88,9 @@ export default function PrivacyPage() {
       <h2 id="website">This website</h2>
       <p>
         majoor.vercel.app is hosted on Vercel. It sets no cookies and runs no analytics. It reads the latest release from the GitHub API on the
-        server, so your browser doesn&apos;t contact GitHub until you click Download. Vercel keeps standard server logs. The Spotify player
-        under the demo loads only when you click it; after that it&apos;s Spotify&apos;s player, with Spotify&apos;s own cookies and
-        privacy policy.
+        server, so your browser doesn&apos;t contact GitHub until you click Download. Vercel keeps standard server logs. The notch demo&apos;s
+        Now Playing can play a Spotify track: Spotify&apos;s player loads only when you press play there, and from then on it&apos;s
+        Spotify&apos;s player, with Spotify&apos;s own cookies and privacy policy.
       </p>
 
       <Callout>

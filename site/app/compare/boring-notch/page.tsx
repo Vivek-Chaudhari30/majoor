@@ -3,7 +3,7 @@ import { Callout, SubPage, Table } from "../../components";
 import { pageMetadata } from "../../site";
 
 export const metadata = pageMetadata({
-  title: "Majoor vs Boring Notch: Free Notch Apps Compared",
+  title: "Boring Notch Alternative: Majoor vs Boring Notch",
   description: "Two free, open-source notch apps for Mac. Boring Notch is music-first with HUD replacements; Majoor adds a teleprompter, voice and Claude Code alerts.",
   path: "/compare/boring-notch",
 });
@@ -26,7 +26,7 @@ export default function VsBoringNotch() {
           Codex status.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
     >
       <p>
         If you&apos;ve decided you want a free notch app, these are the two you&apos;ll probably end up choosing between. They share the same

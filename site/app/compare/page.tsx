@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Callout, SubPage, Table } from "../components";
-import { pageMetadata } from "../site";
+import { SITE_URL, pageMetadata } from "../site";
 
 export const metadata = pageMetadata({
   title: "Best Notch Apps for Mac Compared (2026) | Majoor",
@@ -24,7 +24,20 @@ export default function ComparePage() {
           a big community and system HUD replacements, pick Boring Notch.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
+      schema={[
+        {
+          "@type": "ItemList",
+          "@id": `${SITE_URL}/compare#apps`,
+          name: "Notch apps for Mac compared on this page",
+          itemListElement: [
+            ["Majoor", `${SITE_URL}/`],
+            ["NotchNook", `${SITE_URL}/compare/notchnook`],
+            ["Boring Notch", `${SITE_URL}/compare/boring-notch`],
+            ["Alcove", null],
+          ].map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, ...(url ? { url } : {}) })),
+        },
+      ]}
     >
       <p>
         A notch app turns the black cut-out at the top of a MacBook screen into something useful. Hover it, and it opens into a small panel with

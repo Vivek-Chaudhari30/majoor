@@ -1,0 +1,23 @@
+{
+ "scores": {"content_quality": 86, "on_page_seo": 93},
+ "eeat": {"experience": 80, "expertise": 82, "authoritativeness": 55, "trustworthiness": 89},
+ "content_quality_py": {"page": "homepage", "overall_quality": 86, "filler_score": 0, "ai_pattern_score": 0, "information_density": 0.514, "repetition_score": 14, "flags": []},
+ "metadata_template_py": {"pages": 13, "templated": 0, "shared_cta_phrases": [], "site_risk": "none"},
+ "ai_citation_readiness": 86,
+ "fact_contradictions": [],
+ "spotify_card_refs": {"stale_card_references_in_llms_txt": 0, "stale_in_pages": ["site/app/privacy/page.tsx:91-92 says 'The Spotify player under the demo loads only when you click it' (no separate player exists now; the hidden player starts on first play press in the demo)"], "other_mentions_ok": "Spotify as a supported app (page.tsx, features, voice, compare, install, llms.txt line 9) is accurate"},
+ "previous_findings_status": [
+  {"title":"No About/author/E-E-A-T page","status":"still_open"},
+  {"title":"Alcove 'Paid' unsourced","status":"still_open"},
+  {"title":"Homepage FAQ/site.ts say Control+Option without 'default'","status":"fixed","evidence":"FAQ and JSON-LD now say 'by default'; site.ts description still says push-to-talk only, no chord"},
+  {"title":"Thin-ish feature pages / missing feature pages","status":"still_open","evidence":"features 591w, privacy 531w, teleprompter 674w, compare 694w; all >300"},
+  {"title":"Image missing alt","status":"still_open_low","evidence":"1 on homepage, 2 on others (decorative icon alt='')"},
+  {"title":"Uniform lastmod 2026-12-01","status":"still_open_info"}
+ ],
+ "regressed": [],
+ "new_findings": [
+  {"title":"Privacy page describes a removed 'Spotify player under the demo'","severity":"low","file":"site/app/privacy/page.tsx","fix":"Reword: 'The demo's Now Playing can play a Spotify track; Spotify's player loads only when you press play there, with Spotify's own cookies and privacy policy.'"}
+ ],
+ "strengths": ["13/13 pages 200, one H1 each, no duplicate/missing titles or descriptions", "titles 42-57, descriptions 136-159 chars", "metadata_template site_risk none", "no cross-page contradictions", "llms.txt has no reference to a Spotify card"],
+ "csv": null
+}

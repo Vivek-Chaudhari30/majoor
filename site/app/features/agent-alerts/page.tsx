@@ -24,7 +24,7 @@ export default function AgentAlertsPage() {
           <strong>done</strong>. When Claude Code asks for permission, you can allow or deny it from the notch without switching windows.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={[
         {
           "@type": "WebPage",
@@ -32,7 +32,7 @@ export default function AgentAlertsPage() {
           url: `${SITE_URL}${PATH}`,
           name: "Claude Code & Codex notifications in your Mac notch",
           about: { "@id": `${SITE_URL}/#software` },
-          dateModified: "2026-12-01",
+          dateModified: "2026-12-02",
         },
       ]}
     >
@@ -46,18 +46,19 @@ export default function AgentAlertsPage() {
 
       <h2>Why not just use terminal notifications?</h2>
       <p>
-        Coding agents work in the background. You start a task in Claude Code or Codex, switch to something else, and come back ten minutes
-        later to find it stopped on a permission prompt after thirty seconds. Or it finished long ago and you didn&apos;t notice. Terminal bells
-        and system notifications are easy to miss and pile up in Notification Center.
+        Because they&apos;re easy to miss. Terminal bells and system notifications pile up in Notification Center, while the notch is always in
+        view. Coding agents work in the background. You start a task in Claude Code or Codex, switch to something else, and come back ten minutes
+        later to find it stopped on a permission prompt after thirty seconds. Or it finished long ago and you didn&apos;t notice.
       </p>
       <p>
         The notch is always in view and always empty. Majoor puts agent status there, so a glance tells you whether anything needs you.
       </p>
 
-      <h2>What you see</h2>
+      <h2>What does Majoor show for Claude Code and Codex sessions?</h2>
       <p>
-        The <strong>Agents</strong> tab lists every session, grouped by project. Each one has a status with a fixed colour that never changes
-        with the theme:
+        A live status for every Claude Code and Codex session on your Mac: working, needs you, has a question, done or idle. The collapsed
+        notch shows a badge when a session needs you or finishes, and the <strong>Agents</strong> tab lists every session, grouped by project.
+        Each status has a fixed colour that never changes with the theme:
       </p>
       <Table
         head={["Status", "Colour", "Meaning"]}
@@ -75,9 +76,9 @@ export default function AgentAlertsPage() {
         buttons. The Home tab has an Agents card too, with requests first.
       </p>
 
-      <h2>Answer permission prompts from the notch</h2>
+      <h2>Can I approve Claude Code permission prompts from the notch?</h2>
       <p>
-        This is on by default for Claude Code. When Claude asks to run a command, edit a file or use a tool, the request shows up in the notch
+        Yes. It&apos;s on by default for Claude Code. When Claude asks to run a command, edit a file or use a tool, the request shows up in the notch
         about as fast as Claude&apos;s own dialog. You can:
       </p>
       <ul>
@@ -103,9 +104,9 @@ export default function AgentAlertsPage() {
         the card, so a script never stalls for an hour because nobody was looking.
       </Callout>
 
-      <h2>Claude Code and Codex usage limits</h2>
+      <h2>Can I see Claude Code and Codex usage limits?</h2>
       <p>
-        Turn on the usage meter and the Agents tab shows how much of your <strong>5-hour</strong> and <strong>weekly</strong> limits you&apos;ve
+        Yes, for both. Turn on the usage meter and the Agents tab shows how much of your <strong>5-hour</strong> and <strong>weekly</strong> limits you&apos;ve
         used, with the reset time:
       </p>
       <ul>
@@ -119,14 +120,14 @@ export default function AgentAlertsPage() {
       </ul>
       <p>Majoor never reads Keychain tokens and never calls private endpoints to get these numbers.</p>
 
-      <h2>Quiet when you&apos;re already looking</h2>
+      <h2>Does it nag me when I&apos;m already in the terminal?</h2>
       <p>
-        If the app the agent runs in (Terminal, iTerm, VS Code, the Claude app) is in front when a request or a Done arrives, Majoor skips the
+        No. If the app the agent runs in (Terminal, iTerm, VS Code, the Claude app) is in front when a request or a Done arrives, Majoor skips the
         badge, the sound and the drop-down. The request is still answerable in the Agents tab. Clicking a session opens the app it runs in,
         and Claude desktop sessions open directly to that conversation.
       </p>
 
-      <h2>How it works</h2>
+      <h2>How does the notch know what the agent is doing?</h2>
       <p>
         Clicking <strong>Connect</strong> in the Agents tab adds small hooks to <code>~/.claude/settings.json</code> and{" "}
         <code>~/.codex/hooks.json</code>. They merge with any hooks you already have, and Majoor saves a backup of each file first. Each hook

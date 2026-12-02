@@ -48,7 +48,11 @@ export default function VoicePage() {
         },
       ]}
     >
-      <h2>How it works</h2>
+      <h2>How does push-to-talk voice work?</h2>
+      <p>
+        You hold a shortcut, speak and let go. OpenAI transcribes the recording, <code>gpt-4o-mini</code> picks an action or writes a short
+        answer, Majoor does it and speaks a one-line reply. Step by step:
+      </p>
       <ol>
         <li>
           Hold <kbd>⌃</kbd> <kbd>⌥</kbd>. The notch shows a live waveform while it listens.
@@ -68,7 +72,7 @@ export default function VoicePage() {
         accident.
       </p>
 
-      <h2>Dictation: type with your voice</h2>
+      <h2>Can I dictate into any text field?</h2>
       <p>
         Add <kbd>⇧ Shift</kbd> to the shortcut (<kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⇧</kbd> by default) and Majoor types what you say into the
         text field you&apos;re in, in any app. Dictation skips the model: your audio is transcribed and the words are pasted at the cursor, so
@@ -91,7 +95,7 @@ export default function VoicePage() {
         skip pinned clips and anything that looks like a password or API key.
       </p>
 
-      <h2>What it costs</h2>
+      <h2>How much does the voice assistant cost?</h2>
       <p>
         Voice uses your own OpenAI API key, so you pay OpenAI directly. At light personal use (around 30 requests a day) that is roughly{" "}
         <strong>$0.05–$0.15 a day</strong>. Short replies you hear often are cached on your Mac, so repeats play instantly and cost nothing.
@@ -101,8 +105,11 @@ export default function VoicePage() {
         Add a key during onboarding or later; the <Link href="/docs/install">install guide</Link> shows both ways.
       </p>
 
-      <h2>What leaves your Mac</h2>
-      <p>Only voice requests, and only to OpenAI, using your key:</p>
+      <h2>What does Majoor send to OpenAI?</h2>
+      <p>
+        Only your voice requests, and only to OpenAI with your own key: the audio of each request, its transcript with recent turns, and the
+        reply text. Nothing else in Majoor leaves your Mac. In detail:
+      </p>
       <ul>
         <li>the recorded audio of the request (to transcribe it),</li>
         <li>the transcript and recent conversation turns (to decide what to do),</li>

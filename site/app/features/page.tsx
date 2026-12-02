@@ -57,7 +57,7 @@ export default function FeaturesPage() {
           Notes and Prompter. Everything below is in the same free download.
         </>
       }
-      updated="Dec 1, 2026"
+      updated="Dec 2, 2026"
       schema={[
         {
           "@type": "CollectionPage",
@@ -65,11 +65,16 @@ export default function FeaturesPage() {
           url: `${SITE_URL}/features`,
           name: "Majoor features",
           about: { "@id": `${SITE_URL}/#software` },
-          hasPart: SPOKES.map((s) => ({ "@type": "WebPage", url: `${SITE_URL}${s.href}`, name: s.title })),
+          hasPart: SPOKES.map((s) => ({ "@type": "WebPage", "@id": `${SITE_URL}${s.href}#webpage`, url: `${SITE_URL}${s.href}`, name: s.title })),
         },
       ]}
     >
-      <ul className="not-prose grid gap-4 sm:grid-cols-2">
+      <h2>What can you do with the MacBook notch?</h2>
+      <p>
+        With Majoor, the notch becomes a hover panel for everyday tools: music controls, a file shelf, clipboard history, notes and to-dos,
+        timers, your next meeting, system stats, an under-camera teleprompter, Claude Code and Codex status, and push-to-talk voice.
+      </p>
+      <ul className="not-prose mt-6 grid gap-4 sm:grid-cols-2">
         {SPOKES.map((s) => (
           <li key={s.href}>
             <Link href={s.href} className="group flex h-full flex-col rounded-[24px] bg-surface p-6 transition-transform hover:-translate-y-0.5">
@@ -103,7 +108,7 @@ export default function FeaturesPage() {
       <ul>
         <li>macOS 14 Sonoma or later</li>
         <li>Apple Silicon or Intel (universal build). Macs without a notch get a drawn island at the top of the screen.</li>
-        <li>Microphone and Accessibility access for voice and the ⌃⌥ shortcut. Everything else asks only when you first use it.</li>
+        <li>Microphone and Accessibility access for voice and the push-to-talk shortcut (⌃⌥ by default). Everything else asks only when you first use it.</li>
       </ul>
       <p>
         New to Majoor? Start with the <Link href="/docs/install">install guide</Link>, or see{" "}

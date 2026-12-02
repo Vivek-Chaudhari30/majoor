@@ -15,7 +15,7 @@ export function SiteHeader({ downloadUrl, version, releasesUrl }: { downloadUrl:
             <Image src="/icon.svg" alt="Majoor app icon: a black notch pill glowing cyan to violet" width={34} height={34} priority className="rounded-[9px] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.4)]" />
             <span className="text-[19px] font-bold tracking-tight">Majoor</span>
           </Link>
-          <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="-mt-3 inline-flex min-h-6 items-center rounded-md border border-fg/15 px-1.5 text-[10.5px] font-semibold text-fg/70 hover:text-fg">
+          <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="-mt-3 hidden min-h-6 items-center rounded-md sm:inline-flex border border-fg/15 px-1.5 text-[10.5px] font-semibold text-fg/70 hover:text-fg">
             {version}
           </a>
         </div>

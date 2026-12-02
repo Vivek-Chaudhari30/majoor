@@ -1,0 +1,10 @@
+{"category":"Technical SEO","score":94,"pass":{"crawlability":true,"indexability":true,"security":"mostly","url_structure":true,"mobile":true,"structured_data":true,"js_rendering":"SSR/prerendered","indexnow":"not implemented (optional)"},
+"findings":[
+{"id":"L4-1","title":"Hero gallery image lazy-loaded (accepted)","severity":"Low","evidence":"page_checks first-image-lazy-loaded Medium","recommendation":"None.","file":"site/app/page.tsx","status":"accepted"},
+{"id":"L4-2","title":"CSP report-only, unsafe-inline, no object-src (accepted)","severity":"Low","recommendation":"Add object-src 'none' when enforcing.","file":"site/next.config.ts","status":"still open"},
+{"id":"L4-3","title":"www.majoor.vercel.app cert mismatch (moot on vercel.app)","severity":"Low","file":"site/app/site.ts","status":"still open"},
+{"id":"L4-4","title":"Sitemap lastmod now 3x 2026-12-01, 10x 2026-12-02 (likely build/date based, not per-page)","severity":"Low","recommendation":"Use real per-route dates.","file":"site/app/sitemap.ts","status":"partially improved"},
+{"id":"L4-5","title":"Homepage canonical has no trailing slash vs sitemap '/'","severity":"Low","evidence":"canonical https://majoor.vercel.app","file":"site/app/layout.tsx","status":"still open"}],
+"fixed":[],"regressed":[],"new":[],
+"passes":["robots 200, sitemap valid 13 URLs, 13/13 200, no orphans/dupes/broken/redirect chains","HTTP->HTTPS single 308, TLS1.3, cert 58d, HSTS preload-ready","XFO DENY, nosniff, referrer, permissions-policy","page_checks 45 run: 0 Critical/High, 1 Medium (accepted)","HTML 172KB SSR, 0 iframes (Spotify still click-triggered), title ok, 2 ld+json blocks"],
+"notes":"No render run; no sandbox warnings. Technical score 94 (unchanged vs loop3)."}

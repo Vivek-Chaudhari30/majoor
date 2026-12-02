@@ -115,9 +115,14 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/features/agent-alerts" className="mt-7 inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
-                  How agent alerts work →
-                </Link>
+                <div className="mt-7 flex flex-wrap gap-x-6 gap-y-1">
+                  <Link href="/features/agent-alerts" className="inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
+                    How agent alerts work →
+                  </Link>
+                  <Link href="/docs/claude-code-setup" className="inline-block py-1 text-[15px] font-semibold text-accent hover:underline">
+                    Set up the hooks →
+                  </Link>
+                </div>
               </div>
               <AgentMockup />
             </div>
@@ -472,6 +477,16 @@ function buildJsonLd({ downloadUrl, release, size }: { downloadUrl: string; rele
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: `${SITE_URL}/`,
+        name: "Majoor: Free MacBook Notch App with Music, Timers & Voice",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#software` },
+        inLanguage: "en",
+        dateModified: "2026-12-02",
+      },
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,

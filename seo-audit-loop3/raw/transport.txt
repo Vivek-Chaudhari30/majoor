@@ -1,0 +1,112 @@
+{
+  "url": "https://majoor.vercel.app",
+  "host": "majoor.vercel.app",
+  "tls": {
+    "host": "majoor.vercel.app",
+    "port": 443,
+    "connected_ip": "216.198.79.131",
+    "verified": true,
+    "verify_error": null,
+    "verify_code": null,
+    "certificate_read": true,
+    "subject": {
+      "common_name": "*.vercel.app",
+      "organization": null
+    },
+    "issuer": {
+      "common_name": "WR1",
+      "organization": "Google Trust Services"
+    },
+    "not_before": "2026-10-31T11:46:10Z",
+    "not_after": "2027-01-29T11:46:09Z",
+    "days_until_expiry": 58,
+    "expired": false,
+    "not_yet_valid": false,
+    "san": [
+      "*.vercel.app"
+    ],
+    "san_count": 1,
+    "covers_host": true,
+    "sibling_host": "www.majoor.vercel.app",
+    "covers_sibling": false,
+    "protocol": "TLSv1.3",
+    "cipher": "TLS_AES_128_GCM_SHA256",
+    "cipher_bits": 128
+  },
+  "headers": {
+    "url": "https://majoor.vercel.app/",
+    "status": 200,
+    "https": true,
+    "hsts": {
+      "present": true,
+      "value": "max-age=63072000; includeSubDomains; preload",
+      "max_age": 63072000,
+      "include_subdomains": true,
+      "preload": true,
+      "meets_preload_requirements": true,
+      "preload_gaps": [],
+      "preload_scope_note": "Covers the header directives, the certificate and the same-host HTTP redirect when those sections ran. Not checked: that every subdomain serves HTTPS, and that this host is the registrable domain the preload list requires.",
+      "issues": []
+    },
+    "csp": {
+      "present": false,
+      "report_only": true,
+      "policies": 1,
+      "issues": [
+        "Only a report-only policy was sent, so nothing is enforced.",
+        "'unsafe-inline' in script-src.",
+        "No object-src restriction."
+      ]
+    },
+    "x_content_type_options": {
+      "present": true,
+      "value": "nosniff",
+      "ok": true
+    },
+    "framing": {
+      "x_frame_options": "DENY",
+      "frame_ancestors": false,
+      "ok": true
+    },
+    "referrer_policy": {
+      "present": true,
+      "value": "strict-origin-when-cross-origin",
+      "ok": true
+    },
+    "permissions_policy": {
+      "present": true,
+      "feature_policy_present": false
+    },
+    "cookies": []
+  },
+  "redirects": {
+    "http_to_https": {
+      "checked_url": "http://majoor.vercel.app/",
+      "redirects_to_https": true,
+      "one_hop": true,
+      "first_hop_status": 308,
+      "first_hop_target": "https://majoor.vercel.app/",
+      "first_hop_same_host": true,
+      "permanent": true,
+      "hops": 1,
+      "final_url": "https://majoor.vercel.app/",
+      "error": null
+    },
+    "www": {
+      "host": "majoor.vercel.app",
+      "sibling_host": "www.majoor.vercel.app",
+      "host_final_url": "https://majoor.vercel.app/",
+      "sibling_final_url": null,
+      "sibling_resolves": true,
+      "sibling_tls_error": true,
+      "same_final_url": null,
+      "error": "SSLError: HTTPSConnectionPool(host='www.majoor.vercel.app', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, \"[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.majoor.vercel.app'. (_ssl.c:1000)\""
+    }
+  },
+  "findings": [
+    {
+      "id": "tls-sibling-not-covered",
+      "severity": "Medium",
+      "message": "The www or non-www counterpart fails its HTTPS request with a certificate or TLS error, and this host's certificate does not cover it.",
+      "evidence": {
+        "sibling_hos
