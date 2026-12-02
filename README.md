@@ -5,7 +5,7 @@ Music, a file shelf, timers, notes, a teleprompter, meeting and AirPods alerts, 
 Free, open source (MIT), native Swift. macOS 14+.</p>
 
 <p align="center">
-  <a href="https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest"><b>⬇️ Download for macOS</b></a>
+  <a href="https://github.com/Vivek-Chaudhari30/majoor/releases/latest"><b>⬇️ Download for macOS</b></a>
   &nbsp;·&nbsp;
   <a href="https://majoor.vercel.app">🌐 Website</a>
   &nbsp;·&nbsp;
@@ -13,8 +13,8 @@ Free, open source (MIT), native Swift. macOS 14+.</p>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest"><img src="https://img.shields.io/github/v/release/Vivek-Chaudhari30/my_majoor?label=release" alt="Latest release"></a>
-  <a href="https://github.com/Vivek-Chaudhari30/my_majoor/stargazers"><img src="https://img.shields.io/github/stars/Vivek-Chaudhari30/my_majoor?style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/Vivek-Chaudhari30/majoor/releases/latest"><img src="https://img.shields.io/github/v/release/Vivek-Chaudhari30/majoor?label=release" alt="Latest release"></a>
+  <a href="https://github.com/Vivek-Chaudhari30/majoor/stargazers"><img src="https://img.shields.io/github/stars/Vivek-Chaudhari30/majoor?style=flat" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -103,7 +103,7 @@ Open the **Agents** tab and click **Claude Code** / **Codex** (twice, to confirm
 "Keep my Mac awake for 2 hours." → Keep Awake on
 "Skip this song."               → Next track in Spotify / Apple Music
 "What's my next meeting?"       → "Design review, in 40 minutes."
-"How are my agents doing?"      → "1 working, 1 needs you in my_majoor."
+"How are my agents doing?"      → "1 working, 1 needs you in majoor."
 "My name is Vivek."             → Remembered. Survives reboots.
 "What's my name?"               → "Vivek."
 "Thanks Majoor."                → "Anytime."
@@ -136,7 +136,7 @@ Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLA
 
 ## Install
 
-1. Download the **`.dmg`** from the **[latest release](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)** (or the `.zip` if you prefer), or hit **Download for macOS** on [majoor.vercel.app](https://majoor.vercel.app).
+1. Download the **`.dmg`** from the **[latest release](https://github.com/Vivek-Chaudhari30/majoor/releases/latest)** (or the `.zip` if you prefer), or hit **Download for macOS** on [majoor.vercel.app](https://majoor.vercel.app).
 2. Open the DMG → drag `Majoor.app` onto the **Applications** shortcut.
 3. **First launch:** Majoor isn't notarized yet, so macOS blocks the first open. Click **Done** on the warning, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then **Open Anyway** again in the dialog (on macOS 14 Sonoma, right-click `Majoor.app` → **Open** also works). macOS remembers this, and updates install without asking again.
 
@@ -166,8 +166,8 @@ The notch's Home tab offers **Launch at Login**, so Majoor starts with your Mac,
 
 ```bash
 brew install xcodegen
-git clone https://github.com/Vivek-Chaudhari30/my_majoor.git
-cd my_majoor
+git clone https://github.com/Vivek-Chaudhari30/majoor.git
+cd majoor
 xcodegen                                  # generates Majoor.xcodeproj
 open Majoor.xcodeproj                     # ⌘R in Xcode (sets up signing the first time)
 ```
