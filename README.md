@@ -10,6 +10,8 @@ Free, open source (MIT), native Swift. macOS 14+.</p>
   <a href="https://majoor.vercel.app">🌐 Website</a>
   &nbsp;·&nbsp;
   <a href="#install">Install guide</a>
+  &nbsp;·&nbsp;
+  <a href="#use-it">How to use</a>
 </p>
 
 <p align="center">
@@ -136,31 +138,66 @@ Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLA
 
 ## Install
 
-1. Download the **`.dmg`** from the **[latest release](https://github.com/Vivek-Chaudhari30/majoor/releases/latest)** (or the `.zip` if you prefer), or hit **Download for macOS** on [majoor.vercel.app](https://majoor.vercel.app).
-2. Open the DMG → drag `Majoor.app` onto the **Applications** shortcut.
-3. **First launch:** Majoor isn't notarized yet, so macOS blocks the first open. Click **Done** on the warning, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then **Open Anyway** again in the dialog (on macOS 14 Sonoma, right-click `Majoor.app` → **Open** also works). macOS remembers this, and updates install without asking again.
+1. **Download** `Majoor-vX.Y.Z.dmg` from the **[latest release](https://github.com/Vivek-Chaudhari30/majoor/releases/latest)** (or hit **Download for macOS** on [majoor.vercel.app](https://majoor.vercel.app)), open it and drag **Majoor** onto **Applications**.
 
-   <details>
-   <summary>Show the four screens</summary>
+   <img src="site/public/install/1-drag-to-applications.png" width="420" alt="Drag Majoor onto Applications">
 
-   <img src="site/public/install/1-drag-to-applications.png" width="420" alt="Drag Majoor to Applications">
-   <img src="site/public/install/2-not-opened-click-done.png" width="420" alt="Majoor Not Opened warning: click Done">
-   <img src="site/public/install/3-privacy-security-open-anyway.png" width="420" alt="Privacy & Security: click Open Anyway">
-   <img src="site/public/install/4-confirm-open-anyway.png" width="420" alt="Confirm: click Open Anyway">
-   </details>
-4. The onboarding window walks you through **Microphone** and **Accessibility** (nothing blocks Continue; only voice needs them). Music controls ask for **Automation** (Spotify / Music) and Next meeting asks for **Calendar** the first time you use them.
-5. Add your OpenAI key (only needed for voice). Onboarding does this for you, or open the notch → **Assistant** → gear → **Replies** → **OpenAI key**. The key is stored in your login **Keychain** (service `com.majoor.app`), never in a plain file. To set it by hand instead, write it once to `~/.majoor/config.json` and Majoor moves it into the Keychain at the next launch (deleting the file):
-   ```bash
-   mkdir -p ~/.majoor
-   cat > ~/.majoor/config.json <<'EOF'
-   { "openai_api_key": "sk-..." }
-   EOF
-   chmod 600 ~/.majoor/config.json
-   ```
-   The `OPENAI_API_KEY` environment variable also works.
-6. Hold **Ctrl + Option**, speak, release. To use another shortcut, open the notch → **Assistant** → gear.
+2. **Open Majoor.** macOS says *“Majoor” Not Opened*, because the app isn't notarized by Apple yet. Click **Done** (not Move to Trash).
 
-The notch's Home tab offers **Launch at Login**, so Majoor starts with your Mac, and a theme picker (Graphite, Coral, Sky).
+   <img src="site/public/install/2-not-opened-click-done.png" width="240" alt="“Majoor” Not Opened dialog, click Done">
+
+3. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway** next to *“Majoor” was blocked*.
+
+   <img src="site/public/install/3-privacy-security-open-anyway.png" width="420" alt="Privacy & Security, click Open Anyway">
+
+4. Click **Open Anyway** again and confirm with your password or Touch ID. ⚠️ The blue button there is *Move to Trash*, so pick the grey **Open Anyway**.
+
+   <img src="site/public/install/4-confirm-open-anyway.png" width="240" alt="Open “Majoor”? dialog, click Open Anyway">
+
+That's a one-time step. After it, Majoor opens normally and updates itself.
+
+Terminal alternative: `xattr -dr com.apple.quarantine /Applications/Majoor.app`, then open Majoor. On macOS 14 Sonoma, right-click `Majoor.app` → **Open** also works.
+
+Full guide with troubleshooting: [majoor.vercel.app/docs/install](https://majoor.vercel.app/docs/install)
+
+### First launch
+
+Onboarding takes about a minute, and no step blocks **Continue**:
+
+1. **Permissions.** One live checklist for **Microphone** (voice) and **Accessibility** (the push-to-talk shortcut). Push-to-talk starts the moment Accessibility is on, no relaunch. Music controls ask for **Automation** (Spotify / Music) and Next meeting asks for **Calendar** the first time you use them.
+2. **OpenAI key (optional, voice only).** **No OpenAI key? No problem.** Every notch feature works without one: click **Skip, no voice for now**. To add one, copy your `sk-…` key and onboarding spots it on the clipboard, checks it and saves it to your login **Keychain** (never a plain file). You can add, change or remove it later from the notch → **Assistant** → gear → **Replies** → **OpenAI key**.
+3. **Try it.** Hover the notch, hold the shortcut, drop something on the shelf; each one ticks off as you do it.
+
+<details>
+<summary>Setting the key by hand</summary>
+
+Write it once to `~/.majoor/config.json`; Majoor moves it into the Keychain at the next launch and deletes the file. The `OPENAI_API_KEY` environment variable also works.
+
+```bash
+mkdir -p ~/.majoor
+cat > ~/.majoor/config.json <<'EOF'
+{ "openai_api_key": "sk-..." }
+EOF
+chmod 600 ~/.majoor/config.json
+```
+</details>
+
+## Use it
+
+| To… | Do this |
+|---|---|
+| **Open the notch** | Move the pointer onto the notch. It expands into the tabs; move away and it closes. It follows whichever display your pointer is on. |
+| **Talk to Majoor** | Hold **Ctrl + Option**, speak, release. "Open gmail.com in Safari", "wake me in 20", "skip this song", "what's the weather in Boston?" |
+| **Dictate** | Hold **Ctrl + Option + Shift**, speak, release. The words are typed into the text field you're in. |
+| **Edit selected text** | Select text in any app, hold **Ctrl + Option** and say "make this more formal", "fix the grammar" or "summarize this". |
+| **Change the shortcut** | Notch → **Assistant** → gear → **Push to talk**: pick a preset or **Record…** your own, then **Test shortcut**. |
+| **Keep files handy** | Drag files, images, links or text onto the notch. They wait in **Shelf**; drag them back out, AirDrop or Quick Look (space) them. |
+| **Approve Claude Code** | **Agents** tab → click **Claude Code** / **Codex** to connect. Permission prompts then drop out of the notch: **Allow** (⏎), **Always allow** or **Deny** (esc). See [Claude Code & Codex](#claude-code--codex). |
+| **Set a timer or stay awake** | **Home** → Timer (5m … 60m, Pomodoro) or Keep Awake (15m … ∞, keep screen on, lid closed). Or just say it. |
+| **Record a video** | **Prompter** → **Start prompter** (or ▶ on any note) for a teleprompter under the camera; **Recording mode** hides Majoor from screen sharing and recordings. |
+| **Pick alerts** | **Home** → **Alerts** chip: meetings, AirPods, charger, low battery, downloads, each with or without sound. |
+| **Start at login, change theme** | **Home** bar: **Launch at login**, and the Graphite / Coral / Sky swatches. |
+| **Get updates** | Automatic. When one is downloaded, **Update now** shows on Home; click the version label to check by hand. |
 
 ## Build from source
 
