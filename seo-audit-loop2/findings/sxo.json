@@ -1,6 +1,0 @@
-{"sxo":{"gap_score":77,"previous":70,"mismatch":{"homepage":"ALIGNED","compare":"ALIGNED type / MEDIUM trust gap","agent_alerts":"ALIGNED-MEDIUM"},
-"dimensions":{"page_type":14,"content_depth":13,"ux":12,"schema":13,"media":9,"authority":8,"freshness":9},
-"personas":[{"name":"non-notch Mac user","total":52},{"name":"privacy-minded","total":69},{"name":"content creator","total":70},{"name":"Claude Code/Codex dev","total":79},{"name":"beginner","total":75},{"name":"NotchNook leaver","total":82}],
-"recommendations":{"home_faqs":"done","compare_hub_rivals_itemlist":"open","compare_verdict_table":"done","compare_faq_schema":"open","agent_alerts_howto_h2":"done","agent_alerts_rival_comparison":"done","agent_alerts_hooks_safety":"partial","agent_alerts_video_howto_schema":"open","video_videoobject":"open","offsite_listings":"open_unverifiable","mobile_menu":"done","bylines":"done","setup_link":"done"}},
-"question_signals":{"label":"Question-mining fallback (live Google PAA box hidden in WebSearch); reused from loop1","questions":["Is NotchNook free?","What is the best free notch app for Mac?","Does Boring Notch work on Macs without a notch?","Is Boring Notch open source?","Why doesn't Claude Code notify me on permission prompts?","How do I get Claude Code notifications on Mac?"]},
-"limitations":"No new searches; no live PAA/AIO; raw HTML fetch without JS"}
