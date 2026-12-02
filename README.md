@@ -22,7 +22,7 @@ Free, open source (MIT), native Swift. macOS 14+.</p>
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" width="760" alt="Majoor demo: the closed notch shows the song, an agent badge and CPU / RAM; hovering it opens Home, then Shelf, Assistant, Stats, Agents (a Claude Code request is allowed), Notes and Prompter; a voice request then plays the next song">
+  <img src="docs/images/demo.gif" width="880" alt="Majoor on a Mac desktop: Claude Code is waiting for permission in Terminal; hovering the notch opens Home, Shelf, Assistant and Stats, the Agents tab allows the request and Terminal continues the build, then holding Control + Option asks Majoor to play the next song">
 </p>
 
 - **No account, no tracking.** The notch features need no API key and never send anything off your Mac. Only voice uses your own OpenAI key.
