@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,24 +45,40 @@ CASES_PATH = PROJECT_ROOT / "evals" / "cases.json"
 CONFIG_PATH = Path.home() / ".majoor" / "config.json"
 
 
+KEYCHAIN_SERVICE = "com.majoor.app"
+KEYCHAIN_ACCOUNT = "openai"
+
+
 def load_api_key() -> str:
-    """Mirror Config.swift: ~/.majoor/config.json first, then OPENAI_API_KEY env."""
+    """Same sources as Config.swift: $OPENAI_API_KEY, a not-yet-migrated
+    ~/.majoor/config.json, then the Keychain item Majoor saves. Reading the
+    Keychain item from here makes macOS ask once ("security wants to use
+    your confidential information"): click Allow, or export OPENAI_API_KEY."""
+    env = os.environ.get("OPENAI_API_KEY", "")
+    if env:
+        return env
     if CONFIG_PATH.exists():
         try:
-            cfg = json.loads(CONFIG_PATH.read_text())
-            key = cfg.get("openai_api_key")
+            key = json.loads(CONFIG_PATH.read_text()).get("openai_api_key")
             if key:
                 return key
         except json.JSONDecodeError:
             pass
-    env = os.environ.get("OPENAI_API_KEY", "")
-    if env:
-        return env
+    try:
+        out = subprocess.run(
+            ["/usr/bin/security", "find-generic-password",
+             "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     sys.exit(
-        f"No OpenAI API key found.\n"
+        "No OpenAI API key found.\n"
+        "  Tried: $OPENAI_API_KEY\n"
         f"  Tried: {CONFIG_PATH}\n"
-        f"  Tried: $OPENAI_API_KEY\n"
-        f"Create one or the other and re-run."
+        f"  Tried: Keychain item {KEYCHAIN_SERVICE} / {KEYCHAIN_ACCOUNT} (add the key in Majoor)\n"
     )
 
 

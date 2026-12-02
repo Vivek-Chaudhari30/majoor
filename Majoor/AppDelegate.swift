@@ -45,6 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
+        // Older versions kept the OpenAI key in ~/.majoor/config.json in
+        // plain text: move it into the Keychain before anything reads it.
+        Config.migrateLegacyKeyIfNeeded()
+
         // No menu-bar icon: everything it offered (Recording Mode, Launch at
         // Login, Login Items, Onboarding, Quit) lives in the notch's Home tab,
         // and Keep Awake has its own Home card.
@@ -63,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppActions.shared.showOnboarding = { [weak self] in self?.showOnboarding() }
         AppActions.shared.restartHotkeyIfNeeded = { [weak self] in self?.hotkey.startIfTrusted() }
         AppActions.shared.showMissingKeyAlert = { [weak self] in self?.showMissingKeyAlert() }
+        AppActions.shared.showKeySetup = { [weak self] in self?.showOnboarding(at: .apiKey) }
         Updater.shared.start()
         notchPanel = NotchPanel()
         notchPanel.show()

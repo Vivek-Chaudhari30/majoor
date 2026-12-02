@@ -471,7 +471,7 @@ private struct APIKeyStep: View {
                     .background(Capsule().fill(Color.primary.opacity(0.08)))
             }
 
-            Text("Voice runs on your own OpenAI key, so you pay OpenAI directly: a typical request costs a fraction of a cent. The key is saved only on this Mac, in ~/.majoor.")
+            Text("Voice runs on your own OpenAI key, so you pay OpenAI directly: a typical request costs a fraction of a cent. The key is saved only on this Mac, in your Keychain.")
                 .font(.system(size: 13, design: .rounded))
                 .foregroundStyle(Color.primary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
@@ -580,7 +580,7 @@ private struct APIKeyStep: View {
                 break
             }
             guard Config.saveAPIKey(key) else {
-                errorText = "Couldn't write ~/.majoor/config.json. Check the folder's permissions."
+                errorText = "Couldn't save the key in your Keychain. Unlock your Mac's login Keychain and try again."
                 return
             }
             onSaved()

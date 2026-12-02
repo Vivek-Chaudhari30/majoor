@@ -113,7 +113,9 @@ export default function InstallPage() {
       </p>
       <p>
         <Link href="/features/voice">Push-to-talk voice</Link> uses your own OpenAI key. You pay OpenAI directly, roughly $0.05–$0.15 a day
-        at light use. Onboarding has a field for it. To set it by hand:
+        at light use. Onboarding has a field for it, and you can add or change it later in the notch under Assistant → Settings → Replies.
+        Majoor keeps the key in your Mac&apos;s login Keychain. To set it by hand instead, write it to a file; Majoor moves it into the
+        Keychain and deletes the file the next time it starts:
       </p>
       <pre>
         <code>{`mkdir -p ~/.majoor
@@ -152,7 +154,8 @@ chmod 600 ~/.majoor/config.json`}</code>
       <p>Accessibility isn&apos;t granted, or it was granted to an older copy. Re-grant it as described above, then quit and reopen Majoor.</p>
       <h3>The hotkey works but voice says something went wrong</h3>
       <p>
-        Check that <code>~/.majoor/config.json</code> holds a valid key, or that <code>OPENAI_API_KEY</code> is set. Also check your OpenAI
+        Open Assistant → Settings in the notch and check that the OpenAI key row says it&apos;s in the Keychain (click Change to paste a new
+        one), or that <code>OPENAI_API_KEY</code> is set. Also check your OpenAI
         account has billing set up. Voice needs a key and an internet connection to transcribe; without them Majoor says it couldn&apos;t hear you and goes back to idle.
       </p>
       <h3>&ldquo;Majoor can&apos;t be opened&rdquo;</h3>
@@ -169,7 +172,7 @@ chmod 600 ~/.majoor/config.json`}</code>
         <li>Drag Majoor from Applications to the Trash.</li>
         <li>
           Optional: delete your data with <code>rm -rf ~/.majoor ~/Library/Application\ Support/Majoor</code> (notes, memory,
-          shelf copies, settings). If you connected Claude Code or Codex, click Disconnect in the Agents tab first. See{" "}
+          shelf copies, settings). To remove your OpenAI key too, open Keychain Access and delete <em>Majoor OpenAI API key</em>. If you connected Claude Code or Codex, click Disconnect in the Agents tab first. See{" "}
           <Link href="/docs/claude-code-setup">Claude Code &amp; Codex setup</Link>.
         </li>
       </ol>
