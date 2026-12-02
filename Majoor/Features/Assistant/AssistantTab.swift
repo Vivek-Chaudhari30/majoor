@@ -1,75 +1,66 @@
 import SwiftUI
 
-/// The Assistant tab: voice requests, clipboard history and the assistant's
-/// settings (push-to-talk shortcut, reply voice, clearing data), switched
-/// with a small segmented control. The last section shown is remembered.
+/// The Assistant tab: voice requests on the left half, clipboard history on
+/// the right half. The gear at the right of the Voice card's header swaps
+/// both for the assistant's settings (push-to-talk shortcut, reply voice,
+/// clearing data); "Done" in the same corner goes back. No bar above the
+/// cards. Whether settings were open is remembered.
 struct AssistantTabView: View {
-    enum Section: String, CaseIterable, Identifiable {
+    /// Stored in `assistant.section`. `voice` and `clipboard` both show the
+    /// two lists side by side (the names are kept so old values and the
+    /// `assistant.section:` debug command still work).
+    enum Section: String {
         case voice, clipboard, settings
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .voice: return "Voice"
-            case .clipboard: return "Clipboard"
-            case .settings: return "Settings"
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .voice: return "waveform"
-            case .clipboard: return "doc.on.clipboard"
-            case .settings: return "slider.horizontal.3"
-            }
-        }
     }
 
     static let sectionKey = "assistant.section"
     @AppStorage(AssistantTabView.sectionKey) private var section: Section = .voice
-    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            picker
-            switch section {
-            case .voice:
-                AssistantCard { VoiceHistoryView(listHeight: 300) }
-            case .clipboard:
-                AssistantCard { ClipboardExpandedView(listHeight: 300) }
-            case .settings:
-                AssistantSettingsView()
+        Group {
+            if section == .settings {
+                AssistantSettingsView { show(.voice) }
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    AssistantCard { VoiceHistoryView(listHeight: 340, onSettings: { show(.settings) }) }
+                        .frame(width: 308)
+                    AssistantCard { ClipboardExpandedView(listHeight: 340) }
+                        .frame(width: 308)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .transition(.opacity)
+        .frame(maxWidth: .infinity)
         // Fit the content like the other tabs, not the whole 500 pt panel.
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Small segmented control: one capsule track, the chosen segment filled
-    /// with the theme accent like the tab bar.
-    private var picker: some View {
-        HStack(spacing: 2) {
-            ForEach(Section.allCases) { s in
-                Button {
-                    withAnimation(.easeInOut(duration: 0.15)) { section = s }
-                } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: s.symbol).font(.system(size: 9, weight: .semibold))
-                        Text(s.title).font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                    }
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 3)
-                    .foregroundStyle(section == s ? theme.onAccent : Color.white.opacity(0.7))
-                    .background(Capsule().fill(section == s ? theme.accent : Color.clear))
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .focusEffectDisabled()
-            }
+    private func show(_ s: Section) {
+        withAnimation(.easeInOut(duration: 0.15)) { section = s }
+    }
+}
+
+/// Small icon button for a card header (the Voice card's settings gear).
+struct HeaderIconButton: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(hovering ? 0.9 : 0.55))
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(Color.white.opacity(hovering ? 0.12 : 0)))
+                .contentShape(Circle())
         }
-        .padding(2)
-        .background(Capsule().fill(Color.white.opacity(0.08)))
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .onHover { hovering = $0 }
+        .help(help)
     }
 }
 
@@ -91,9 +82,12 @@ struct AssistantCard<Content: View>: View {
 // MARK: - Settings
 
 struct AssistantSettingsView: View {
+    /// Back to the voice and clipboard lists.
+    let onDone: () -> Void
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            AssistantCard { PushToTalkSettingsCard() }
+            AssistantCard { PushToTalkSettingsCard(onDone: onDone) }
                 .frame(width: 308)
             AssistantCard { VoiceSettingsCard() }
                 .frame(width: 308)
@@ -106,14 +100,32 @@ struct AssistantSettingsView: View {
 private struct CardHeader: View {
     let symbol: String
     let title: String
+    /// Shows "Done" at the right, in the corner where the Voice card has its
+    /// settings gear, so opening and closing settings happen in one spot.
+    var onDone: (() -> Void)? = nil
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: symbol).font(.system(size: 10, weight: .semibold))
             Text(title).font(.system(size: 11, weight: .semibold, design: .rounded))
             Spacer(minLength: 0)
+            if let onDone {
+                Button(action: onDone) {
+                    Text("Done")
+                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(theme.onAccent)
+                        .padding(.horizontal, 9).padding(.vertical, 2)
+                        .background(Capsule().fill(theme.accent))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .focusEffectDisabled()
+                .help("Back to voice and clipboard")
+            }
         }
         .foregroundStyle(Color.white.opacity(0.7))
+        .frame(height: 20)
     }
 }
 
@@ -168,6 +180,7 @@ private struct WarningLine: View {
 // MARK: Push to talk
 
 private struct PushToTalkSettingsCard: View {
+    let onDone: () -> Void
     @ObservedObject private var settings = PushToTalkSettings.shared
     @ObservedObject private var monitor = HotkeyMonitor.shared
     @State private var captureMessage: String?
@@ -177,7 +190,7 @@ private struct PushToTalkSettingsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CardHeader(symbol: "keyboard", title: "Push to talk")
+            CardHeader(symbol: "keyboard", title: "Push to talk", onDone: onDone)
 
             if monitor.status != .running && monitor.status != .starting {
                 tapStatus

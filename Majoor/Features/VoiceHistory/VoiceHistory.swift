@@ -104,6 +104,8 @@ final class VoiceHistoryStore: ObservableObject {
 struct VoiceHistoryView: View {
     /// Height of the scrolling list.
     var listHeight: CGFloat = 190
+    /// Shows a settings gear at the right of the header.
+    var onSettings: (() -> Void)? = nil
     @ObservedObject private var store = VoiceHistoryStore.shared
     @ObservedObject private var ptt = PushToTalkSettings.shared
 
@@ -122,8 +124,13 @@ struct VoiceHistoryView: View {
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(Color.white.opacity(0.55))
                 }
+                if let onSettings {
+                    HeaderIconButton(symbol: "gearshape", help: "Settings: push-to-talk shortcut, reply voice, clear data",
+                                     action: onSettings)
+                }
             }
             .foregroundStyle(Color.white.opacity(0.7))
+            .frame(height: 20)
 
             if store.entries.isEmpty {
                 Text("Hold \(ptt.shortcut.symbols) and ask something. Every request shows up here.")
