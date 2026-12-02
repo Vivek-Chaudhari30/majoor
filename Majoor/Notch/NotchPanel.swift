@@ -46,6 +46,11 @@ final class NotchPanel: NSPanel {
         isOpaque = false
         hasShadow = false
         ignoresMouseEvents = true
+        // The island is always black. `.preferredColorScheme(.dark)` alone
+        // doesn't reach AppKit-backed controls (checkboxes, segmented pickers,
+        // sliders) or default-coloured Text: in light mode they drew black on
+        // black (the Prompter tab).
+        appearance = NSAppearance(named: .darkAqua)
 
         let host = NSHostingView(rootView: NotchView())
         host.frame = NSRect(origin: .zero, size: Self.panelSize)
