@@ -20,37 +20,41 @@ Free, open source (MIT), native Swift. macOS 14+.</p>
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" width="720" alt="Majoor demo: the notch expands into Home with music, a meeting and Keep Awake, a voice command sets a timer, a Claude Code permission prompt is approved from the notch, and an AirPods alert drops out">
+  <img src="docs/images/demo.gif" width="760" alt="Majoor demo: the closed notch shows the song, an agent badge and CPU / RAM; hovering it opens Home, then Shelf, Assistant, Stats, Agents (a Claude Code request is allowed), Notes and Prompter; a voice request then plays the next song">
 </p>
 
 - **No account, no tracking.** The notch features need no API key and never send anything off your Mac. Only voice uses your own OpenAI key.
 - **One app for the whole notch.** Now playing, file shelf, clipboard, notes and to-dos, timer, teleprompter, system stats and alerts, with your coding agents in the same place.
 - **Claude Code and Codex built in.** See every session (working, needs you, done), allow or deny Claude Code's permission prompts from the notch, answer its questions, and watch your 5-hour and weekly limits.
+- **Voice that does things.** Hold Ctrl+Option and speak to open apps, set timers, control music or ask a question; add Shift to dictate into any text field; select text and say "make this more formal".
+- **Updates itself.** New versions download quietly and install when you quit (or click **Update now** on Home).
 
 <p align="center"><i>If Majoor saves you a click, a ⭐ helps other people find it. It's a one-person project.</i></p>
 
-Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Shelf**, **Assistant** (voice and clipboard history, settings) and **Stats** on the left, and **Agents**, **Notes** (with your to-dos) and **Prompter** (teleprompter + recording mode) on the right, following whichever display your cursor is on. Hold Ctrl+Option (or the shortcut you chose) and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
+Majoor lives as a small pill under your notch. Hover it and it expands into **Home**, **Shelf**, **Assistant** (voice and clipboard history side by side, settings behind the gear) and **Stats** on the left, and **Agents**, **Notes** (with your to-dos) and **Prompter** (teleprompter + recording mode) on the right, following whichever display your cursor is on. Hold Ctrl+Option (or the shortcut you chose) and speak, and it transcribes what you said, picks the right action (or just talks back), and opens what you asked for, answers your question, or remembers what you told it.
 
 ## The notch island
 
 <p align="center">
-  <img src="docs/images/home.png" width="660" alt="Home tab: now playing, next meeting, timer and Keep Awake">
-</p>
-<p align="center">
-  <img src="docs/images/stats.png" width="660" alt="Stats tab: live CPU, memory, GPU, network, disk and battery">
-</p>
-<p align="center">
-  <img src="docs/images/prompter.png" width="660" alt="Prompter tab: scripts, speed, size, font, voice pacing and recording mode">
+  <img src="docs/images/pill.png" width="420" alt="Closed notch: now playing, an agent that needs you, and the optional CPU / RAM readout">
 </p>
 
-**Closed notch** with the optional CPU / RAM readout, and the header while **recording mode** is on:
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/home.png" alt="Home tab: now playing, next meeting with Join, an agent that needs you, timer, Keep Awake, and the Recording / Launch at login / Onboarding bar with theme swatches"><br><sub><b>Home</b>: music, next meeting, agents, timer, Keep Awake</sub></td>
+    <td width="50%"><img src="docs/images/shelf.png" alt="Shelf tab: five dropped files, images, a link and text, with AirDrop all"><br><sub><b>Shelf</b>: drop anything on the notch, drag it back out later</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/agents.png" alt="Agents tab: Claude Code needs you with Allow / Deny, Codex working, Claude Code done, 5-hour and weekly usage meters"><br><sub><b>Agents</b>: Claude Code and Codex sessions, approvals, usage limits</sub></td>
+    <td><img src="docs/images/stats.png" alt="Stats tab: live CPU, memory, GPU, network, disk and battery"><br><sub><b>Stats</b>: CPU, memory, GPU, network, disk, battery</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/notes.png" alt="Notes tab: to-dos with reminders beside a notes scratchpad"><br><sub><b>Notes</b>: to-dos with reminders, plus a scratchpad</sub></td>
+    <td><img src="docs/images/prompter.png" alt="Prompter tab: a script with a stage direction, Start prompter and Recording mode"><br><sub><b>Prompter</b>: teleprompter under the camera, recording mode</sub></td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="docs/images/pill.png" width="454" alt="Closed notch showing now playing and CPU / RAM">
-  <br><br>
-  <img src="docs/images/recording.png" width="660" alt="Header with recording mode on: Take 1 timer and new-take button">
-</p>
-
+<sub>Shots from the interactive demo on <a href="https://majoor.vercel.app">majoor.vercel.app</a>, which mirrors the app's layout at its real sizes. Hover the notch there to try it.</sub>
 
 | Feature | What it does |
 |---|---|
@@ -60,9 +64,9 @@ Majoor lives as a small pill under your notch. Hover it and it expands into **Ho
 | **Dictation** | Hold **Ctrl+Option+Shift** (your shortcut + Shift) and speak: your words are typed wherever the cursor is, in any app. Your clipboard is put back afterwards, and nothing is ever typed into a password field. |
 | **Edit or explain selected text** | Select text anywhere and say "make this more formal", "fix the grammar", "translate this to Spanish" (replaced in place) or "summarize this", "what does this mean" (answered aloud). |
 | **Spoken web answers** | "What's the weather in Boston?", "who won the race last night?": Majoor searches the web and says the answer instead of opening a Google tab ("google X" still opens a search). |
-| **Voice history** | Every push-to-talk request: what you said, what Majoor did, what it replied. Stored locally in `~/.majoor/voice-history.json`. **Assistant** tab → Voice. |
-| **Clipboard history** | **Assistant** tab → Clipboard. Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
-| **Assistant settings** | **Assistant** tab → Settings: pick the push-to-talk shortcut (⌃⌥, ⌃⇧, ⌥⌘, ⌃⌘, Right ⌥, Right ⌘, fn, or **Record…** any modifier-only chord), **Test shortcut** (a light while it's held, nothing is sent), a warning if HeyClicky is installed (it also uses ⌃⌥); reply engine (OpenAI / Mac), voice, spoken replies on/off (off = replies show on the notch); clear voice history, clipboard history or the voice cache. |
+| **Voice history** | Every push-to-talk request: what you said, what Majoor did, what it replied. Stored locally in `~/.majoor/voice-history.json`. Left half of the **Assistant** tab, with the voice picker in its header. |
+| **Clipboard history** | Right half of the **Assistant** tab, beside Voice. Last 30 clips, pinning, click to paste back into the previous app. Skips password-manager and concealed copies. |
+| **Assistant settings** | The gear in the Voice card's header (**Done** goes back): pick the push-to-talk shortcut (⌃⌥, ⌃⇧, ⌥⌘, ⌃⌘, Right ⌥, Right ⌘, fn, or **Record…** any modifier-only chord), **Test shortcut** (a light while it's held, nothing is sent), a warning if HeyClicky is installed (it also uses ⌃⌥); reply engine (OpenAI / Mac), voice, spoken replies on/off (off = replies show on the notch), your OpenAI key (where it's stored, last 4 characters, Add / Change / Remove); clear voice history, clipboard history or the voice cache. |
 | **To-do & reminders** | A to-do list beside your notes: tick items off, double-click to rename, and pick **Remind me in** 15m / 30m / 1h / 2h / 4h / tomorrow 9 AM from the 🔔. When it's due, an alert drops out of the notch with **Done** and **Snooze 10m**, plus a macOS notification. Stored in `~/.majoor/todos.json`. |
 | **Quick notes** | Searchable scratchpad stored in `~/.majoor/notes.json`. Hover a note and press ▶ to play it in the teleprompter. |
 | **Timer & Pomodoro** | Countdowns and focus cycles with a chime and a "Time's up" alert under the notch. |
@@ -71,7 +75,11 @@ Majoor lives as a small pill under your notch. Hover it and it expands into **Ho
 | **System stats** | A **Stats** tab with live CPU (total, per core, core types), memory used with App / Wired / Compressed split and the same pressure warning Activity Monitor uses, GPU utilization, network up / down, disk space and read / write speed, and battery charge, health and cycles. An **Always show CPU and RAM** switch puts a small readout on the closed notch. Sampling only runs while the tab is open or the switch is on. |
 | **Teleprompter** | Play any note as scrolling text right under the camera. 3-2-1 countdown, speed / size / font controls, jump back, restart, keyboard shortcuts, music controls in the strip. Text in `[brackets]` is a stage direction (orange italics). Optional **voice pacing** scrolls only while you talk, using an on-device mic level check — nothing is sent anywhere. Start it from the Prompter tab, or with the ▶ on any note. |
 | **Coding agents** | An **Agents** tab for Claude Code and Codex sessions: working, needs you, done. Claude Code permission prompts and questions drop down from the notch: **Allow** (⏎), **Always allow**, **Deny** (esc) with an optional reason, or pick an answer / type your own. Claude's own prompt stays up at the same time, so you can answer in either place. 5-hour and weekly **usage limits** with reset countdowns. No alerts for the session whose app is already in front. Details below. |
-| **Recording mode** | The **Record** button in the Prompter tab . It doesn't record anything itself: it gets Majoor out of the way while you record in QuickTime, OBS, Loom or Zoom. It hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill (**↺** starts a new take and rewinds the script), and shows Majoor's replies on the pill instead of speaking them. |
+| **Recording mode** | The **Recording mode** button in the Prompter tab (or **Recording** on Home). It doesn't record anything itself: it gets Majoor out of the way while you record in QuickTime, OBS, Loom or Zoom. It hides the notch from screen sharing and recordings, shows the loaded script, puts a take timer on the pill (**↺** starts a new take and rewinds the script), and shows Majoor's replies on the pill instead of speaking them. |
+
+| **Onboarding & tips** | A short first-launch window: what Majoor does, Microphone and Accessibility in one live checklist, an optional OpenAI key (it spots a copied `sk-` key and checks it before saving, or **Skip, no voice for now**), then a "try it" step. Afterwards, one-line tips show the first time you open each tab. Reopen it any time from **Onboarding** on Home. |
+| **Automatic updates** | Majoor checks daily, downloads new versions quietly and installs them when you quit. **Update now** appears on Home when one is ready; click the version label to check by hand. |
+| **Themes** | Graphite (default), Coral or Sky accents from the swatches on Home. The island itself stays plain black. |
 
 None of the notch features need an API key or send data off your Mac.
 
@@ -99,6 +107,10 @@ Open the **Agents** tab and click **Claude Code** / **Codex** (twice, to confirm
 "My name is Vivek."             → Remembered. Survives reboots.
 "What's my name?"               → "Vivek."
 "Thanks Majoor."                → "Anytime."
+"What's the weather in Boston?" → Spoken answer from a live web search
+[text selected] "Make this more formal." → Selection rewritten in place
+[text selected] "Summarize this."        → Summary read aloud
+[hold ⌃⌥⇧] "See you at three."  → Typed into the focused field
 ```
 
 ---
@@ -110,10 +122,13 @@ Open the **Agents** tab and click **Claude Code** / **Codex** (twice, to confirm
 | **Hotkey** | `CGEventTap` on a modifier-only chord (Ctrl+Option by default) | Push-to-talk on ⌃⌥, ⌃⇧, ⌥⌘, ⌃⌘, Right ⌥, Right ⌘, fn or a recorded chord; another key during the hold cancels it |
 | **STT** | OpenAI `gpt-4o-mini-transcribe` | Whisper prompt biasing for app/brand names, language pinned to `en` |
 | **Brain** | OpenAI `gpt-4o-mini`, agent loop | `tool_choice: "auto"`, `strict: true`, `temperature: 0`, bounded at 3 iterations |
-| **Tools** | `open_app` · `open_url` · `open_url_in_app` · `search_web` · `system_command` · `remember` · notch tools (`timer` · `keep_awake` · `add_todo` · `add_note` · `media` · `meeting` · `read_clipboard` · `start_prompter` · `agent_status`) | Compound `open_url_in_app` preserves "X in Y" intent. `remember` writes to persistent memory. Notch tools drive Majoor's own features, so the notch updates as if you'd clicked. |
+| **Tools** | `open_app` · `open_url` · `open_url_in_app` · `search_web` · `system_command` · `remember` · notch tools (`timer` · `keep_awake` · `add_todo` · `add_note` · `media` · `meeting` · `read_clipboard` · `start_prompter` · `agent_status`) · text tools (`edit_selection` · `read_selection` · `web_answer`) | Compound `open_url_in_app` preserves "X in Y" intent. `remember` writes to persistent memory. Notch tools drive Majoor's own features, so the notch updates as if you'd clicked. Text tools read the selection with Accessibility and write back by paste (never into password fields). |
+| **Web answers** | OpenAI `gpt-4o-mini` with the built-in `web_search` tool (`/v1/responses`) | Only for `web_answer`; 1–3 spoken sentences, source sites listed in the Voice history |
+| **Dictation** | Push-to-talk chord + ⇧ | Transcribe, then paste into the focused field; your clipboard is restored afterwards, no model call |
 | **TTS** | OpenAI `gpt-4o-mini-tts` (voice Marin), cached on disk | Natural voice; repeated replies are free and instant. Pick from 13 voices in the Assistant tab. No key or offline → the best installed macOS voice |
 | **Memory** | 6-turn in-memory buffer + `~/.majoor/memory.json` | Same-session multi-turn AND across-session user facts |
 | **UI** | Native SwiftUI + AppKit, `NSPanel` | Notch island that expands on hover, follows the active display; Graphite, Coral or Sky theme |
+| **Updates** | Sparkle 2 | EdDSA-signed appcast attached to every GitHub release; quiet download, install on quit |
 
 Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLAN.md)** for architecture decisions, latency budget, and what's deliberately NOT built. Quick architecture context in **[`CLAUDE.md`](CLAUDE.md)**.
 
@@ -123,9 +138,18 @@ Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLA
 
 1. Download the **`.dmg`** from the **[latest release](https://github.com/Vivek-Chaudhari30/my_majoor/releases/latest)** (or the `.zip` if you prefer), or hit **Download for macOS** on [majoor.vercel.app](https://majoor.vercel.app).
 2. Open the DMG → drag `Majoor.app` onto the **Applications** shortcut.
-3. **First launch:** Majoor isn't notarized yet, so macOS blocks the first open. Open it once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 14 Sonoma, right-click `Majoor.app` → **Open** also works). macOS remembers this, and updates install without asking again.
-4. The onboarding window walks you through **Microphone** and **Accessibility**. Music controls ask for **Automation** (Spotify / Music) and Next meeting asks for **Calendar** the first time you use them.
-5. Configure your OpenAI key (only needed for voice) — onboarding does this for you, or by hand:
+3. **First launch:** Majoor isn't notarized yet, so macOS blocks the first open. Click **Done** on the warning, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then **Open Anyway** again in the dialog (on macOS 14 Sonoma, right-click `Majoor.app` → **Open** also works). macOS remembers this, and updates install without asking again.
+
+   <details>
+   <summary>Show the four screens</summary>
+
+   <img src="site/public/install/1-drag-to-applications.png" width="420" alt="Drag Majoor to Applications">
+   <img src="site/public/install/2-not-opened-click-done.png" width="420" alt="Majoor Not Opened warning: click Done">
+   <img src="site/public/install/3-privacy-security-open-anyway.png" width="420" alt="Privacy & Security: click Open Anyway">
+   <img src="site/public/install/4-confirm-open-anyway.png" width="420" alt="Confirm: click Open Anyway">
+   </details>
+4. The onboarding window walks you through **Microphone** and **Accessibility** (nothing blocks Continue; only voice needs them). Music controls ask for **Automation** (Spotify / Music) and Next meeting asks for **Calendar** the first time you use them.
+5. Add your OpenAI key (only needed for voice). Onboarding does this for you, or open the notch → **Assistant** → gear → **Replies** → **OpenAI key**. The key is stored in your login **Keychain** (service `com.majoor.app`), never in a plain file. To set it by hand instead, write it once to `~/.majoor/config.json` and Majoor moves it into the Keychain at the next launch (deleting the file):
    ```bash
    mkdir -p ~/.majoor
    cat > ~/.majoor/config.json <<'EOF'
@@ -133,7 +157,8 @@ Everything is grounded in a researched plan: see **[`MASTER_PLAN.md`](MASTER_PLA
    EOF
    chmod 600 ~/.majoor/config.json
    ```
-6. Hold **Ctrl + Option**, speak, release. To use another shortcut, open the notch → **Assistant** → **Settings**.
+   The `OPENAI_API_KEY` environment variable also works.
+6. Hold **Ctrl + Option**, speak, release. To use another shortcut, open the notch → **Assistant** → gear.
 
 The notch's Home tab offers **Launch at Login**, so Majoor starts with your Mac, and a theme picker (Graphite, Coral, Sky).
 
@@ -168,7 +193,7 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
 
 ## Tested limits
 
-- Eval harness (`evals/run_eval.py`, 64 labelled cases incl. 39 for the notch tools): **64/64 (100%)** on `gpt-4o-mini` with `tool_choice="auto"`, `strict: true`, in three runs (temperature 0 and 0.2). "Open Gmail" may route to `open_app` or `open_url`; both end at Gmail (`AppCatalog` redirects), so the case accepts either.
+- Eval harness (`evals/run_eval.py`, 74 labelled cases: 39 for the notch tools, 9 for selection and web answers, the rest for apps, URLs, chitchat and routing) on `gpt-4o-mini` with `tool_choice="auto"`, `strict: true`. The 64 cases before the text tools passed **64/64** in three runs (temperature 0 and 0.2). "Open Gmail" may route to `open_app` or `open_url`; both end at Gmail (`AppCatalog` redirects), so the case accepts either.
 - Tested on MacBook Air M2 (notched), macOS 14+ (Sonoma+).
 
 ## Permissions
@@ -179,14 +204,15 @@ After signing with your own personal Apple ID (Xcode → Settings → Accounts �
 - **Calendar** — to show your next meeting.
 - **Admin password** (once) — only if you turn on *Stay awake with lid closed*.
 
-Both are TCC-tracked by code signing identity. Stable personal team → permissions persist across rebuilds.
+Microphone and Accessibility are TCC-tracked by code signing identity. Stable personal team → permissions persist across rebuilds.
 
 ## Privacy
 
 - Audio is uploaded once to OpenAI's transcription endpoint and not retained on disk after the request.
 - Transcripts + chat history are sent to OpenAI for routing. OpenAI's API policy is "do not train on your data by default."
+- Selected text is sent to OpenAI only when you ask Majoor to edit or explain it; web answers send your question to OpenAI's web search. Dictation sends only the audio.
 - The persistent memory file `~/.majoor/memory.json` is **owner-only** (`chmod 600`) and never leaves your machine.
-- API key lives in `~/.majoor/config.json` (also `0600`), never in source, gitignored.
+- The API key lives in your macOS login Keychain. Majoor reads it silently; any other program gets a macOS prompt instead of the key. It's never in source.
 - Notes (`~/.majoor/notes.json`), clipboard history, calendar data, system stats and teleprompter voice pacing stay on your Mac.
 
 ## Cost
@@ -203,15 +229,19 @@ Majoor/
 ├── MajoorApp.swift            ← @main entrypoint
 ├── AI/
 │   ├── OpenAIClient.swift     ← transcribe() + agent-loop chat()
+│   ├── OpenAIClient+Text.swift ← selection rewrites + web answers (/v1/responses)
 │   └── Tools.swift            ← bundle-loaded tool schemas + SystemPrompt loader
 ├── Audio/
 │   └── AudioRecorder.swift    ← AVAudioRecorder with VAD threshold
 ├── Core/
+│   ├── AppActions.swift       ← Home bar actions (Recording, Launch at login, Onboarding, Quit)
 │   ├── AppState.swift         ← @MainActor observable phase enum
-│   ├── Config.swift           ← API key resolution (file → env)
+│   ├── Config.swift           ← API key: Keychain → env var → legacy config.json (migrated into the Keychain)
 │   ├── DebugCommands.swift    ← DEBUG-only test command channel (compiled out of Release)
 │   ├── Log.swift              ← os.Logger wrapper
-│   └── MemoryStore.swift      ← persistent facts (~/.majoor/memory.json)
+│   ├── MemoryStore.swift      ← persistent facts (~/.majoor/memory.json)
+│   ├── Theme.swift            ← Graphite / Coral / Sky accents
+│   └── Updater.swift          ← Sparkle 2 in-app updates
 ├── Features/
 │   ├── AgentAlerts/AgentAlerts.swift  ← Claude Code / Codex sessions, requests, answers
 │   ├── AgentAlerts/AgentBridge.swift  ← ~/.majoor/agent.sock server the hooks talk to
@@ -221,25 +251,28 @@ Majoor/
 │   ├── AgentAlerts/AgentAlertsView.swift    ← Agents tab, Home card, wing badge
 │   ├── Calendar/NextMeeting.swift     ← next event + Join button (EventKit)
 │   ├── Clipboard/Clipboard.swift      ← clipboard history, pinning, paste-back
-│   ├── Assistant/AssistantTab.swift   ← Assistant tab: Voice / Clipboard / Settings
+│   ├── Assistant/AssistantTab.swift   ← Assistant tab: Voice + Clipboard side by side, Settings behind the gear
 │   ├── VoiceHistory/VoiceHistory.swift ← log of every push-to-talk request + voice picker
 │   ├── KeepAwake/KeepAwake.swift      ← IOKit power assertions
 │   ├── KeepAwake/LidSleep.swift       ← lid-closed mode (pmset disablesleep, auto-restore)
+│   ├── NotchAlerts/                   ← alert center + meeting, Bluetooth, power, download sources
 │   ├── Notes/Notes.swift              ← scratchpad (~/.majoor/notes.json)
 │   ├── Notes/Todos.swift              ← to-dos + reminders (~/.majoor/todos.json)
 │   ├── NowPlaying/NowPlaying.swift    ← Spotify / Music via AppleScript
 │   ├── Prompter/Prompter.swift        ← teleprompter + on-device voice pacing
 │   ├── Recording/RecordingMode.swift  ← hide-from-capture, take timer, silent replies
+│   ├── Shelf/                         ← file shelf: store, bounded cache, thumbnails, drag in / out
 │   ├── SystemStats/SystemStats.swift  ← CPU / memory / GPU / network / disk / battery sampler
 │   ├── SystemStats/SystemStatsView.swift ← Stats tab + closed-notch CPU / RAM readout
-│   └── Timer/NotchTimer.swift         ← timer + Pomodoro
+│   ├── Timer/NotchTimer.swift         ← timer + Pomodoro
+│   └── Tips/NotchTips.swift           ← first-run hints per tab
 ├── Notch/
 │   ├── NotchPanel.swift       ← borderless non-activating NSPanel, follows the active display
 │   ├── NotchState.swift       ← hover/expanded state + tabs
 │   ├── NotchView.swift        ← the island: pill, Home / Shelf / Assistant / Stats and Agents / Notes / Prompter
-│   ├── HomeActionsBar.swift   ← Home tab row: Recording, Launch at login, Login Items, Onboarding, Quit
+│   ├── HomeActionsBar.swift   ← Home tab row: Alerts, Recording, Launch at login, Login Items, Onboarding, Quit, themes
 │   └── VoiceWaveform.swift    ← voice-state bars in the notch (live mic level while listening)
-├── Onboarding/                ← first-launch window: permissions + API key
+├── Onboarding/                ← first-launch window: intro, permissions, optional API key, try it
 ├── Hotkey/
 │   ├── HotkeyMonitor.swift    ← CGEventTap (flagsChanged) for the push-to-talk chord, test / record modes
 │   └── PushToTalkShortcut.swift ← chord model, presets, validation, conflicts (HeyClicky, 🌐)
@@ -250,14 +283,16 @@ Majoor/
 │   └── Speaker.swift          ← OpenAI TTS (cached) with a Mac-voice fallback, spoken-replies switch
 └── Tools/
     ├── AppCatalog.swift       ← spoken-name → canonical-app / canonical-URL aliases
-    ├── ToolExecutor.swift     ← dispatches each tool to /usr/bin/open, osascript or NotchTools
-    └── NotchTools.swift       ← voice tools that drive the notch features (main actor)
+    ├── ToolExecutor.swift     ← dispatches each tool to /usr/bin/open, osascript, NotchTools or TextTools
+    ├── NotchTools.swift       ← voice tools that drive the notch features (main actor)
+    ├── TextControl.swift      ← read focus / selection (Accessibility), write by paste
+    └── TextTools.swift        ← edit_selection, read_selection, web_answer
 
 evals/                         ← Python harness (reads SystemPrompt.txt + Tools.json directly)
 MASTER_PLAN.md                 ← researched architecture + UX direction
 FEATURES.md                    ← tiered roadmap of upcoming tools
 ROADMAP.md                     ← earlier planning doc (superseded by MASTER_PLAN)
-docs/images/                   ← README screenshots
+docs/images/                   ← README demo GIF and screenshots (from the site's notch demo)
 site/                          ← majoor.vercel.app (Next.js), download button points at the latest release
 CLAUDE.md                      ← quick context for future Claude sessions
 project.yml                    ← xcodegen source-of-truth for the .xcodeproj
