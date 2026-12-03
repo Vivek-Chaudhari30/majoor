@@ -128,6 +128,8 @@ enum DebugCommands {
             } catch { Log.warn("DEBUG usagemeter: \(error.localizedDescription)") }
         case "agents.toggle":       // claude | codex (connect / disconnect)
             if let s = AgentAlertsController.Source(rawValue: arg) { AgentAlertsController.shared.toggle(s) }
+        case "agents.codexreview":   // how many of Majoor's Codex hooks Codex hasn't been told to run
+            Log.info("DEBUG codex hooks awaiting review: \(AgentHookInstaller.codexHooksAwaitingReview())")
         case "agents.usage":
             let u = AgentUsageController.shared
             u.refreshCodex()

@@ -222,6 +222,9 @@ struct AgentsTabView: View {
                     .foregroundStyle(agentAttentionColor)
                     .lineLimit(2)
             }
+            if controller.codexHooksAwaitingReview > 0 {
+                codexReviewNote
+            }
             list
             settingsRow
         }
@@ -469,6 +472,25 @@ struct AgentsTabView: View {
         }
         .buttonStyle(NotchPressStyle())
         .help(help)
+    }
+
+    /// Codex skips hooks nobody has reviewed, so a connected Codex sends
+    /// nothing until the user turns Majoor's hooks on in Codex itself.
+    private var codexReviewNote: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 10, weight: .semibold))
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Codex hasn't turned on Majoor's hooks yet, so Codex sessions won't show here.")
+                    .font(.system(size: 10.5, weight: .medium))
+                Text("In Terminal, run codex, type /hooks, and turn on the agent-hook entries. New sessions report after that.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(Color.white.opacity(0.6))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(agentAttentionColor)
     }
 
     // MARK: Connect
