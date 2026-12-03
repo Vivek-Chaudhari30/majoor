@@ -357,8 +357,8 @@ struct SystemStatsCompactView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            item("CPU", Fmt.pct(stats.cpu.total) + "%")
-            item("RAM", Fmt.gb(stats.memory.used) + "G")
+            item("CPU", Fmt.pct(stats.cpu.total) + "%", widest: "100%")
+            item("RAM", Fmt.gb(stats.memory.used) + "G", widest: Self.widestRAM(total: stats.memory.total))
         }
         .font(.system(size: 10.5, weight: .medium))
         .monospacedDigit()
@@ -366,10 +366,25 @@ struct SystemStatsCompactView: View {
         .fixedSize()
     }
 
-    private func item(_ label: String, _ value: String) -> some View {
+    /// Each value sits in a slot as wide as the widest value it can show
+    /// ("100%", "88.8G" on a 16–99 GB Mac), right-aligned, so the pill and
+    /// everything beside it keep their width as the numbers change
+    /// (9% → 18%, 9.8G → 19.5G).
+    private func item(_ label: String, _ value: String, widest: String) -> some View {
         HStack(spacing: 3) {
             Text(label).foregroundStyle(.white.opacity(0.5))
-            Text(value).foregroundStyle(.white.opacity(0.95))
+            Text(widest)
+                .hidden()
+                .overlay(alignment: .trailing) {
+                    Text(value).foregroundStyle(.white.opacity(0.95))
+                }
         }
+    }
+
+    /// "8.8G" / "88.8G" / "888.8G": one 8 per digit of the installed memory
+    /// in GB (8 is the widest digit; digits are monospaced anyway).
+    static func widestRAM(total: UInt64) -> String {
+        let gb = max(1, Int(Double(total) / 1_073_741_824))
+        return String(repeating: "8", count: String(gb).count) + ".8G"
     }
 }
