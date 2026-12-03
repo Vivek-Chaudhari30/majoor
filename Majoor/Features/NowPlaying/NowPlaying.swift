@@ -471,7 +471,7 @@ private struct ArtworkView: View {
                 ZStack {
                     Color.white.opacity(0.1)
                     Image(systemName: "music.note")
-                        .font(.system(size: size * 0.5, weight: .semibold, design: .rounded))
+                        .font(.system(size: size * 0.5, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.7))
                 }
             }
@@ -490,7 +490,7 @@ private struct NotchIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(Color.white)
                 .frame(width: size + 16, height: size + 12)
                 .background(
@@ -512,7 +512,7 @@ struct NowPlayingCompactView: View {
         HStack(spacing: 6) {
             ArtworkView(image: controller.track?.artwork, size: 18, radius: 4)
             Text(controller.track?.title ?? "Nothing playing")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(controller.track == nil ? Color.white.opacity(0.55) : Color.white)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -542,9 +542,9 @@ struct NowPlayingExpandedView: View {
     private var placeholder: some View {
         HStack(spacing: 8) {
             Image(systemName: "music.note")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .font(.system(size: 14, weight: .semibold))
             Text("Nothing playing")
-                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .font(.system(size: 12, weight: .medium))
         }
         .foregroundStyle(Color.white.opacity(0.55))
         .frame(maxWidth: .infinity, minHeight: 56)
@@ -558,11 +558,11 @@ struct NowPlayingExpandedView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(track.title)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
                 Text(track.artist)
-                    .font(.system(size: 11, weight: .regular, design: .rounded))
+                    .font(.system(size: 11, weight: .regular))
                     .foregroundStyle(Color.white.opacity(0.55))
                     .lineLimit(1)
 
@@ -649,7 +649,7 @@ private struct SeekBar: View {
                 Spacer()
                 Text(formatTime(duration))
             }
-            .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+            .font(.system(size: 10, weight: .medium).monospacedDigit())
             .foregroundStyle(Color.white.opacity(0.55))
             .padding(.top, -4)
         }

@@ -15,17 +15,17 @@ struct NotchAlertView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         if let eyebrow = alert.eyebrow {
                             Text(eyebrow)
-                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(.white.opacity(0.5))
                                 .lineLimit(1)
                         }
                         Text(alert.title)
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.white)
                             .lineLimit(2)
                         if let subtitle = alert.subtitle {
                             Text(subtitle)
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.6))
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -76,12 +76,12 @@ struct NotchAlertStrip: View {
             HStack(spacing: 8) {
                 NotchAlertIcon(alert: alert, size: 20)
                 Text(alert.title)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 if let subtitle = alert.subtitle ?? alert.eyebrow {
                     Text(subtitle)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -127,7 +127,7 @@ struct NotchAlertIcon: View {
                 ring(Double(percent) / 100)
                 if size >= 26 {
                     Text("\(percent)")
-                        .font(.system(size: size * 0.32, weight: .bold, design: .rounded))
+                        .font(.system(size: size * 0.32, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                 } else {
@@ -188,7 +188,7 @@ struct NotchAlertCountdown: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let left = to.timeIntervalSince(context.date)
             Text(Self.text(left))
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(left <= 0 ? tint : .white.opacity(0.85))
         }
@@ -212,7 +212,7 @@ struct NotchAlertButton: View {
         let filled = action.style == .primary
         Button(action: run) {
             Text(action.title)
-                .font(.system(size: height > 24 ? 12 : 11, weight: .semibold, design: .rounded))
+                .font(.system(size: height > 24 ? 12 : 11, weight: .semibold))
                 .foregroundStyle(filled ? Color.black : Color.white)
                 .lineLimit(1)
                 .padding(.horizontal, 10)
@@ -221,7 +221,7 @@ struct NotchAlertButton: View {
                 .background(Capsule().fill(filled ? tint : Color.white.opacity(0.12)))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NotchPressStyle(scale: 0.96))
     }
 }
 

@@ -107,8 +107,7 @@ struct ThemeSwatchPicker: View {
                                 Color.primary.opacity(theme == t ? 0.9 : 0), lineWidth: 1.5))
                         if showsLabel {
                             Text(t.name)
-                                .font(.system(size: 11, weight: theme == t ? .semibold : .regular,
-                                              design: .rounded))
+                                .font(.system(size: 11, weight: theme == t ? .semibold : .regular))
                                 .foregroundStyle(Color.primary.opacity(theme == t ? 0.95 : 0.55))
                         }
                     }

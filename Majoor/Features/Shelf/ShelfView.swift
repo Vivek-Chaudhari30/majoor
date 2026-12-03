@@ -31,8 +31,7 @@ struct ShelfTabView: View {
             .overlay { if store.dropActive { dropZone } }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
+        .notchCard()
         .animation(.easeInOut(duration: 0.15), value: store.dropActive)
         .animation(.easeInOut(duration: 0.12), value: store.dropTargeted)
         .onChange(of: rec.isOn) { _, on in
@@ -45,18 +44,19 @@ struct ShelfTabView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Image(systemName: "tray.full").font(.system(size: 10, weight: .semibold))
-            Text("Shelf").font(.system(size: 11, weight: .semibold, design: .rounded))
+            Image(systemName: "tray.full").font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(NotchUI.secondary)
+            Text("Shelf").notchTitle()
             Text(summary)
-                .font(.system(size: 10, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.45))
+                .font(.system(size: 11))
+                .foregroundStyle(NotchUI.tertiary)
                 .lineLimit(1)
             if store.pending > 0 {
                 ProgressView().controlSize(.mini)
             }
             if let notice = store.notice {
                 Text(notice)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color(red: 1.0, green: 0.72, blue: 0.25)) // status colour
                     .lineLimit(1)
                     .transition(.opacity)
@@ -110,11 +110,18 @@ struct ShelfTabView: View {
                 }
             }
         } label: {
-            Image(systemName: "clock")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.6))
+            HStack(spacing: 4) {
+                Image(systemName: "clock").font(.system(size: 10, weight: .semibold))
+                Text(store.expiry.label).font(.system(size: 11, weight: .medium))
+            }
+            .foregroundStyle(NotchUI.secondary)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .background(Capsule().fill(NotchUI.control))
+            .contentShape(Capsule())
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
         .help("Keep items for \(store.expiry.label.lowercased())")
@@ -124,7 +131,7 @@ struct ShelfTabView: View {
         Button(action: action) {
             HStack(spacing: 3) {
                 Image(systemName: symbol).font(.system(size: 9, weight: .semibold))
-                Text(title).font(.system(size: 10, weight: .medium, design: .rounded))
+                Text(title).font(.system(size: 10, weight: .medium))
             }
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -165,27 +172,34 @@ struct ShelfTabView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Image(systemName: "tray.and.arrow.down")
-                .font(.system(size: 20, weight: .light))
-            Text("Drag files, images, links or text onto the notch")
-                .font(.system(size: 12, design: .rounded))
-            Text("Then drag them out into any app, or AirDrop them.")
-                .font(.system(size: 10, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.4))
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(NotchUI.secondary)
+                .frame(width: 44, height: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                )
+                .padding(.bottom, 2)
+            Text("Drop files, images, links or text on the notch")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(NotchUI.label)
+            Text("Drag them out into any app later, or AirDrop them.")
+                .font(.system(size: 11))
+                .foregroundStyle(NotchUI.tertiary)
         }
-        .foregroundStyle(Color.white.opacity(0.6))
-        .frame(maxWidth: .infinity, minHeight: 104)
+        .frame(maxWidth: .infinity, minHeight: 130)
     }
 
     private var privatePlaceholder: some View {
         VStack(spacing: 6) {
             Image(systemName: "eye.slash").font(.system(size: 18, weight: .light))
             Text("Shelf hidden while recording")
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(size: 12))
             Button("Show anyway") { store.revealWhileRecording = true }
                 .buttonStyle(.plain)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(Color.white.opacity(0.5))
         }
         .foregroundStyle(Color.white.opacity(0.6))
@@ -206,7 +220,7 @@ struct ShelfTabView: View {
                     .font(.system(size: 22, weight: .medium))
                     .scaleEffect(store.dropTargeted ? 1.12 : 1)
                 Text(store.dropTargeted ? "Release to add to Shelf" : "Drop here to add to Shelf")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
             }
             .foregroundStyle(Color.white.opacity(store.dropTargeted ? 1 : 0.75))
         }
@@ -228,12 +242,12 @@ private struct ShelfTile: View {
             preview
                 .frame(width: ShelfThumbnails.side, height: ShelfThumbnails.side)
             Text(item.name)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Text(item.sizeText ?? " ")
-                .font(.system(size: 9, design: .rounded).monospacedDigit())
+                .font(.system(size: 9).monospacedDigit())
                 .foregroundStyle(Color.white.opacity(0.45))
                 .lineLimit(1)
         }
@@ -315,7 +329,7 @@ struct ShelfCompactView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
                 Text("\(store.items.count)")
-                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 4)
                     .background(Capsule().fill(Color.white.opacity(0.85)))

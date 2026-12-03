@@ -1,118 +1,119 @@
 import SwiftUI
 
-/// Bottom row of the Home tab: version (click to check for updates), theme
-/// swatches, and the app actions (Recording Mode, Launch at Login, Login
-/// Items, Onboarding, Quit).
+/// Bottom row of the Home tab. Left: version (click to check for updates)
+/// and the theme swatches. Right: Alerts, Recording Mode and a "more" menu
+/// holding the rarely used app actions (Launch at Login, Login Items,
+/// Onboarding, Quit), so the row never crowds the island's edges.
 /// Keep Awake has its own card right above, so it isn't repeated here.
 struct HomeActionsBar: View {
     @ObservedObject private var actions = AppActions.shared
     @ObservedObject private var recording = RecordingModeController.shared
     @ObservedObject private var updater = Updater.shared
-    @State private var confirmQuit = false
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     var body: some View {
-        HStack(spacing: 6) {
-            if let ready = updater.readyVersion {
-                chip("arrow.clockwise.circle.fill", "Update now", active: true,
-                     help: "Majoor v\(ready) is downloaded. Click to install and relaunch.") {
-                    updater.restartToUpdate()
-                }
-            } else if let next = updater.pendingVersion {
-                chip("arrow.down.circle.fill", "v\(next)", active: true,
-                     help: "Majoor v\(next) is available. Click to install.") {
-                    updater.checkForUpdates()
-                }
-            } else {
-                Button { updater.checkForUpdates() } label: {
-                    HStack(spacing: 3) {
-                        Text("v\(actions.version)")
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 8, weight: .semibold))
-                    }
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.4))
-                    .lineLimit(1)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .focusEffectDisabled()
-                .help("Majoor v\(actions.version) · Check for updates")
-                .fixedSize()
-            }
+        HStack(spacing: 8) {
+            versionControl
 
-            ThemeSwatchPicker(size: 10)
-                .padding(.leading, 4)
+            Rectangle().fill(NotchUI.separator).frame(width: 1, height: 12)
+
+            ThemeSwatchPicker(size: 9)
 
             Spacer(minLength: 6)
 
             AlertsMenu()
 
-            chip(recording.isOn ? "record.circle.fill" : "record.circle",
-                 "Recording", active: recording.isOn,
-                 help: "Recording Mode") { recording.toggle() }
-
-            chip(launchSymbol, "Launch at login", active: actions.launchAtLoginStatus == .enabled,
-                 help: launchHelp) { actions.toggleLaunchAtLogin() }
-
-            chip("gearshape", "Login Items", help: "Open Login Items Settings…") {
-                actions.openLoginItemsSettings()
-            }
-
-            chip("sparkles", "Onboarding", help: "Show Onboarding…") {
-                actions.showOnboarding()
-            }
-
-            chip("power", confirmQuit ? "Quit?" : "Quit", destructive: confirmQuit,
-                 help: confirmQuit ? "Click again to quit Majoor" : "Quit Majoor") {
-                if confirmQuit {
-                    actions.quit()
-                } else {
-                    withAnimation(.easeInOut(duration: 0.15)) { confirmQuit = true }
-                    // Drop the confirm state if they don't follow through.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                        withAnimation(.easeInOut(duration: 0.15)) { confirmQuit = false }
-                    }
+            Button { recording.toggle() } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: recording.isOn ? "record.circle.fill" : "record.circle")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(recording.isOn ? NotchUI.red : NotchUI.secondary)
+                        .symbolEffect(.pulse, isActive: recording.isOn)
+                    Text(recording.isOn ? "Recording" : "Record")
                 }
             }
+            .buttonStyle(NotchCapsuleStyle(height: 24, horizontalPadding: 9))
+            .help(recording.isOn ? "Recording Mode is on. Click to turn it off." : "Recording Mode")
+
+            moreMenu
         }
         .onAppear { actions.refreshLaunchAtLogin() }
     }
 
-    private var launchSymbol: String {
-        switch actions.launchAtLoginStatus {
-        case .enabled: return "checkmark.circle.fill"
-        case .requiresApproval: return "exclamationmark.circle"
-        default: return "circle"
-        }
-    }
-
-    private var launchHelp: String {
-        actions.launchAtLoginStatus == .requiresApproval
-            ? "Launch at Login needs approval in System Settings"
-            : "Launch at Login"
-    }
-
-    private func chip(_ symbol: String, _ label: String, active: Bool = false,
-                      destructive: Bool = false, help: String,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 10, weight: .semibold))
-                Text(label).font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                    .lineLimit(1)
-                    .fixedSize()
+    @ViewBuilder
+    private var versionControl: some View {
+        if let ready = updater.readyVersion {
+            Button { updater.restartToUpdate() } label: {
+                Label("Update now", systemImage: "arrow.down.circle.fill")
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .foregroundStyle(destructive ? Color.white : (active ? theme.onAccent : Color.white.opacity(0.75)))
-            .background(Capsule().fill(
-                destructive ? Color.red.opacity(0.75)
-                    : (active ? theme.accent : Color.white.opacity(0.08))
-            ))
-            .contentShape(Capsule())
+            .buttonStyle(NotchCapsuleStyle(prominent: true, tint: theme.accent, onTint: theme.onAccent,
+                                           height: 22, horizontalPadding: 9))
+            .help("Majoor v\(ready) is downloaded. Click to install and relaunch.")
+        } else if let next = updater.pendingVersion {
+            Button { updater.checkForUpdates() } label: {
+                Label("v\(next) available", systemImage: "arrow.down.circle")
+            }
+            .buttonStyle(NotchCapsuleStyle(prominent: true, tint: theme.accent, onTint: theme.onAccent,
+                                           height: 22, horizontalPadding: 9))
+            .help("Majoor v\(next) is available. Click to install.")
+        } else {
+            Button { updater.checkForUpdates() } label: {
+                HStack(spacing: 4) {
+                    Text("Majoor").fontWeight(.semibold).foregroundStyle(NotchUI.secondary)
+                    Text(actions.version).monospacedDigit()
+                }
+                .font(.system(size: 10.5))
+                .foregroundStyle(NotchUI.tertiary)
+                .lineLimit(1)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(NotchPressStyle())
+            .focusEffectDisabled()
+            .help("Majoor v\(actions.version) · Check for updates")
+            .fixedSize()
         }
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button {
+                actions.toggleLaunchAtLogin()
+            } label: {
+                switch actions.launchAtLoginStatus {
+                case .enabled: Label("Launch at Login", systemImage: "checkmark")
+                case .requiresApproval: Label("Launch at Login (needs approval)", systemImage: "exclamationmark.circle")
+                default: Text("Launch at Login")
+                }
+            }
+            Button("Login Items Settings…") { actions.openLoginItemsSettings() }
+            Divider()
+            Button("Check for Updates…") { updater.checkForUpdates() }
+            Button("Show Onboarding…") { actions.showOnboarding() }
+            Divider()
+            Button("Quit Majoor") { actions.quit() }
+        } label: {
+            FooterIcon(symbol: "ellipsis")
+        }
+        .menuStyle(.button)
         .buttonStyle(.plain)
-        .help(help)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("More")
+    }
+}
+
+/// Round icon used for the footer's menus (Alerts, More).
+struct FooterIcon: View {
+    let symbol: String
+    @State private var hovering = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(hovering ? NotchUI.label : NotchUI.secondary)
+            .frame(width: 24, height: 24)
+            .background(Circle().fill(hovering ? NotchUI.controlHover : NotchUI.control))
+            .contentShape(Circle())
+            .onHover { h in withAnimation(NotchUI.quick) { hovering = h } }
     }
 }

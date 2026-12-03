@@ -18,6 +18,7 @@ struct NotchView: View {
     @ObservedObject private var agents = AgentAlertsController.shared
     @ObservedObject private var tips = NotchTips.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
+    @Namespace private var tabNamespace
 
     private let expandedWidth: CGFloat = 660
 
@@ -92,7 +93,7 @@ struct NotchView: View {
                : agents.bannerRequest != nil ? AgentRequestBanner.width + 20 : nil)
         // Solid black only: no tint, no shadow, nothing drawn outside the island.
         .background(islandShape.fill(Color.black))
-        .animation(.spring(response: 0.35, dampingFraction: 0.82), value: notch.isExpanded)
+        .animation(.spring(response: 0.42, dampingFraction: 0.8), value: notch.isExpanded)
         .animation(.spring(response: 0.32, dampingFraction: 0.8), value: app.phase)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: prompter.isActive)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: alerts.current?.id)
@@ -113,8 +114,8 @@ struct NotchView: View {
 
     private var islandShape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(
-            bottomLeadingRadius: notch.isExpanded ? 24 : 12,
-            bottomTrailingRadius: notch.isExpanded ? 24 : 12,
+            bottomLeadingRadius: notch.isExpanded ? 32 : 14,
+            bottomTrailingRadius: notch.isExpanded ? 32 : 14,
             style: .continuous
         )
     }
@@ -172,7 +173,7 @@ struct NotchView: View {
             // Scrolls sideways like the left tabs if it ever runs out of room.
             ScrollView(.horizontal, showsIndicators: false) {
                 // Recording mode lives in the Prompter tab.
-                HStack(spacing: 3) {
+                HStack(spacing: 2) {
                     ForEach(Self.rightTabs) { tabButton($0) }
                 }
                 .frame(minWidth: leftWingWidth, alignment: .trailing)
@@ -181,7 +182,7 @@ struct NotchView: View {
             .frame(width: leftWingWidth)
         } else if voiceActive {
             Text(voiceLabel)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.white.opacity(0.95))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -252,37 +253,22 @@ struct NotchView: View {
     }
 
     private var tabBar: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(Self.leftTabs) { tabButton($0) }
         }
     }
 
     private func tabButton(_ tab: NotchState.Tab) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.18)) { notch.tab = tab }
-        } label: {
-            HStack(spacing: 3) {
-                Image(systemName: tab.symbol).font(.system(size: 10, weight: .semibold))
-                Text(tab.rawValue).font(.system(size: 11, weight: .semibold, design: .rounded))
-            }
-            .padding(.horizontal, 7)
-            .padding(.vertical, 4)
-            .foregroundStyle(notch.tab == tab ? theme.onAccent : Color.white.opacity(0.7))
-            .background(Capsule().fill(notch.tab == tab ? theme.accent : Color.white.opacity(0.08)))
-            .overlay(alignment: .topTrailing) {
-                if tips.isNew(tab) && notch.tab != tab && !(tab == .agents && agents.needsYouCount > 0) {
-                    NotchTipDot().offset(x: 1, y: -1)
-                }
-                if tab == .agents && agents.needsYouCount > 0 {
-                    // Status colour, not the theme: an agent is waiting on you.
-                    Circle().fill(Color(red: 1.0, green: 0.72, blue: 0.25))
-                        .frame(width: 6, height: 6)
-                        .overlay(Circle().stroke(Color.black, lineWidth: 1))
-                        .offset(x: 1, y: -1)
-                }
-            }
+        NotchTabButton(
+            tab: tab,
+            selected: notch.tab == tab,
+            theme: theme,
+            namespace: tabNamespace,
+            badge: tab == .agents && agents.needsYouCount > 0 ? .needsYou
+                : (tips.isNew(tab) && notch.tab != tab ? .new : nil)
+        ) {
+            withAnimation(NotchUI.spring) { notch.tab = tab }
         }
-        .buttonStyle(.plain)
         .id(tab)
     }
 
@@ -337,10 +323,71 @@ struct NotchView: View {
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.06))
-            )
+            .notchCard()
+    }
+}
+
+// MARK: - Tab button
+
+/// One tab in the expanded header. The selected tab is a filled capsule
+/// with its name (the capsule slides between tabs); the others are icons
+/// only, so every tab fits beside the hardware notch without scrolling.
+private struct NotchTabButton: View {
+    enum Badge { case new, needsYou }
+
+    let tab: NotchState.Tab
+    let selected: Bool
+    let theme: NotchTheme
+    let namespace: Namespace.ID
+    let badge: Badge?
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: tab.symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                    .frame(width: 14)
+                if selected {
+                    Text(tab.rawValue)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .fixedSize()
+                        .transition(.opacity.combined(with: .scale(scale: 0.85, anchor: .leading)))
+                }
+            }
+            .padding(.horizontal, selected ? 10 : 7)
+            .frame(height: 24)
+            .foregroundStyle(selected ? theme.onAccent : Color.white.opacity(hovering ? 0.95 : 0.55))
+            .background {
+                if selected {
+                    Capsule().fill(theme.accent)
+                        .matchedGeometryEffect(id: "selectedTab", in: namespace)
+                } else if hovering {
+                    Capsule().fill(NotchUI.control)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                switch badge {
+                case .needsYou:
+                    // Status colour, not the theme: an agent is waiting on you.
+                    Circle().fill(NotchUI.amber)
+                        .frame(width: 6, height: 6)
+                        .overlay(Circle().stroke(Color.black, lineWidth: 1.5))
+                        .offset(x: 0, y: 1)
+                case .new:
+                    NotchTipDot().offset(x: 0, y: 1)
+                case nil:
+                    EmptyView()
+                }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(NotchPressStyle())
+        .focusEffectDisabled()
+        .onHover { h in withAnimation(NotchUI.quick) { hovering = h } }
+        .help(tab.rawValue)
+        .accessibilityLabel(Text(tab.rawValue))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

@@ -60,7 +60,7 @@ private struct StepHeader: View {
             .animation(.easeInOut(duration: 0.2), value: state.step)
             if state.step != .welcome {
                 Text("Step \(state.step.rawValue) of \(OnboardingState.Step.allCases.count - 1) · \(state.step.title)")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.5))
             }
         }
@@ -113,14 +113,14 @@ private struct WelcomeStep: View {
                 .accessibilityLabel("Majoor icon")
 
             Text("Meet Majoor")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(.system(size: 30, weight: .bold))
 
             Text("Your Mac's notch, made useful.")
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.primary.opacity(0.85))
 
             Text("Music, files, timers, notes, alerts and your coding agents live in the black notch at the top of your screen. Hold \(ptt.shortcut.symbols) and talk to get things done.")
-                .font(.system(size: 13, design: .rounded))
+                .font(.system(size: 13))
                 .foregroundStyle(Color.primary.opacity(0.68))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -135,7 +135,7 @@ private struct WelcomeStep: View {
 
             VStack(spacing: 8) {
                 Text("Pick your accent color")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.5))
                 ThemeSwatchPicker(size: 22, showsLabel: true)
             }
@@ -146,14 +146,14 @@ private struct WelcomeStep: View {
             PrimaryButton("Show me around") { state.advance() }
 
             Text("Takes about a minute.")
-                .font(.system(size: 11, design: .rounded))
+                .font(.system(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.45))
 
             Button {
                 if let url = URL(string: "https://github.com/Vivek-Chaudhari30") { NSWorkspace.shared.open(url) }
             } label: {
                 Text("Built by Vivek Chaudhari")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.4))
             }
             .buttonStyle(.plain)
@@ -180,9 +180,9 @@ private struct TourStep: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("Everything lives in your notch")
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .font(.system(size: 22, weight: .semibold))
             Text("Move your pointer to the top of the screen and the notch opens. No dock icon, no menu-bar clutter.")
-                .font(.system(size: 13, design: .rounded))
+                .font(.system(size: 13))
                 .foregroundStyle(Color.primary.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -228,17 +228,17 @@ private struct FeatureTile: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(feature.title)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                     if let badge = feature.badge {
                         Text(badge)
-                            .font(.system(size: 9, weight: .semibold, design: .rounded))
+                            .font(.system(size: 9, weight: .semibold))
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .background(Capsule().fill(Color.orange.opacity(0.18)))
                             .foregroundStyle(scheme == .dark ? Color.orange : Color(red: 0.7, green: 0.35, blue: 0))
                     }
                 }
                 Text(feature.text)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -269,7 +269,7 @@ private struct NotchIllustration: View {
                     HStack(spacing: 4) {
                         ForEach(["Home", "Shelf", "Assistant"], id: \.self) { t in
                             Text(t)
-                                .font(.system(size: 8, weight: .semibold, design: .rounded))
+                                .font(.system(size: 8, weight: .semibold))
                                 .padding(.horizontal, 5).padding(.vertical, 2)
                                 .foregroundStyle(t == "Home" ? theme.onAccent : .white.opacity(0.7))
                                 .background(Capsule().fill(t == "Home" ? theme.accent : Color.white.opacity(0.1)))
@@ -345,7 +345,7 @@ private struct PermissionsStep: View {
             StepTitle(icon: "checkmark.shield.fill", title: "Two permissions, for voice only")
 
             Text("Majoor only listens while you hold \(ptt.shortcut.symbols). Nothing is recorded in the background, and nothing runs until you ask. The notch, shelf, notes and alerts work without these.")
-                .font(.system(size: 13, design: .rounded))
+                .font(.system(size: 13))
                 .foregroundStyle(Color.primary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -380,7 +380,7 @@ private struct PermissionsStep: View {
 
             if !state.accessibilityGranted {
                 Label("In Settings, switch on Majoor in the list. This screen updates by itself.", systemImage: "info.circle")
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.55))
             }
 
@@ -419,22 +419,22 @@ private struct PermissionRow: View {
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(theme.accent(in: scheme).opacity(0.22)))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13, weight: .semibold, design: .rounded))
+                Text(title).font(.system(size: 13, weight: .semibold))
                 Text(detail)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.62))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             if granted {
                 Label("On", systemImage: "checkmark.circle.fill")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color.green)
                     .transition(.scale.combined(with: .opacity))
             } else {
                 Button(action: action) {
                     Text(buttonTitle)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 12).padding(.vertical, 6)
                 }
                 .buttonStyle(AccentButtonStyle())
@@ -466,13 +466,13 @@ private struct APIKeyStep: View {
             HStack {
                 StepTitle(icon: "key.fill", title: "Turn on voice")
                 Text("Optional")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10, weight: .semibold))
                     .padding(.horizontal, 7).padding(.vertical, 2)
                     .background(Capsule().fill(Color.primary.opacity(0.08)))
             }
 
             Text("Voice runs on your own OpenAI key, so you pay OpenAI directly: a typical request costs a fraction of a cent. The key is saved only on this Mac, in your Keychain.")
-                .font(.system(size: 13, design: .rounded))
+                .font(.system(size: 13))
                 .foregroundStyle(Color.primary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -608,12 +608,12 @@ private struct HowToRow<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             Text("\(n)")
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(theme.onAccent(in: scheme))
                 .frame(width: 20, height: 20)
                 .background(Circle().fill(theme.accent(in: scheme)))
             Text(text)
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
@@ -636,7 +636,7 @@ private struct TryItStep: View {
         VStack(alignment: .leading, spacing: 14) {
             StepTitle(icon: "hand.tap.fill", title: "Try it now")
             Text("Do these for real. Each one ticks itself off.")
-                .font(.system(size: 13, design: .rounded))
+                .font(.system(size: 13))
                 .foregroundStyle(Color.primary.opacity(0.72))
 
             VStack(spacing: 10) {
@@ -663,7 +663,7 @@ private struct TryItStep: View {
             }
 
             Label("The first time you open each notch tab, a short tip explains it.", systemImage: "lightbulb")
-                .font(.system(size: 11, design: .rounded))
+                .font(.system(size: 11))
                 .foregroundStyle(Color.primary.opacity(0.55))
 
             Spacer(minLength: 0)
@@ -691,14 +691,14 @@ private struct TaskRow: View {
                 .contentTransition(.symbolEffect(.replace))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(title).font(.system(size: 13, weight: .semibold, design: .rounded))
+                    Text(title).font(.system(size: 13, weight: .semibold))
                         .strikethrough(done, color: .primary.opacity(0.4))
                     if optional {
-                        Text("optional").font(.system(size: 10, design: .rounded)).foregroundStyle(Color.primary.opacity(0.45))
+                        Text("optional").font(.system(size: 10)).foregroundStyle(Color.primary.opacity(0.45))
                     }
                 }
                 Text(detail)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.62))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -725,7 +725,7 @@ private struct FlowChips: View {
     @ViewBuilder private func chips(_ list: [String]) -> some View {
         ForEach(list, id: \.self) { p in
             Text("\u{201C}\(p)\u{201D}")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium))
                 .padding(.horizontal, 9).padding(.vertical, 4)
                 .background(Capsule().fill(Color.primary.opacity(0.07)))
         }
@@ -755,7 +755,7 @@ private struct StepTitle: View {
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(theme.accent(in: scheme).opacity(0.22)))
             Text(title)
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                .font(.system(size: 20, weight: .semibold))
         }
     }
 }
@@ -765,7 +765,7 @@ private struct Pill: View {
     let text: String
     var body: some View {
         Label(text, systemImage: icon)
-            .font(.system(size: 11, weight: .medium, design: .rounded))
+            .font(.system(size: 11, weight: .medium))
             .foregroundStyle(Color.primary.opacity(0.75))
             .padding(.horizontal, 10).padding(.vertical, 5)
             .background(Capsule().fill(Color.primary.opacity(0.06)))
@@ -780,7 +780,7 @@ private struct StatusLine: View {
             Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                 .foregroundStyle(ok ? Color.green : Color.orange)
             Text(text)
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(size: 12))
                 .foregroundStyle(Color.primary.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -818,7 +818,7 @@ private struct SmallButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .padding(.horizontal, 10).padding(.vertical, 4)
         }
         .buttonStyle(AccentButtonStyle())
@@ -838,7 +838,7 @@ private struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold))
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
         }

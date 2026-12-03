@@ -108,7 +108,7 @@ struct RecordingCompactView: View {
                     .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
                     .onAppear { pulse = true }
                 Text(rec.elapsedText)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
             }
             .frame(height: 22)
@@ -136,7 +136,7 @@ struct RecordingToggleButton: View {
                     Image(systemName: rec.isOn ? "stop.fill" : "record.circle")
                         .font(.system(size: 10, weight: .bold))
                     Text(rec.isOn ? "Take \(rec.takeNumber) · \(rec.elapsedText)" : "Record")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)

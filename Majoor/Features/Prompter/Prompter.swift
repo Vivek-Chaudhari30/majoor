@@ -336,7 +336,7 @@ final class PrompterController: ObservableObject {
         let s = CGFloat(size ?? fontSize)
         switch font {
         case .system: return .system(size: s, weight: .medium)
-        case .rounded: return .system(size: s, weight: .medium, design: .rounded)
+        case .rounded: return .system(size: s, weight: .medium)
         case .serif: return .system(size: s, weight: .regular, design: .serif)
         case .mono: return .system(size: s, weight: .regular, design: .monospaced)
         }
@@ -405,7 +405,7 @@ struct PrompterView: View {
 
                 if let c = p.countdown {
                     Text("\(c)")
-                        .font(.system(size: 56, weight: .bold, design: .rounded))
+                        .font(.system(size: 56, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color.black.opacity(0.55))
@@ -438,7 +438,7 @@ struct PrompterView: View {
             divider
             IconButton(symbol: "tortoise.fill", size: 11, help: "Slower (↓)") { p.slower() }
             Text("\(Int(p.speed))")
-                .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+                .font(.system(size: 10, weight: .medium).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.6))
                 .frame(width: 24)
             IconButton(symbol: "hare.fill", size: 11, help: "Faster (↑)") { p.faster() }
@@ -464,7 +464,7 @@ struct PrompterView: View {
 
             Spacer(minLength: 4)
             Text(statusText)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(0.45))
                 .lineLimit(1)
             IconButton(symbol: "xmark", size: 11, help: "Stop the script") { p.stop() }
@@ -488,6 +488,7 @@ struct PrompterView: View {
 // MARK: - Prompter tab (pick a script, settings, recording mode)
 
 struct PrompterSetupView: View {
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     @ObservedObject private var p = PrompterController.shared
     @ObservedObject private var notes = NotesStore.shared
     @ObservedObject private var rec = RecordingModeController.shared
@@ -510,8 +511,7 @@ struct PrompterSetupView: View {
 
     private var scriptList: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Scripts").font(.system(size: 13, weight: .semibold, design: .rounded))
+            NotchCardHeader(symbol: "doc.text", title: "Scripts") {
                 Spacer()
                 Button {
                     let note = notes.create(text: "Hi, I'm… [pause]\n\nToday I want to show you…")
@@ -520,12 +520,12 @@ struct PrompterSetupView: View {
                 } label: {
                     Image(systemName: "plus").font(.system(size: 11, weight: .semibold))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(NotchIconStyle(size: 22, restingFill: NotchUI.control))
                 .help("New script (opens Notes)")
             }
             if notes.notes.isEmpty {
                 Text("Write a script in Notes, then play it here.\nText in [brackets] shows only to you.")
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
                     .multilineTextAlignment(.center)
@@ -538,6 +538,7 @@ struct PrompterSetupView: View {
                     }
                 }
                 .frame(maxHeight: 190)
+                .notchListFade(top: 0, bottom: 0.92)
             }
         }
     }
@@ -545,26 +546,29 @@ struct PrompterSetupView: View {
     private func scriptRow(_ note: QuickNote) -> some View {
         let isSelected = selected == note.id
         return HStack(spacing: 8) {
-            Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                .font(.system(size: 10))
-                .foregroundStyle(isSelected ? .white : .white.opacity(0.4))
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 13))
+                .foregroundStyle(isSelected ? theme.accent : NotchUI.quaternary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(note.title).font(.system(size: 12, weight: .medium, design: .rounded)).lineLimit(1)
+                Text(note.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                    .foregroundStyle(NotchUI.label)
                 Text(preview(note.text))
-                    .font(.system(size: 10, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .font(.system(size: 10.5).monospacedDigit())
+                    .foregroundStyle(NotchUI.tertiary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Button { p.start(noteID: note.id) } label: {
-                Image(systemName: "play.fill").font(.system(size: 10))
+                Image(systemName: "play.fill").font(.system(size: 9.5))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(NotchIconStyle(size: 24, restingFill: isSelected ? NotchUI.control : nil))
             .help("Start this script")
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(isSelected ? 0.10 : 0)))
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: NotchUI.innerRadius, style: .continuous)
+            .fill(Color.white.opacity(isSelected ? 0.09 : 0)))
+        .animation(NotchUI.quick, value: isSelected)
         .contentShape(Rectangle())
         .onTapGesture { selected = note.id }
     }
@@ -577,7 +581,7 @@ struct PrompterSetupView: View {
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text("Prompter").font(.system(size: 13, weight: .semibold, design: .rounded))
+            NotchCardHeader(symbol: "text.alignleft", title: "Prompter") { Spacer() }
 
             sliderRow("Speed", value: $p.speed, range: PrompterController.speedRange, label: "\(Int(p.speed))")
             sliderRow("Size", value: $p.fontSize, range: PrompterController.fontSizeRange, label: "\(Int(p.fontSize))")
@@ -590,20 +594,16 @@ struct PrompterSetupView: View {
             .controlSize(.small)
 
             Toggle("Scroll only while I talk", isOn: $p.voicePaced)
-                .toggleStyle(.checkbox)
-                .font(.system(size: 11, design: .rounded))
+                .toggleStyle(NotchCheckboxStyle(tint: theme.accent, onTint: theme.onAccent))
 
             Button {
                 if let id = selected { p.start(noteID: id) }
             } label: {
                 Label("Start script", systemImage: "play.fill")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .foregroundStyle(.black)
-                    .background(Capsule().fill(Color.white.opacity(selected == nil ? 0.3 : 0.9)))
+                    .fontWeight(.semibold)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(NotchCapsuleStyle(prominent: true, tint: theme.accent, onTint: theme.onAccent,
+                                           height: 26, horizontalPadding: 13))
             .disabled(selected == nil)
 
             Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
@@ -618,45 +618,38 @@ struct PrompterSetupView: View {
                         Image(systemName: rec.isOn ? "stop.fill" : "record.circle")
                             .font(.system(size: 11, weight: .semibold))
                         Text(rec.isOn ? "Stop · take \(rec.takeNumber) · \(rec.elapsedText)" : "Record")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11, weight: .semibold))
                             .monospacedDigit()
                     }
-                    .padding(.horizontal, 12)
-                    .frame(height: 24)
-                    .foregroundStyle(.white)
-                    .background(Capsule().fill(rec.isOn ? Color.red.opacity(0.85) : Color.white.opacity(0.12)))
+                    .foregroundStyle(rec.isOn ? .white : NotchUI.label)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(NotchCapsuleStyle(prominent: rec.isOn, tint: NotchUI.red, onTint: .white,
+                                               height: 26, horizontalPadding: 12))
                 .help("Recording mode: hides Majoor from screen sharing while you record in another app")
                 if rec.isOn {
                     Button { rec.newTake() } label: {
                         Label("New take", systemImage: "arrow.counterclockwise")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .padding(.horizontal, 10)
-                            .frame(height: 24)
-                            .background(Capsule().fill(Color.white.opacity(0.12)))
+                            .fontWeight(.semibold)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(NotchCapsuleStyle(height: 26, horizontalPadding: 10))
                 }
             }
             Toggle("Hide the notch from screen sharing", isOn: $rec.hideFromCapture)
-                .toggleStyle(.checkbox)
-                .font(.system(size: 11, design: .rounded))
+                .toggleStyle(NotchCheckboxStyle(tint: theme.accent, onTint: theme.onAccent))
             Toggle("Show the prompter when recording starts", isOn: $rec.showPrompterOnStart)
-                .toggleStyle(.checkbox)
-                .font(.system(size: 11, design: .rounded))
+                .toggleStyle(NotchCheckboxStyle(tint: theme.accent, onTint: theme.onAccent))
         }
     }
 
     private func sliderRow(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, label: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 11, design: .rounded))
-                .foregroundStyle(.white.opacity(0.7))
+                .font(.system(size: 11.5))
+                .foregroundStyle(NotchUI.secondary)
                 .frame(width: 38, alignment: .leading)
-            Slider(value: value, in: range).controlSize(.mini)
+            Slider(value: value, in: range).controlSize(.mini).tint(theme.accent)
             Text(label)
-                .font(.system(size: 10, design: .rounded).monospacedDigit())
+                .font(.system(size: 10).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.55))
                 .frame(width: 26, alignment: .trailing)
         }
