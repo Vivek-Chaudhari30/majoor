@@ -15,9 +15,6 @@ final class AppActions: ObservableObject {
     var restartHotkeyIfNeeded: () -> Void = {}
     /// Set by AppDelegate: the "no OpenAI key" notch alert (⌃⌥ without a key).
     var showMissingKeyAlert: () -> Void = {}
-    /// Set by AppDelegate: onboarding opened at the OpenAI key step
-    /// (Settings → Add key / Change).
-    var showKeySetup: () -> Void = {}
 
     @Published private(set) var launchAtLoginStatus: SMAppService.Status = SMAppService.mainApp.status
 

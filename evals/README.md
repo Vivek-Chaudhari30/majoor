@@ -17,9 +17,8 @@ pip install openai
 
 API key resolution mirrors the Swift app's `Config.swift`:
 
-1. `$OPENAI_API_KEY` env var (simplest for evals)
-2. `~/.majoor/config.json` → `{"openai_api_key": "sk-..."}` (only until Majoor moves it into the Keychain)
-3. The Keychain item Majoor saves (service `com.majoor.app`, account `openai`), read with `security find-generic-password`. macOS asks once whether `security` may read it: click Allow, or use the env var.
+1. `~/.majoor/config.json` → `{"openai_api_key": "sk-..."}`
+2. `$OPENAI_API_KEY` env var
 
 ## Usage
 
@@ -48,6 +47,6 @@ cases are expected to FAIL in the baseline — that is the test of the refactor.
 
 ## Files
 
-- `cases.json` — labelled transcripts across categories (original routing + Majoor notch tools). A case may list `also_accept` alternatives when two routes are equally correct.
+- `cases.json` — labelled transcripts across categories (original routing + Majoor notch tools). A case may list `also_accept` alternatives when two routes are equally correct, and `extra_system` for a system message the app adds at run time (the `[USER SHORTCUTS]` block for `run_shortcut`).
 - `run_eval.py` — the runner. Reads prompt + tools + cases, hits the API per case, prints a table + per-category breakdown.
 - `baseline.json` / `post_refactor.json` — generated per-case results (when `--save` is used). Gitignored.

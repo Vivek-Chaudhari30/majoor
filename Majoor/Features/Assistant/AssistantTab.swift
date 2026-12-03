@@ -338,10 +338,7 @@ private struct VoiceSettingsCard: View {
     @ObservedObject private var history = VoiceHistoryStore.shared
     @ObservedObject private var clipboard = ClipboardController.shared
     @State private var cache: (files: Int, bytes: Int64) = (0, 0)
-    @State private var keySource: Config.KeySource = .keychain
-    @State private var keyHint = ""
-
-    private var hasKey: Bool { keySource != .none }
+    @State private var hasKey = true
 
     private var usingOpenAI: Bool { engine == "openai" }
 
@@ -395,8 +392,6 @@ private struct VoiceSettingsCard: View {
                     .help("Off: replies show on the notch pill and aren't spoken")
             }
 
-            keyRow
-
             if !hasKey && usingOpenAI {
                 Text("No OpenAI key yet, so the Mac voice is used.")
                     .font(.system(size: 10))
@@ -424,54 +419,8 @@ private struct VoiceSettingsCard: View {
         }
         .onAppear {
             cache = TTSCache.usage()
-            refreshKey()
+            hasKey = Config.openAIKey != nil
         }
-    }
-
-    /// The OpenAI key: where it's stored, the last 4 characters, and
-    /// Add / Change (onboarding's key step) and Remove.
-    private var keyRow: some View {
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("OpenAI key")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.85))
-                Text(keyDetail)
-                    .font(.system(size: 9.5))
-                    .foregroundStyle(Color.white.opacity(0.45))
-            }
-            Spacer(minLength: 6)
-            switch keySource {
-            case .none:
-                PillButton(title: "Add key", help: "Paste your OpenAI key (opens setup)") {
-                    AppActions.shared.showKeySetup()
-                }
-            case .environment:
-                EmptyView()
-            case .keychain, .file:
-                PillButton(title: "Change", help: "Paste a different OpenAI key (opens setup)") {
-                    AppActions.shared.showKeySetup()
-                }
-                ConfirmButton(title: "Remove", enabled: true, help: "Click twice to remove the key; voice stops until you add one") {
-                    Config.removeAPIKey()
-                    refreshKey()
-                }
-            }
-        }
-    }
-
-    private var keyDetail: String {
-        switch keySource {
-        case .keychain: return "In your Keychain · \(keyHint)"
-        case .file: return "In ~/.majoor/config.json · \(keyHint)"
-        case .environment: return "From OPENAI_API_KEY · \(keyHint)"
-        case .none: return "Not added · voice needs one"
-        }
-    }
-
-    private func refreshKey() {
-        keySource = Config.keySource
-        keyHint = Config.openAIKey.map(Config.maskedKey) ?? ""
     }
 
     private func row<Control: View>(_ label: String, @ViewBuilder _ control: () -> Control) -> some View {
@@ -527,9 +476,7 @@ private struct MiniSwitch: View {
 /// "Clear", then "Sure?" for 3 s: clearing can't be undone, and the notch
 /// has no room for a dialog.
 private struct ConfirmButton: View {
-    var title = "Clear"
     let enabled: Bool
-    var help = "Click twice to clear"
     let action: () -> Void
     @State private var armed = false
 
@@ -543,7 +490,7 @@ private struct ConfirmButton: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { armed = false }
             }
         } label: {
-            Text(armed ? "Sure?" : title)
+            Text(armed ? "Sure?" : "Clear")
                 .font(.system(size: 10.5, weight: .semibold))
                 .padding(.horizontal, 9).padding(.vertical, 3)
                 .foregroundStyle(armed ? Color.black : Color.white.opacity(enabled ? 0.8 : 0.3))
@@ -553,27 +500,6 @@ private struct ConfirmButton: View {
         .buttonStyle(.plain)
         .focusEffectDisabled()
         .disabled(!enabled)
-        .help(enabled ? help : "Nothing to clear")
-    }
-}
-
-/// A small capsule button that matches `ConfirmButton` at rest.
-private struct PillButton: View {
-    let title: String
-    let help: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 10.5, weight: .semibold))
-                .padding(.horizontal, 9).padding(.vertical, 3)
-                .foregroundStyle(Color.white.opacity(0.8))
-                .background(Capsule().fill(Color.white.opacity(0.08)))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .help(help)
+        .help(enabled ? "Click twice to clear" : "Nothing to clear")
     }
 }

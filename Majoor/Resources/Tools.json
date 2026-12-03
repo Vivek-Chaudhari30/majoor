@@ -133,28 +133,55 @@
   {
     "type": "function",
     "function": {
-      "name": "system_command",
-      "description": "Run a local macOS system action.",
+      "name": "mac_control",
+      "description": "Control the Mac itself: volume, brightness, Wi-Fi, quitting or hiding apps, screenshots, dark mode, lock, sleep, empty trash. Use for 'volume to 30', 'turn it up', 'mute', 'brightness down', 'turn off wifi', 'quit Slack', 'hide Chrome', 'hide everything else', 'take a screenshot', 'toggle dark mode', 'lock my mac', 'put my mac to sleep', 'empty the trash'. Not for Keep Awake (use keep_awake) and not for music (use media).",
       "strict": true,
       "parameters": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "command": {
+          "action": {
             "type": "string",
             "enum": [
-              "toggle_dark_mode",
+              "volume_set",
+              "volume_up",
+              "volume_down",
               "mute",
               "unmute",
+              "brightness_up",
+              "brightness_down",
+              "wifi_on",
+              "wifi_off",
+              "quit_app",
+              "hide_app",
+              "hide_others",
+              "screenshot",
+              "toggle_dark_mode",
+              "lock",
               "empty_trash",
-              "sleep",
-              "lock"
+              "sleep"
             ],
-            "description": "The system action to perform."
+            "description": "volume_set needs value (0-100). volume_up / volume_down step the volume (value = step, default 10). quit_app / hide_app need app (hide_app with app null hides the current app). hide_others hides every app except the one in front. empty_trash and sleep ask the user to confirm by themselves."
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Volume level 0-100 for volume_set, or the step size for volume_up / volume_down. null otherwise."
+          },
+          "app": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "App name for quit_app / hide_app, as the user said it ('Slack', 'Chrome'). null otherwise."
           }
         },
         "required": [
-          "command"
+          "action",
+          "value",
+          "app"
         ]
       }
     }
@@ -434,6 +461,87 @@
         "additionalProperties": false,
         "properties": {},
         "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_shortcut",
+      "description": "Run one of the user's Apple Shortcuts by name. Use when the user asks to run a shortcut, or asks for something (Do Not Disturb, lights, a routine) that matches a name in the [USER SHORTCUTS] list. Only use names from that list.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The shortcut's exact name from [USER SHORTCUTS]."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_file",
+      "description": "Find a file or folder on the Mac with Spotlight and open it, show it in Finder, or put it on the notch's shelf. Use for 'open my resume', 'find the lease PDF', 'show my latest screenshot', 'put the March invoice on the shelf', 'where's my tax folder'. Not for apps (use open_app) or websites.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "The distinctive words of the file's name, without filler or the file type: 'resume', 'lease', 'March invoice', 'screenshot'."
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "any",
+              "pdf",
+              "image",
+              "document",
+              "folder",
+              "app",
+              null
+            ],
+            "description": "Only when the user names a type ('the lease PDF' = pdf, 'screenshot' / 'photo' = image, 'folder' = folder). null otherwise."
+          },
+          "then": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "open",
+              "reveal",
+              "shelf",
+              null
+            ],
+            "description": "open (default), reveal = show in Finder ('where is', 'show me in Finder'), shelf = put it on the shelf."
+          },
+          "newest": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true when the user wants the latest / newest / most recent one. null otherwise."
+          }
+        },
+        "required": [
+          "query",
+          "kind",
+          "then",
+          "newest"
+        ]
       }
     }
   }

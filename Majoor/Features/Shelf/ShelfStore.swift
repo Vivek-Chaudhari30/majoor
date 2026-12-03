@@ -263,6 +263,9 @@ final class ShelfStore: ObservableObject {
         insert(item)
     }
 
+    /// Put a file or folder on the shelf (voice tools: find_file, screenshot).
+    func add(fileURL url: URL) { addFile(url) }
+
     private func addFile(_ url: URL) {
         let url = url.standardizedFileURL
         // Already on the shelf? Bring it to the front instead of duplicating.
