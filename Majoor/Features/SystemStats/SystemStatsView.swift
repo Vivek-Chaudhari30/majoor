@@ -55,22 +55,18 @@ struct SystemStatsExpandedView: View {
                     .foregroundStyle(stats.showInNotch ? StatColor.cpu : StatColor.dim)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Always show CPU and RAM")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.9))
                     Text(stats.showInNotch ? "On: visible on the closed notch" : "Off: only inside this tab")
-                        .font(.system(size: 10.5, design: .rounded))
+                        .font(.system(size: 10.5))
                         .foregroundStyle(StatColor.dim)
                 }
                 Spacer()
                 Toggle("", isOn: $stats.showInNotch)
-                    .toggleStyle(.switch)
-                    .tint(StatColor.cpu)
                     .labelsHidden()
-                    .controlSize(.small)
+                    .toggleStyle(NotchSwitchStyle(tint: StatColor.cpu))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.06)))
+            .notchCard(padding: 12, radius: 14)
         }
     }
 
@@ -86,7 +82,7 @@ struct SystemStatsExpandedView: View {
                 .frame(height: 20)
                 .padding(.top, 2)
             Text(stats.coreLayout)
-                .font(.system(size: 9.5, design: .monospaced))
+                .font(.system(size: 9.5).monospacedDigit())
                 .foregroundStyle(StatColor.dim)
         }
     }
@@ -143,11 +139,11 @@ struct SystemStatsExpandedView: View {
             header("Network", trailing: "Wi-Fi / Ethernet")
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("↓ Down").font(.system(size: 10, design: .monospaced)).foregroundStyle(StatColor.dim)
+                    Text("↓ Down").font(.system(size: 10).monospacedDigit()).foregroundStyle(StatColor.dim)
                     bigValue(down.value, unit: down.unit, size: 17)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("↑ Up").font(.system(size: 10, design: .monospaced)).foregroundStyle(StatColor.up.opacity(0.8))
+                    Text("↑ Up").font(.system(size: 10).monospacedDigit()).foregroundStyle(StatColor.up.opacity(0.8))
                     bigValue(up.value, unit: up.unit, size: 17)
                 }
             }
@@ -164,7 +160,7 @@ struct SystemStatsExpandedView: View {
         return VStack(alignment: .leading, spacing: 5) {
             header("Disk", trailing: "R \(r.value) \(r.unit) · W \(w.value) \(w.unit)")
             Text("\(Fmt.gbInt(d.free)) GB free of \(Fmt.gbInt(d.total)) GB")
-                .font(.system(size: 11, design: .monospaced))
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.85))
             meter(usedFrac, color: .white.opacity(0.55))
         }
@@ -181,7 +177,7 @@ struct SystemStatsExpandedView: View {
                          color: b.percent <= 20 && !b.onAC ? StatColor.crit : StatColor.cpu)
                 }
                 Text(batteryLine(b))
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.85))
                 meter(Double(b.percent) / 100, color: b.percent <= 20 ? StatColor.crit : StatColor.cpu)
             }
@@ -189,7 +185,7 @@ struct SystemStatsExpandedView: View {
             VStack(alignment: .leading, spacing: 5) {
                 label("Power")
                 Text("No battery · on AC power")
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.85))
             }
         }
@@ -207,13 +203,13 @@ struct SystemStatsExpandedView: View {
     private func tile<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.06)))
+            .padding(11)
+            .background(NotchCardBackground(radius: 14))
     }
 
     private func label(_ text: String) -> some View {
         Text(text.uppercased())
-            .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+            .font(.system(size: 9.5, weight: .semibold))
             .tracking(0.8)
             .foregroundStyle(StatColor.dim)
     }
@@ -223,21 +219,21 @@ struct SystemStatsExpandedView: View {
             label(title)
             Spacer(minLength: 6)
             Text(trailing)
-                .font(.system(size: 10, design: .monospaced))
+                .font(.system(size: 10).monospacedDigit())
                 .foregroundStyle(StatColor.dim)
                 .lineLimit(1)
         }
     }
 
-    private func bigValue(_ value: String, unit: String, size: CGFloat = 20) -> some View {
+    private func bigValue(_ value: String, unit: String, size: CGFloat = 22) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(value)
-                .font(.system(size: size, weight: .medium, design: .monospaced))
+                .font(.system(size: size, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .contentTransition(.numericText())
             Text(unit)
-                .font(.system(size: 11, design: .monospaced))
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundStyle(StatColor.dim)
         }
         .animation(.easeInOut(duration: 0.3), value: value)
@@ -246,13 +242,13 @@ struct SystemStatsExpandedView: View {
     private func legend(_ text: String, _ color: Color) -> some View {
         HStack(spacing: 3) {
             RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 6, height: 6)
-            Text(text).font(.system(size: 9.5, design: .rounded)).foregroundStyle(StatColor.dim)
+            Text(text).font(.system(size: 9.5)).foregroundStyle(StatColor.dim)
         }
     }
 
     private func chip(_ text: String, color: Color) -> some View {
         Text(text.uppercased())
-            .font(.system(size: 8.5, weight: .bold, design: .rounded))
+            .font(.system(size: 8.5, weight: .bold))
             .tracking(0.5)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -364,7 +360,7 @@ struct SystemStatsCompactView: View {
             item("CPU", Fmt.pct(stats.cpu.total) + "%")
             item("RAM", Fmt.gb(stats.memory.used) + "G")
         }
-        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+        .font(.system(size: 10.5, weight: .medium))
         .monospacedDigit()
         .lineLimit(1)
         .fixedSize()

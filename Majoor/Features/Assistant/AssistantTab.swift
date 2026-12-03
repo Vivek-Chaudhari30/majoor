@@ -71,11 +71,7 @@ struct AssistantCard<Content: View>: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.06))
-            )
+            .notchCard()
     }
 }
 
@@ -106,14 +102,15 @@ private struct CardHeader: View {
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: symbol).font(.system(size: 10, weight: .semibold))
-            Text(title).font(.system(size: 11, weight: .semibold, design: .rounded))
+        HStack(spacing: 7) {
+            Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(NotchUI.secondary)
+            Text(title).notchTitle()
             Spacer(minLength: 0)
             if let onDone {
                 Button(action: onDone) {
                     Text("Done")
-                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                        .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(theme.onAccent)
                         .padding(.horizontal, 9).padding(.vertical, 2)
                         .background(Capsule().fill(theme.accent))
@@ -131,8 +128,8 @@ private struct CardHeader: View {
 
 /// Fixed status colours (never the theme): warnings and "held" lights.
 private enum StatusColor {
-    static let warning = Color(red: 1.0, green: 0.72, blue: 0.25)
-    static let ok = Color(red: 0.35, green: 0.85, blue: 0.45)
+    static let warning = NotchUI.amber
+    static let ok = NotchUI.green
 }
 
 private struct Chip: View {
@@ -145,7 +142,7 @@ private struct Chip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .font(.system(size: 10.5, weight: .semibold))
                 .lineLimit(1)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 4)
@@ -153,8 +150,9 @@ private struct Chip: View {
                 .foregroundStyle(selected ? theme.onAccent : Color.white.opacity(0.8))
                 .background(Capsule().fill(selected ? theme.accent : Color.white.opacity(0.08)))
                 .contentShape(Capsule())
+                .animation(NotchUI.spring, value: selected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NotchPressStyle())
         .focusEffectDisabled()
         .help(help ?? label)
     }
@@ -170,7 +168,7 @@ private struct WarningLine: View {
                 .font(.system(size: 9, weight: .semibold))
                 .padding(.top, 1)
             Text(text)
-                .font(.system(size: 10, design: .rounded))
+                .font(.system(size: 10))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(StatusColor.warning)
@@ -198,7 +196,7 @@ private struct PushToTalkSettingsCard: View {
 
             HStack(spacing: 8) {
                 Text(shortcut.symbols)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -206,10 +204,10 @@ private struct PushToTalkSettingsCard: View {
                         .fill(Color.white.opacity(0.1)))
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Hold \(shortcut.name)")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Color.white.opacity(0.85))
                     Text("Release to send. Another key cancels.")
-                        .font(.system(size: 9.5, design: .rounded))
+                        .font(.system(size: 9.5))
                         .foregroundStyle(Color.white.opacity(0.45))
                 }
                 Spacer(minLength: 0)
@@ -232,13 +230,13 @@ private struct PushToTalkSettingsCard: View {
 
             if monitor.capture != nil {
                 Text("Hold the modifier keys you want, then let go. Esc cancels.")
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10))
                     .foregroundStyle(Color.white.opacity(0.6))
             } else if let captureMessage {
                 WarningLine(text: captureMessage)
             } else if let note = PushToTalkShortcut.presets.first(where: { $0.shortcut == shortcut })?.note {
                 Text(note)
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10))
                     .foregroundStyle(Color.white.opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -270,7 +268,7 @@ private struct PushToTalkSettingsCard: View {
                         : "The keyboard listener couldn't start. Turning Majoor off and on in Accessibility usually fixes it.")
             Button { HotkeyMonitor.openAccessibilitySettings() } label: {
                 Text("Open Accessibility Settings")
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .foregroundStyle(Color.black)
                     .background(Capsule().fill(StatusColor.warning))
@@ -289,7 +287,7 @@ private struct PushToTalkSettingsCard: View {
                 .shadow(color: monitor.chordHeld ? StatusColor.ok.opacity(0.8) : .clear, radius: 4)
                 .animation(.easeOut(duration: 0.1), value: monitor.chordHeld)
             Text(testText)
-                .font(.system(size: 10.5, design: .rounded))
+                .font(.system(size: 10.5))
                 .foregroundStyle(Color.white.opacity(0.7))
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -297,7 +295,7 @@ private struct PushToTalkSettingsCard: View {
                 if monitor.test == nil { captureMessage = nil; monitor.startTest() } else { monitor.endTest() }
             } label: {
                 Text(monitor.test == nil ? "Test shortcut" : "Done")
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Color.white.opacity(monitor.status == .running ? 0.8 : 0.3))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Capsule().fill(Color.white.opacity(0.08)))
@@ -340,10 +338,7 @@ private struct VoiceSettingsCard: View {
     @ObservedObject private var history = VoiceHistoryStore.shared
     @ObservedObject private var clipboard = ClipboardController.shared
     @State private var cache: (files: Int, bytes: Int64) = (0, 0)
-    @State private var keySource: Config.KeySource = .keychain
-    @State private var keyHint = ""
-
-    private var hasKey: Bool { keySource != .none }
+    @State private var hasKey = true
 
     private var usingOpenAI: Bool { engine == "openai" }
 
@@ -377,7 +372,7 @@ private struct VoiceSettingsCard: View {
                 } label: {
                     HStack(spacing: 3) {
                         Text(Speaker.openAIVoices.first { $0.id == voice }?.label ?? voice.capitalized)
-                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .font(.system(size: 10.5, weight: .medium))
                         Image(systemName: "chevron.down").font(.system(size: 7, weight: .bold))
                     }
                     .foregroundStyle(Color.white.opacity(usingOpenAI ? 0.85 : 0.35))
@@ -397,15 +392,13 @@ private struct VoiceSettingsCard: View {
                     .help("Off: replies show on the notch pill and aren't spoken")
             }
 
-            keyRow
-
             if !hasKey && usingOpenAI {
                 Text("No OpenAI key yet, so the Mac voice is used.")
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10))
                     .foregroundStyle(Color.white.opacity(0.5))
             } else if !spoken {
                 Text("Replies show on the notch pill instead.")
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10))
                     .foregroundStyle(Color.white.opacity(0.5))
             }
 
@@ -426,60 +419,14 @@ private struct VoiceSettingsCard: View {
         }
         .onAppear {
             cache = TTSCache.usage()
-            refreshKey()
+            hasKey = Config.openAIKey != nil
         }
-    }
-
-    /// The OpenAI key: where it's stored, the last 4 characters, and
-    /// Add / Change (onboarding's key step) and Remove.
-    private var keyRow: some View {
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("OpenAI key")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.85))
-                Text(keyDetail)
-                    .font(.system(size: 9.5, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.45))
-            }
-            Spacer(minLength: 6)
-            switch keySource {
-            case .none:
-                PillButton(title: "Add key", help: "Paste your OpenAI key (opens setup)") {
-                    AppActions.shared.showKeySetup()
-                }
-            case .environment:
-                EmptyView()
-            case .keychain, .file:
-                PillButton(title: "Change", help: "Paste a different OpenAI key (opens setup)") {
-                    AppActions.shared.showKeySetup()
-                }
-                ConfirmButton(title: "Remove", enabled: true, help: "Click twice to remove the key; voice stops until you add one") {
-                    Config.removeAPIKey()
-                    refreshKey()
-                }
-            }
-        }
-    }
-
-    private var keyDetail: String {
-        switch keySource {
-        case .keychain: return "In your Keychain · \(keyHint)"
-        case .file: return "In ~/.majoor/config.json · \(keyHint)"
-        case .environment: return "From OPENAI_API_KEY · \(keyHint)"
-        case .none: return "Not added · voice needs one"
-        }
-    }
-
-    private func refreshKey() {
-        keySource = Config.keySource
-        keyHint = Config.openAIKey.map(Config.maskedKey) ?? ""
     }
 
     private func row<Control: View>(_ label: String, @ViewBuilder _ control: () -> Control) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.white.opacity(0.85))
             Spacer(minLength: 6)
             control()
@@ -491,10 +438,10 @@ private struct VoiceSettingsCard: View {
         HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.85))
                 Text(detail)
-                    .font(.system(size: 9.5, design: .rounded))
+                    .font(.system(size: 9.5))
                     .foregroundStyle(Color.white.opacity(0.45))
             }
             Spacer(minLength: 6)
@@ -515,18 +462,9 @@ private struct MiniSwitch: View {
 
     var body: some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.15)) { isOn.toggle() }
+            isOn.toggle()
         } label: {
-            Capsule()
-                .fill(isOn ? theme.accent : Color.white.opacity(0.14))
-                .frame(width: 30, height: 17)
-                .overlay(alignment: isOn ? .trailing : .leading) {
-                    Circle()
-                        .fill(isOn ? theme.onAccent : Color.white.opacity(0.75))
-                        .frame(width: 13, height: 13)
-                        .padding(2)
-                }
-                .contentShape(Capsule())
+            SwitchTrack(isOn: isOn, tint: theme.accent)
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -538,9 +476,7 @@ private struct MiniSwitch: View {
 /// "Clear", then "Sure?" for 3 s: clearing can't be undone, and the notch
 /// has no room for a dialog.
 private struct ConfirmButton: View {
-    var title = "Clear"
     let enabled: Bool
-    var help = "Click twice to clear"
     let action: () -> Void
     @State private var armed = false
 
@@ -554,8 +490,8 @@ private struct ConfirmButton: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { armed = false }
             }
         } label: {
-            Text(armed ? "Sure?" : title)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+            Text(armed ? "Sure?" : "Clear")
+                .font(.system(size: 10.5, weight: .semibold))
                 .padding(.horizontal, 9).padding(.vertical, 3)
                 .foregroundStyle(armed ? Color.black : Color.white.opacity(enabled ? 0.8 : 0.3))
                 .background(Capsule().fill(armed ? Color(red: 1.0, green: 0.45, blue: 0.4) : Color.white.opacity(0.08)))
@@ -564,27 +500,6 @@ private struct ConfirmButton: View {
         .buttonStyle(.plain)
         .focusEffectDisabled()
         .disabled(!enabled)
-        .help(enabled ? help : "Nothing to clear")
-    }
-}
-
-/// A small capsule button that matches `ConfirmButton` at rest.
-private struct PillButton: View {
-    let title: String
-    let help: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                .padding(.horizontal, 9).padding(.vertical, 3)
-                .foregroundStyle(Color.white.opacity(0.8))
-                .background(Capsule().fill(Color.white.opacity(0.08)))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .help(help)
+        .help(enabled ? "Click twice to clear" : "Nothing to clear")
     }
 }

@@ -324,23 +324,23 @@ struct TodosView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("To-do").font(.system(size: 13, weight: .semibold, design: .rounded))
+            NotchCardHeader(symbol: "checklist", title: "To-do") {
                 if !store.open.isEmpty {
                     Text("\(store.open.count)")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundStyle(secondary)
+                        .font(.system(size: 10.5, weight: .bold).monospacedDigit())
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 6)
+                        .frame(height: 16)
+                        .background(Capsule().fill(todoAccent))
                 }
                 Spacer()
                 if !store.finished.isEmpty {
                     Button {
                         withAnimation(.easeInOut(duration: 0.15)) { showFinished.toggle() }
                     } label: {
-                        Text(showFinished ? "Hide done" : "Done (\(store.finished.count))")
-                            .font(.system(size: 11, design: .rounded))
-                            .foregroundStyle(secondary)
+                        Text(showFinished ? "Hide done" : "Done \(store.finished.count)")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(NotchTextButtonStyle())
                 }
             }
 
@@ -356,23 +356,30 @@ struct TodosView: View {
                         addFocused = true
                     }
             }
-            .padding(.horizontal, 8).padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.08)))
+            .padding(.horizontal, 9)
+            .frame(height: 28)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(NotchUI.control))
 
             ScrollView {
                 VStack(spacing: 2) {
                     if store.open.isEmpty && !showFinished {
-                        Text(store.finished.isEmpty ? "Nothing to do yet" : "All done 🎉")
-                            .font(.system(size: 11, design: .rounded))
-                            .foregroundStyle(secondary)
-                            .frame(maxWidth: .infinity, minHeight: 40)
+                        VStack(spacing: 6) {
+                            Image(systemName: store.finished.isEmpty ? "checklist" : "checkmark.circle.fill")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(store.finished.isEmpty ? NotchUI.tertiary : todoAccent)
+                                .symbolEffect(.bounce, value: store.open.isEmpty)
+                            Text(store.finished.isEmpty ? "Nothing to do yet" : "All done")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundStyle(NotchUI.tertiary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 90)
                     }
                     ForEach(store.open) { row($0) }
                     if showFinished {
                         ForEach(store.finished) { row($0) }
                         Button("Clear done") { store.clearFinished(); showFinished = false }
                             .buttonStyle(.plain)
-                            .font(.system(size: 11, design: .rounded))
+                            .font(.system(size: 11))
                             .foregroundStyle(secondary)
                             .padding(.top, 4)
                     }
@@ -380,7 +387,7 @@ struct TodosView: View {
             }
             .frame(maxHeight: 150)
         }
-        .font(.system(size: 12, design: .rounded))
+        .font(.system(size: 12))
         .foregroundStyle(.white)
     }
 
@@ -404,7 +411,7 @@ struct TodosView: View {
                     .onChange(of: editFocused) { _, focused in if !focused { commitEdit() } }
             } else {
                 Text(item.title)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .font(.system(size: 12, weight: .medium))
                     .strikethrough(item.done, color: .white.opacity(0.4))
                     .foregroundStyle(item.done ? secondary : .white)
                     .lineLimit(1)
@@ -419,7 +426,7 @@ struct TodosView: View {
                         Image(systemName: "bell.fill").font(.system(size: 9))
                         Text(reminderText(at)).monospacedDigit()
                     }
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(todoAccent)
                 }
                 remindMenu(item)

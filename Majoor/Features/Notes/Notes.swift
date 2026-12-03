@@ -149,7 +149,7 @@ struct NotesExpandedView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .font(.system(size: 12, design: .rounded))
+        .font(.system(size: 12))
         .foregroundStyle(.white)
     }
 
@@ -157,27 +157,40 @@ struct NotesExpandedView: View {
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Notes").font(.system(size: 13, weight: .semibold, design: .rounded))
+            NotchCardHeader(symbol: "note.text", title: "Notes") {
                 Spacer()
                 Button {
                     open(store.create().id)
                 } label: {
-                    Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
+                    Image(systemName: "square.and.pencil").font(.system(size: 11, weight: .semibold))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(NotchIconStyle(size: 22, restingFill: NotchUI.control))
+                .help("New note")
             }
 
-            TextField("Search notes", text: $query)
-                .textFieldStyle(.plain)
-                .font(.system(size: 12, design: .rounded))
-                .padding(.horizontal, 8).padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.08)))
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(NotchUI.tertiary)
+                TextField("Search", text: $query)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+                if !query.isEmpty {
+                    Button { query = "" } label: {
+                        Image(systemName: "xmark.circle.fill").font(.system(size: 11))
+                            .foregroundStyle(NotchUI.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 9)
+            .frame(height: 28)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(NotchUI.control))
 
             let results = store.search(query)
             if results.isEmpty {
                 Text(query.isEmpty ? "No notes yet" : "No matches")
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(secondary)
                     .frame(maxWidth: .infinity, minHeight: 40)
             } else {
@@ -187,6 +200,7 @@ struct NotesExpandedView: View {
                     }
                 }
                 .frame(maxHeight: 150)
+                .notchListFade(top: 0, bottom: 0.9)
             }
         }
     }
@@ -197,7 +211,7 @@ struct NotesExpandedView: View {
                 Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(secondary)
             }
             Text(note.title)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
             Spacer(minLength: 4)
             if hoveredID == note.id {
@@ -215,7 +229,7 @@ struct NotesExpandedView: View {
                 .buttonStyle(.plain)
             } else {
                 Text(relative(note.updated))
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10))
                     .foregroundStyle(secondary)
             }
         }
@@ -237,7 +251,7 @@ struct NotesExpandedView: View {
                 }
                 .buttonStyle(.plain)
                 Text(note?.title ?? "New note")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
                 Spacer()
                 Button {
@@ -262,7 +276,7 @@ struct NotesExpandedView: View {
             }
 
             TextEditor(text: $draft)
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(size: 12))
                 .scrollContentBackground(.hidden)
                 .focused($editorFocused)
                 .padding(4)

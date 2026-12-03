@@ -200,7 +200,7 @@ final class TimerController: ObservableObject {
 
 // MARK: - Shared style
 
-private let timerAccent = Color(red: 0.35, green: 0.85, blue: 0.55)
+private let timerAccent = NotchUI.green
 
 private func timerIcon(for kind: TimerController.Kind) -> String {
     switch kind {
@@ -222,7 +222,7 @@ struct TimerCompactView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(timerAccent)
                 Text(timer.remainingText)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(.white)
             }
@@ -243,32 +243,46 @@ struct TimerExpandedView: View {
         VStack(alignment: .leading, spacing: 12) {
             if timer.isActive {
                 activeBody
+                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
             } else {
                 idleBody
+                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
+        .animation(NotchUI.spring, value: timer.isActive)
     }
 
     private var idleBody: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Timer")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-            VStack(spacing: 8) {
-                HStack(spacing: 8) {
-                    ForEach(presets.prefix(3), id: \.self) { m in
-                        TimerChip(title: "\(Int(m))m") { timer.start(minutes: m) }
-                    }
-                }
-                HStack(spacing: 8) {
-                    ForEach(presets.suffix(3), id: \.self) { m in
-                        TimerChip(title: "\(Int(m))m") { timer.start(minutes: m) }
-                    }
-                }
-                TimerChip(title: "Pomodoro", tint: timerAccent) { timer.startPomodoro() }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 7) {
+                Image(systemName: "timer")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(timerAccent)
+                Text("Timer").notchTitle()
             }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                ForEach(presets, id: \.self) { m in
+                    TimerChip(minutes: Int(m)) { timer.start(minutes: m) }
+                }
+            }
+            Button { timer.startPomodoro() } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "brain.head.profile")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(timerAccent)
+                    Text("Pomodoro")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(NotchUI.label)
+                    Spacer(minLength: 4)
+                    Text("25 · 5")
+                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .foregroundStyle(NotchUI.tertiary)
+                }
+                .padding(.horizontal, 12)
+            }
+            .buttonStyle(NotchCapsuleStyle(height: 30, horizontalPadding: 0, fullWidth: true))
+            .help("25 minutes of focus, then a 5 minute break")
         }
     }
 
@@ -286,78 +300,89 @@ struct TimerExpandedView: View {
     }
 
     private var activeBody: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 6) {
+        HStack(spacing: 16) {
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.1), lineWidth: 6)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(timerAccent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 1), value: progress)
                 Image(systemName: timerIcon(for: timer.kind))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(timerAccent)
+                    .symbolEffect(.pulse, isActive: !timer.isRunning)
+            }
+            .frame(width: 78, height: 78)
+            .opacity(timer.isRunning ? 1 : 0.6)
+
+            VStack(alignment: .leading, spacing: 6) {
                 Text(label)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.55))
-                Spacer()
-            }
-            Text(timer.remainingText)
-                .font(.system(size: 28, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.white)
-                .opacity(timer.isRunning ? 1 : 0.55)
-                .frame(maxWidth: .infinity)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.1))
-                    Capsule().fill(timerAccent)
-                        .frame(width: geo.size.width * progress)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(NotchUI.secondary)
+                    .lineLimit(1)
+                Text(timer.remainingText)
+                    .font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(NotchUI.label)
+                    .opacity(timer.isRunning ? 1 : 0.55)
+                    .contentTransition(.numericText(countsDown: true))
+                    .animation(.default, value: timer.remainingText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                HStack(spacing: 8) {
+                    TimerIconButton(symbol: timer.isRunning ? "pause.fill" : "play.fill", prominent: true,
+                                    help: timer.isRunning ? "Pause" : "Resume") {
+                        timer.isRunning ? timer.pause() : timer.resume()
+                    }
+                    TimerIconButton(symbol: "plus", help: "Add a minute") { timer.addMinute() }
+                    TimerIconButton(symbol: "xmark", help: "Cancel") { timer.cancel() }
                 }
             }
-            .frame(height: 3)
-            HStack(spacing: 14) {
-                TimerIconButton(symbol: timer.isRunning ? "pause.fill" : "play.fill") {
-                    timer.isRunning ? timer.pause() : timer.resume()
-                }
-                TimerIconButton(symbol: "plus") { timer.addMinute() }
-                TimerIconButton(symbol: "xmark") { timer.cancel() }
-            }
-            .frame(maxWidth: .infinity)
+            Spacer(minLength: 0)
         }
+        .padding(.vertical, 6)
     }
 }
 
 // MARK: - Controls
 
 private struct TimerChip: View {
-    let title: String
-    var tint: Color = .white
+    let minutes: Int
     let action: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(tint)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(Color.white.opacity(hovering ? 0.15 : 0.08)))
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text("\(minutes)")
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Text("min")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(NotchUI.tertiary)
+            }
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+        .buttonStyle(NotchCapsuleStyle(height: 30, horizontalPadding: 0, fullWidth: true))
+        .help("Start a \(minutes) minute timer")
     }
 }
 
 private struct TimerIconButton: View {
     let symbol: String
+    var prominent = false
+    let help: String
     let action: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 28)
-                .background(Capsule().fill(Color.white.opacity(hovering ? 0.15 : 0.08)))
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(prominent ? Color.black : NotchUI.label)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(prominent ? AnyShapeStyle(timerAccent) : AnyShapeStyle(NotchUI.control)))
+                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+        .buttonStyle(NotchPressStyle(scale: 0.9))
+        .help(help)
     }
 }

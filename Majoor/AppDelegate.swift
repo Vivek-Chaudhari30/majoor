@@ -45,9 +45,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
-        // Older versions kept the OpenAI key in ~/.majoor/config.json in
-        // plain text: move it into the Keychain before anything reads it.
-        Config.migrateLegacyKeyIfNeeded()
+        // v1.8.0 kept the OpenAI key in the Keychain; put it back in
+        // ~/.majoor/config.json and delete the Keychain item.
+        Config.moveKeyOutOfKeychainIfNeeded()
 
         // No menu-bar icon: everything it offered (Recording Mode, Launch at
         // Login, Login Items, Onboarding, Quit) lives in the notch's Home tab,
@@ -64,10 +64,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = NotesStore.shared
         AgentAlertsController.shared.start()
         ShelfStore.shared.start()
+        ShortcutsCatalog.shared.refresh()   // names for run_shortcut (#13)
         AppActions.shared.showOnboarding = { [weak self] in self?.showOnboarding() }
         AppActions.shared.restartHotkeyIfNeeded = { [weak self] in self?.hotkey.startIfTrusted() }
         AppActions.shared.showMissingKeyAlert = { [weak self] in self?.showMissingKeyAlert() }
-        AppActions.shared.showKeySetup = { [weak self] in self?.showOnboarding(at: .apiKey) }
         Updater.shared.start()
         notchPanel = NotchPanel()
         notchPanel.show()
@@ -344,7 +344,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 1b) "Yes" to a held risky command (empty trash, sleep): run it
             // here, without the model, so the check can't be talked around.
             if let command = RiskyCommandGate.takeConfirmed(by: transcript) {
-                let done = ToolExecutor.runConfirmed(command)
+                let done = await ToolExecutor.runConfirmed(command)
                 let spoken = done.ok ? "Done. \(done.summary)." : "That didn't work."
                 await MainActor.run {
                     self.conversationBuffer.append(Turn(userTranscript: transcript, assistantReply: spoken))

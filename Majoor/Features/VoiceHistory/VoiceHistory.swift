@@ -111,40 +111,46 @@ struct VoiceHistoryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                Image(systemName: "waveform")
-                    .font(.system(size: 10, weight: .semibold))
-                Text("Voice")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+            NotchCardHeader(symbol: "waveform", title: "Voice") {
                 VoicePicker()
                 Spacer()
                 if !store.entries.isEmpty {
                     Button("Clear") { store.clear() }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.55))
+                        .buttonStyle(NotchTextButtonStyle())
+                        .help("Clear voice history")
                 }
                 if let onSettings {
                     HeaderIconButton(symbol: "gearshape", help: "Settings: push-to-talk shortcut, reply voice, clear data",
                                      action: onSettings)
                 }
             }
-            .foregroundStyle(Color.white.opacity(0.7))
-            .frame(height: 20)
 
             if store.entries.isEmpty {
-                Text("Hold \(ptt.shortcut.symbols) and ask something. Every request shows up here.")
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.55))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 60)
+                VStack(spacing: 10) {
+                    Text(ptt.shortcut.symbols)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(NotchUI.label)
+                        .padding(.horizontal, 12)
+                        .frame(height: 34)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(NotchUI.control))
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.1), lineWidth: 0.75))
+                    Text("Hold \(ptt.shortcut.symbols) and ask something.\nEvery request shows up here.")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(NotchUI.tertiary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, minHeight: 140)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: 2) {
+                    LazyVStack(spacing: 10) {
                         ForEach(store.entries) { VoiceRow(entry: $0, store: store) }
                     }
+                    .padding(.top, 4)
+                    .padding(.bottom, 18)
                 }
                 .frame(maxHeight: listHeight)
+                .notchListFade()
             }
         }
     }
@@ -154,75 +160,94 @@ private struct VoiceRow: View {
     let entry: VoiceEntry
     let store: VoiceHistoryStore
     @State private var hovering = false
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
+    /// One request as a tiny conversation: what you said on the right (in
+    /// the theme accent), what was done as small lines, Majoor's reply on the
+    /// left in a grey bubble, then the time.
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.transcript ?? "No transcript")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(entry.transcript == nil ? Color.white.opacity(0.5) : Color.white)
-                    .lineLimit(2)
-
-                ForEach(Array(entry.actions.enumerated()), id: \.offset) { _, action in
-                    HStack(spacing: 4) {
-                        Image(systemName: action.ok ? "arrow.up.forward.app" : "exclamationmark.triangle")
-                            .font(.system(size: 9, weight: .semibold))
-                        Text(action.summary)
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    .foregroundStyle(action.ok ? Color(red: 0.5, green: 0.89, blue: 1.0)
-                                               : Color.orange)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 36)
+                if let t = entry.transcript {
+                    Text(t)
+                        .font(.system(size: 12))
+                        .foregroundStyle(theme.onAccent)
+                        .lineLimit(3)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(bubble.fill(theme.accent))
+                } else {
+                    Text("No transcript")
+                        .font(.system(size: 11).italic())
+                        .foregroundStyle(NotchUI.tertiary)
+                        .padding(.horizontal, 4)
                 }
+            }
 
-                HStack(spacing: 4) {
+            ForEach(Array(entry.actions.enumerated()), id: \.offset) { _, action in
+                HStack(spacing: 5) {
+                    Image(systemName: action.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .font(.system(size: 9.5, weight: .semibold))
+                    Text(action.summary)
+                        .font(.system(size: 10.5, weight: .medium))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .foregroundStyle(action.ok ? NotchUI.green : NotchUI.amber)
+                .padding(.leading, 4)
+            }
+
+            HStack(alignment: .bottom, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
                     if entry.failed {
                         Image(systemName: "exclamationmark.circle.fill")
-                            .font(.system(size: 9))
-                            .foregroundStyle(Color.orange)
+                            .font(.system(size: 10))
+                            .foregroundStyle(NotchUI.amber)
                     }
                     Text(entry.reply)
-                        .lineLimit(2)
+                        .font(.system(size: 12))
+                        .foregroundStyle(NotchUI.label.opacity(entry.failed ? 0.7 : 1))
+                        .lineLimit(3)
                 }
-                .font(.system(size: 11, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.6))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(bubble.fill(Color.white.opacity(0.1)))
+                Spacer(minLength: 24)
+            }
 
+            HStack(spacing: 2) {
                 Text(Self.relative(entry.created))
-                    .font(.system(size: 9, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.4))
-            }
-            Spacer(minLength: 4)
-
-            if hovering {
-                HStack(spacing: 2) {
-                    if let t = entry.transcript {
-                        iconButton("doc.on.doc", help: "Copy what you said") { store.copy(t) }
-                    }
-                    iconButton("xmark", help: "Delete") { store.delete(entry) }
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundStyle(NotchUI.tertiary)
+                    .padding(.leading, 4)
+                Spacer(minLength: 4)
+                if let t = entry.transcript {
+                    iconButton("doc.on.doc", help: "Copy what you said") { store.copy(t) }
                 }
+                iconButton("xmark", help: "Delete") { store.delete(entry) }
             }
+            .frame(height: 16)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(hovering ? 0.08 : 0))
-        )
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHover { h in withAnimation(NotchUI.quick) { hovering = h } }
+    }
+
+    private var bubble: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 13, style: .continuous)
     }
 
     private func iconButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.6))
-                .frame(width: 18, height: 18)
+                .font(.system(size: 9.5, weight: .semibold))
+                .foregroundStyle(NotchUI.secondary)
+                .frame(width: 18, height: 16)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NotchPressStyle())
         .help(help)
+        .opacity(hovering ? 1 : 0)
     }
 
     private static func relative(_ date: Date) -> String {
@@ -273,7 +298,7 @@ struct VoicePicker: View {
                 Image(systemName: "speaker.wave.2.fill")
                     .font(.system(size: 8, weight: .semibold))
                 Text(currentLabel)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium))
                 Image(systemName: "chevron.down")
                     .font(.system(size: 7, weight: .bold))
             }

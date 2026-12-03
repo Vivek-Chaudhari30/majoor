@@ -101,36 +101,34 @@ struct NotchTipStrip: View {
                     .frame(width: 20, height: 20)
                     .background(Circle().fill(theme.accent))
                 Text(notch.tab.rawValue)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(text)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(text)
                 Spacer(minLength: 4)
                 Button("Hide tips") { tips.hideAll() }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .buttonStyle(NotchTextButtonStyle())
                     .fixedSize()
                 Button {
                     tips.markSeen(notch.tab)
                 } label: {
                     Text("Got it")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(theme.onAccent)
                         .padding(.horizontal, 10)
                         .frame(height: 22)
                         .background(Capsule().fill(theme.accent))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(NotchPressStyle())
                 .fixedSize()
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.08)))
+            .background(NotchCardBackground(radius: 14))
         }
     }
 }
@@ -138,6 +136,7 @@ struct NotchTipStrip: View {
 /// Hangs under the collapsed notch until the first hover.
 struct NotchHoverHint: View {
     @State private var bob = false
+    @ObservedObject private var ptt = PushToTalkSettings.shared
 
     var body: some View {
         HStack(spacing: 8) {
@@ -147,10 +146,10 @@ struct NotchHoverHint: View {
                 .offset(y: bob ? -2 : 1)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Majoor lives here")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
-                Text("Hover to open · hold ⌃⌥ to talk")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                Text("Hover to open · hold \(ptt.shortcut.symbols) to talk")
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white.opacity(0.6))
             }
         }

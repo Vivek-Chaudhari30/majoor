@@ -29,7 +29,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -45,40 +44,24 @@ CASES_PATH = PROJECT_ROOT / "evals" / "cases.json"
 CONFIG_PATH = Path.home() / ".majoor" / "config.json"
 
 
-KEYCHAIN_SERVICE = "com.majoor.app"
-KEYCHAIN_ACCOUNT = "openai"
-
-
 def load_api_key() -> str:
-    """Same sources as Config.swift: $OPENAI_API_KEY, a not-yet-migrated
-    ~/.majoor/config.json, then the Keychain item Majoor saves. Reading the
-    Keychain item from here makes macOS ask once ("security wants to use
-    your confidential information"): click Allow, or export OPENAI_API_KEY."""
-    env = os.environ.get("OPENAI_API_KEY", "")
-    if env:
-        return env
+    """Mirror Config.swift: ~/.majoor/config.json first, then OPENAI_API_KEY env."""
     if CONFIG_PATH.exists():
         try:
-            key = json.loads(CONFIG_PATH.read_text()).get("openai_api_key")
+            cfg = json.loads(CONFIG_PATH.read_text())
+            key = cfg.get("openai_api_key")
             if key:
                 return key
         except json.JSONDecodeError:
             pass
-    try:
-        out = subprocess.run(
-            ["/usr/bin/security", "find-generic-password",
-             "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w"],
-            capture_output=True, text=True, timeout=60,
-        )
-        if out.returncode == 0 and out.stdout.strip():
-            return out.stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        pass
+    env = os.environ.get("OPENAI_API_KEY", "")
+    if env:
+        return env
     sys.exit(
-        "No OpenAI API key found.\n"
-        "  Tried: $OPENAI_API_KEY\n"
+        f"No OpenAI API key found.\n"
         f"  Tried: {CONFIG_PATH}\n"
-        f"  Tried: Keychain item {KEYCHAIN_SERVICE} / {KEYCHAIN_ACCOUNT} (add the key in Majoor)\n"
+        f"  Tried: $OPENAI_API_KEY\n"
+        f"Create one or the other and re-run."
     )
 
 
@@ -101,15 +84,18 @@ def parse_args() -> argparse.Namespace:
 
 
 def run_case(client: openai.OpenAI, *, system_prompt: str, tools: list,
-             transcript: str, model: str, tool_choice: str, temperature: float) -> dict:
+             transcript: str, model: str, tool_choice: str, temperature: float,
+             extra_system: str = "") -> dict:
     """Return {actual_name, actual_args_str} where actual_name is 'say' if the
-    model returned plain text instead of a tool call."""
+    model returned plain text instead of a tool call. `extra_system` is an
+    extra system message the app adds at run time (e.g. [USER SHORTCUTS])."""
+    messages = [{"role": "system", "content": system_prompt}]
+    if extra_system:
+        messages.append({"role": "system", "content": extra_system})
+    messages.append({"role": "user", "content": transcript})
     resp = client.chat.completions.create(
         model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": transcript},
-        ],
+        messages=messages,
         tools=tools,
         tool_choice=tool_choice,
         temperature=temperature,
@@ -186,6 +172,7 @@ def main() -> int:
                 model=args.model,
                 tool_choice=args.tool_choice,
                 temperature=args.temperature,
+                extra_system=case.get("extra_system", ""),
             )
             name_ok, arg_ok, passed = score(case, r)
         except Exception as e:

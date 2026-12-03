@@ -53,11 +53,11 @@ struct AgentRequestCard: View {
                 .foregroundStyle(agentAskColor)
             VStack(alignment: .leading, spacing: 1) {
                 Text(caption)
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.5))
                     .lineLimit(1)
                 Text(request.kind == .question ? currentQuestion?.question ?? request.title : request.title)
-                    .font(.system(size: style == .banner ? 13 : 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: style == .banner ? 13 : 12, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -117,7 +117,7 @@ struct AgentRequestCard: View {
             if showReason {
                 TextField("Tell Claude why, or what to do instead (optional)", text: $reason)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 11.5, design: .rounded))
+                    .font(.system(size: 11.5))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 6)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(0.08)))
@@ -180,7 +180,7 @@ struct AgentRequestCard: View {
                 HStack(spacing: 6) {
                     TextField(q.options.isEmpty ? "Type your answer" : "Or type your own answer", text: $typed)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 11.5, design: .rounded))
+                        .font(.system(size: 11.5))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white.opacity(0.08)))
@@ -223,11 +223,11 @@ struct AgentRequestCard: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(option.label)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white)
                     if !option.description.isEmpty {
                         Text(option.description)
-                            .font(.system(size: 10.5, design: .rounded))
+                            .font(.system(size: 10.5))
                             .foregroundStyle(.white.opacity(0.55))
                             .lineLimit(2)
                     }
@@ -272,10 +272,10 @@ struct AgentRequestCard: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Text(title)
-                    .font(.system(size: style == .banner ? 12 : 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: style == .banner ? 12 : 11, weight: .semibold))
                 if let hint, style == .banner {
                     Text(hint)
-                        .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                        .font(.system(size: 9.5, weight: .medium))
                         .opacity(0.6)
                 }
             }
@@ -293,7 +293,7 @@ struct AgentRequestCard: View {
     private func smallTextButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(.white.opacity(0.55))
                 .underline(false)
                 .contentShape(Rectangle())
@@ -341,15 +341,15 @@ struct AgentRequestStrip: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(agentAskColor)
                 Text(r.project.map { "\($0) · " } ?? "")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
                     + Text(r.kind == .question ? r.title : "\(r.tool): \(r.body.isEmpty ? r.title : AgentAlertsController.firstLine(r.body, limit: 80))")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white)
                 Spacer(minLength: 6)
                 if controller.requests.count > 1 {
                     Text("+\(controller.requests.count - 1)")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(.white.opacity(0.5))
                 }
                 if r.kind == .permission {
@@ -371,7 +371,7 @@ struct AgentRequestStrip: View {
     private func pill(_ title: String, fill: Color, text: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
                 .foregroundStyle(text)

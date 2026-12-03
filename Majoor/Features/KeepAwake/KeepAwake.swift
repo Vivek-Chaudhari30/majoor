@@ -290,7 +290,7 @@ struct KeepAwakeCompactView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(keepAwakeAccent)
                 Text(controller.remainingText)
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.system(size: 11, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -323,34 +323,35 @@ struct KeepAwakeExpandedView: View {
             HStack {
                 Toggle(isOn: $controller.keepDisplayOn) {
                     Text("Keep screen on")
-                        .font(.system(size: 12, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.85))
                 }
-                .toggleStyle(.checkbox)
+                .toggleStyle(NotchCheckboxStyle(tint: keepAwakeAccent, onTint: .black))
                 Spacer(minLength: 8)
                 appMenu
             }
             Toggle(isOn: $controller.lidClosedMode) {
                 HStack(spacing: 4) {
                     Text("Stay awake with lid closed")
-                        .font(.system(size: 12, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.85))
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(NotchUI.tertiary)
                 }
             }
-            .toggleStyle(.checkbox)
+            .toggleStyle(NotchCheckboxStyle(tint: keepAwakeAccent, onTint: .black))
             .help("Asks for your admin password once. Normal lid sleep comes back when Keep Awake stops, Majoor quits, or the battery drops to 10%.")
             if confirmingStop && controller.isActive {
                 stopConfirmRow
             } else if controller.lidSleepStuck {
                 lidStuckRow
             } else {
-                Text(statusText)
-                    .font(.system(size: 11, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(controller.isActive ? keepAwakeAccent : NotchUI.quaternary)
+                        .frame(width: 6, height: 6)
+                    Text(statusText)
+                        .font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(NotchUI.secondary)
+                        .lineLimit(1)
+                }
             }
         }
         .frame(maxWidth: 300, alignment: .leading)
@@ -369,7 +370,7 @@ struct KeepAwakeExpandedView: View {
             Text(controller.lidSleepBlocked
                  ? "Stop? Lid sleep turns back on too."
                  : "Stop Keep Awake?")
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.white.opacity(0.85))
                 .lineLimit(1)
             Spacer(minLength: 4)
@@ -377,7 +378,7 @@ struct KeepAwakeExpandedView: View {
                 withAnimation(.easeInOut(duration: 0.15)) { confirmingStop = false }
             } label: {
                 Text("Cancel")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
                     .frame(height: 20)
@@ -389,7 +390,7 @@ struct KeepAwakeExpandedView: View {
                 controller.stopEverything()
             } label: {
                 Text("Stop")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 10)
                     .frame(height: 20)
@@ -407,7 +408,7 @@ struct KeepAwakeExpandedView: View {
                 .font(.system(size: 10))
                 .foregroundStyle(keepAwakeAccent)
             Text("Lid sleep is still off")
-                .font(.system(size: 11, design: .rounded))
+                .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
             Spacer(minLength: 4)
@@ -415,7 +416,7 @@ struct KeepAwakeExpandedView: View {
                 Task { await controller.restoreLidSleep() }
             } label: {
                 Text(controller.lidRequestPending ? "Waiting…" : "Turn back on")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 8)
                     .frame(height: 20)
@@ -432,9 +433,7 @@ struct KeepAwakeExpandedView: View {
             Image(systemName: "cup.and.saucer.fill")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(keepAwakeAccent)
-            Text("Keep Awake")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
+            Text("Keep Awake").notchTitle()
             Spacer()
             Toggle("", isOn: Binding(
                 get: { controller.isActive },
@@ -449,9 +448,7 @@ struct KeepAwakeExpandedView: View {
                 }
             ))
             .labelsHidden()
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .tint(keepAwakeAccent)
+            .toggleStyle(NotchSwitchStyle(tint: keepAwakeAccent))
         }
     }
 
@@ -472,14 +469,11 @@ struct KeepAwakeExpandedView: View {
             controller.start(duration: seconds)
         } label: {
             Text(label)
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(selected ? Color.black : Color.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 24)
-                .background(Capsule().fill(selected ? keepAwakeAccent.opacity(0.85) : Color.white.opacity(0.08)))
-                .contentShape(Capsule())
+                .font(.system(size: 11.5, weight: selected ? .semibold : .medium).monospacedDigit())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NotchCapsuleStyle(prominent: selected, tint: keepAwakeAccent, onTint: .black,
+                                       height: 26, horizontalPadding: 0, fullWidth: true))
+        .animation(NotchUI.spring, value: selected)
     }
 
     private var appMenu: some View {
@@ -493,10 +487,17 @@ struct KeepAwakeExpandedView: View {
                 }
             }
         } label: {
-            Text("While app runs…")
-                .font(.system(size: 12, design: .rounded))
+            HStack(spacing: 3) {
+                Text("While an app runs")
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold))
+            }
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(NotchUI.secondary)
+            .contentShape(Rectangle())
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 

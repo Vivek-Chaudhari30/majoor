@@ -37,18 +37,8 @@ struct AlertsMenu: View {
                  ? "During Focus: only meetings, reminders and low battery"
                  : "Focus can't be detected without Full Disk Access")
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "bell.badge").font(.system(size: 10, weight: .semibold))
-                Text("Alerts").font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .foregroundStyle(Color.white.opacity(0.75))
-            .background(Capsule().fill(Color.white.opacity(0.08)))
-            .contentShape(Capsule())
-            .id(settings.revision)
+            FooterIcon(symbol: "bell")
+                .id(settings.revision)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)

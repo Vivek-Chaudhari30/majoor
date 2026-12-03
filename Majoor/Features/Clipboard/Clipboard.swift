@@ -283,36 +283,38 @@ struct ClipboardExpandedView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                Image(systemName: "doc.on.clipboard")
-                    .font(.system(size: 10, weight: .semibold))
-                Text("Clipboard")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+            NotchCardHeader(symbol: "doc.on.clipboard", title: "Clipboard") {
                 Spacer()
                 if !controller.items.isEmpty {
                     Button("Clear") { controller.clearUnpinned() }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.55))
+                        .buttonStyle(NotchTextButtonStyle())
+                        .help("Clear everything that isn't pinned")
                 }
             }
-            .foregroundStyle(Color.white.opacity(0.7))
-            .frame(height: 20)
 
             if controller.items.isEmpty {
-                Text("Copy something — it shows up here")
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.55))
-                    .frame(maxWidth: .infinity, minHeight: 60)
+                VStack(spacing: 8) {
+                    Image(systemName: "doc.on.clipboard")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(NotchUI.tertiary)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(NotchUI.control))
+                    Text("Copy something and it shows up here")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(NotchUI.tertiary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 120)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: 2) {
+                    LazyVStack(spacing: 1) {
                         ForEach(sortedItems) { item in
                             ClipRow(item: item, controller: controller)
                         }
                     }
+                    .padding(.bottom, 18)
                 }
                 .frame(maxHeight: listHeight)
+                .notchListFade()
             }
         }
     }
@@ -336,16 +338,17 @@ private struct ClipRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 9) {
+            leadingIcon
             VStack(alignment: .leading, spacing: 1) {
                 Text(preview)
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(Color.white)
+                    .font(.system(size: 12))
+                    .foregroundStyle(NotchUI.label)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Text(meta)
-                    .font(.system(size: 10, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.55))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(NotchUI.tertiary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -365,22 +368,58 @@ private struct ClipRow: View {
             Button { controller.togglePin(item) } label: {
                 Image(systemName: item.pinned ? "pin.fill" : "pin")
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(item.pinned ? Color.white : Color.white.opacity(0.55))
+                    .foregroundStyle(item.pinned ? NotchUI.amber : NotchUI.tertiary)
+                    .rotationEffect(.degrees(item.pinned ? 0 : 30))
                     .frame(width: 18, height: 18)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help(item.pinned ? "Unpin" : "Pin")
+            .opacity(item.pinned || hovering ? 1 : 0.0)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 7)
         .padding(.vertical, 5)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: NotchUI.innerRadius, style: .continuous)
                 .fill(Color.white.opacity(hovering ? 0.08 : 0))
         )
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHover { h in withAnimation(NotchUI.quick) { hovering = h } }
         .onTapGesture { controller.paste(item) }
+        .help("Click to paste")
+    }
+
+    private var isLink: Bool {
+        let t = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (t.hasPrefix("http://") || t.hasPrefix("https://")) && !t.contains(" ")
+    }
+
+    /// The app it was copied from, else a glyph for links / text.
+    @ViewBuilder
+    private var leadingIcon: some View {
+        if let name = item.sourceApp, let icon = AppIconCache.icon(named: name) {
+            Image(nsImage: icon)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 24, height: 24)
+                .overlay(alignment: .bottomTrailing) {
+                    if isLink {
+                        Image(systemName: "link")
+                            .font(.system(size: 6.5, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 12, height: 12)
+                            .background(Circle().fill(NotchUI.blue))
+                            .overlay(Circle().stroke(Color.black, lineWidth: 1))
+                            .offset(x: 3, y: 3)
+                    }
+                }
+        } else {
+            Image(systemName: isLink ? "link" : "text.alignleft")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(NotchUI.secondary)
+                .frame(width: 24, height: 24)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(NotchUI.control))
+        }
     }
 
     private static func relative(_ date: Date) -> String {

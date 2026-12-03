@@ -196,7 +196,7 @@ struct NextMeetingCompactView: View {
                     .fill(Color(nsColor: m.calendarColor ?? .systemBlue))
                     .frame(width: 6, height: 6)
                 Text(controller.shortText)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
             }
@@ -207,6 +207,7 @@ struct NextMeetingCompactView: View {
 
 struct NextMeetingExpandedView: View {
     @ObservedObject private var controller = CalendarController.shared
+    @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
 
     var body: some View {
         Group {
@@ -215,13 +216,12 @@ struct NextMeetingExpandedView: View {
             } else if let m = controller.next {
                 meetingRow(m)
             } else {
-                HStack(spacing: 8) {
-                    Image(systemName: "calendar")
-                        .font(.system(size: 13))
+                HStack(spacing: 10) {
+                    calendarGlyph
                     Text("No more meetings today")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(notchSecondary)
                 }
-                .foregroundStyle(notchSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -230,10 +230,16 @@ struct NextMeetingExpandedView: View {
 
     private var permissionRow: some View {
         HStack(spacing: 10) {
-            Text("Show your next meeting")
-                .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(notchSecondary)
-                .lineLimit(1)
+            calendarGlyph
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Next meeting")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(NotchUI.label)
+                Text(controller.access == .denied ? "Calendar access is off" : "See what's coming up")
+                    .font(.system(size: 11))
+                    .foregroundStyle(notchSecondary)
+            }
+            .lineLimit(1)
             Spacer(minLength: 8)
             Button {
                 if controller.access == .denied,
@@ -243,15 +249,27 @@ struct NextMeetingExpandedView: View {
                     controller.requestAccess()
                 }
             } label: {
-                Text("Allow Calendar")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(joinBlue))
+                Text(controller.access == .denied ? "Open Settings" : "Allow")
+                    .fontWeight(.semibold)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(NotchCapsuleStyle(prominent: true, tint: theme.accent, onTint: theme.onAccent,
+                                           height: 24, horizontalPadding: 12))
         }
+    }
+
+    /// Small calendar tile with today's date, like the Calendar app icon.
+    private var calendarGlyph: some View {
+        VStack(spacing: 0) {
+            Text(Date.now.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                .font(.system(size: 7, weight: .bold))
+                .foregroundStyle(NotchUI.red)
+            Text(Date.now.formatted(.dateTime.day()))
+                .font(.system(size: 14, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(NotchUI.label)
+        }
+        .frame(width: 32, height: 32)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(NotchUI.control))
     }
 
     private func meetingRow(_ m: NextMeeting) -> some View {
@@ -261,11 +279,11 @@ struct NextMeetingExpandedView: View {
                 .frame(width: 3, height: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(m.title)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(subtitle(m))
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(notchSecondary)
                     .lineLimit(1)
             }
@@ -276,13 +294,10 @@ struct NextMeetingExpandedView: View {
                         Image(systemName: "video.fill")
                         Text("Join")
                     }
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(joinBlue))
+                    .fontWeight(.semibold)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(NotchCapsuleStyle(prominent: true, tint: joinBlue, onTint: .white,
+                                               height: 24, horizontalPadding: 11))
             }
         }
         .contentShape(Rectangle())

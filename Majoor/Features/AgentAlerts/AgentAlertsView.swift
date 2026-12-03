@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Status colours for agents. Like recording red and timer green, they never
 /// follow the theme.
-private let agentDoneColor = Color(red: 0.35, green: 0.85, blue: 0.55)
-private let agentAttentionColor = Color(red: 1.0, green: 0.72, blue: 0.25)
+private let agentDoneColor = NotchUI.green
+private let agentAttentionColor = NotchUI.amber
 private let agentWorkingColor = Color(red: 0.45, green: 0.7, blue: 1.0)
 
 private typealias Agents = AgentAlertsController
@@ -46,12 +46,12 @@ struct AgentAlertCompactView: View {
                     .foregroundStyle(color(for: alert.state))
                     .scaleEffect(pulse ? 1.15 : 0.9)
                 Text(alert.needsYou ? "Needs you" : "Done")
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 if alerts.count > 1 {
                     Text("\(alerts.count)")
-                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.black)
                         .padding(.horizontal, 4)
                         .background(Capsule().fill(color(for: alert.state)))
@@ -91,14 +91,12 @@ struct AgentsHomeCard: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: NotchState.Tab.agents.symbol)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.7))
-                    Text("Agents")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(NotchUI.secondary)
+                    Text("Agents").notchTitle()
                     Spacer(minLength: 4)
                     Text(headerCount)
-                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                        .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(Color.white.opacity(0.45))
                         .lineLimit(1)
                     Image(systemName: "chevron.right")
@@ -111,16 +109,26 @@ struct AgentsHomeCard: View {
             .help("Open the Agents tab")
 
             if rows.isEmpty {
-                Text(emptyText)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.45))
-                    .lineLimit(2)
+                VStack(spacing: 8) {
+                    Image(systemName: NotchState.Tab.agents.symbol)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(NotchUI.tertiary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(NotchUI.control))
+                    Text(emptyText)
+                        .font(.system(size: 11))
+                        .foregroundStyle(NotchUI.tertiary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(rows) { row($0) }
                     if active.count > maxRows {
                         Text("+\(active.count - maxRows) more in Agents")
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(Color.white.opacity(0.4))
                     }
                 }
@@ -155,20 +163,20 @@ struct AgentsHomeCard: View {
 
     private var emptyText: String {
         controller.connected.values.contains(true)
-            ? "Nothing running. Sessions show up here while they work."
-            : "Connect Claude Code or Codex in the Agents tab."
+            ? "Nothing running.\nSessions show up here while they work."
+            : "See when Claude Code or Codex\nis working, done or needs you."
     }
 
     private func row(_ s: Agents.Session) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color(for: s.state)).frame(width: 6, height: 6)
             Text(s.project ?? s.source.shortName)
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .fixedSize()
             Text(rowDetail(s))
-                .font(.system(size: 11, design: .rounded))
+                .font(.system(size: 11))
                 .foregroundStyle(s.needsYou ? agentAttentionColor : Color.white.opacity(0.55))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -210,16 +218,15 @@ struct AgentsTabView: View {
             AgentUsageRow()
             if let error = controller.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                    .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(agentAttentionColor)
                     .lineLimit(2)
             }
             list
             settingsRow
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
+        .notchCard()
         .onAppear { controller.refreshConnections() }
     }
 
@@ -227,12 +234,15 @@ struct AgentsTabView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
+            Image(systemName: NotchState.Tab.agents.symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(NotchUI.secondary)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(NotchUI.control))
             VStack(alignment: .leading, spacing: 2) {
-                Text("Agents")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
+                Text("Agents").notchTitle()
                 Text(subtitle)
-                    .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                    .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.5))
                     .lineLimit(1)
             }
@@ -272,9 +282,12 @@ struct AgentsTabView: View {
             VStack(spacing: 6) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.3))
+                    .foregroundStyle(NotchUI.tertiary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(NotchUI.control))
+                    .padding(.bottom, 4)
                 Text(emptyText)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.5))
                     .multilineTextAlignment(.center)
             }
@@ -286,7 +299,7 @@ struct AgentsTabView: View {
                     ForEach(groups, id: \.project) { group in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(group.project.uppercased())
-                                .font(.system(size: 9, weight: .bold, design: .rounded))
+                                .font(.system(size: 9, weight: .bold))
                                 .tracking(0.6)
                                 .foregroundStyle(Color.white.opacity(0.4))
                                 .lineLimit(1)
@@ -316,19 +329,19 @@ struct AgentsTabView: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Color.white.opacity(0.6))
                 Text(label(for: s))
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(s.needsYou ? agentAttentionColor : .white)
                     .lineLimit(1)
                     .fixedSize()
                 Text(detailText(s))
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.system(size: 11))
                     .foregroundStyle(Color.white.opacity(s.state == .idle ? 0.4 : 0.65))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 4)
                 ForEach(meta(s), id: \.self) { chip($0) }
                 Text(s.stateSince, style: .relative)
-                    .font(.system(size: 10, design: .rounded))
+                    .font(.system(size: 10))
                     .foregroundStyle(Color.white.opacity(0.35))
                     .lineLimit(1)
                     .fixedSize()
@@ -393,7 +406,7 @@ struct AgentsTabView: View {
 
     private func chip(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 9, weight: .semibold, design: .rounded))
+            .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(Color.white.opacity(0.6))
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
@@ -444,7 +457,7 @@ struct AgentsTabView: View {
                 Image(systemName: isOn ? "checkmark.circle.fill" : symbol)
                     .font(.system(size: 10, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -454,7 +467,7 @@ struct AgentsTabView: View {
             .background(Capsule().fill(isOn ? theme.accent : Color.white.opacity(0.08)))
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NotchPressStyle())
         .help(help)
     }
 
@@ -487,7 +500,7 @@ struct AgentsTabView: View {
                 Image(systemName: isOn ? "checkmark.circle.fill" : source.symbol)
                     .font(.system(size: 10, weight: .semibold))
                 Text(confirming ? (isOn ? "Disconnect?" : "Connect \(source.shortName)?") : source.name)
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .lineLimit(1)
                     .fixedSize()
             }

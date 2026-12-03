@@ -3,9 +3,22 @@ import Foundation
 /// Result of executing a tool. `summary` is the natural-language phrase fed
 /// back to the model as the tool's `content`, e.g. "Opened Gmail in Safari".
 /// The model uses it to produce its final spoken reply.
+///
+/// `spoken` is set only by simple actions whose reply needs no wording
+/// ("Opening Safari."). When the model made exactly one call and it came back
+/// ok with a `spoken` reply, `OpenAIClient.chat` says that and skips the
+/// second chat call (issue #12). Failures, answers and anything that needs
+/// the model to phrase it leave `spoken` nil.
 struct ToolResult: Sendable {
     let ok: Bool
     let summary: String
+    let spoken: String?
+
+    init(ok: Bool, summary: String, spoken: String? = nil) {
+        self.ok = ok
+        self.summary = summary
+        self.spoken = spoken
+    }
 }
 
 enum ToolExecutor {
@@ -21,7 +34,16 @@ enum ToolExecutor {
             let args = call.arguments
             return await MainActor.run { NotchTools.execute(name, args) }
         }
-        return executeSystemTool(call)
+        switch call.name {
+        case "mac_control", "system_command":   // system_command: older name, same actions
+            return await MacControl.execute(call.arguments)
+        case "run_shortcut":
+            return await ShortcutsTool.run(call.arguments)
+        case "find_file":
+            return await FindFile.run(call.arguments)
+        default:
+            return executeSystemTool(call)
+        }
     }
 
     private static func executeSystemTool(_ call: ToolCall) -> ToolResult {
@@ -33,7 +55,7 @@ enum ToolExecutor {
             switch AppCatalog.resolve(spokenName: raw) {
             case .app(let canonical):
                 if runOpen(["-a", canonical]) {
-                    return ToolResult(ok: true, summary: "Opened \(canonical)")
+                    return ToolResult(ok: true, summary: "Opened \(canonical)", spoken: "Opening \(canonical).")
                 }
                 if let match = AppCatalog.closestInstalledApp(to: canonical), match != canonical,
                    runOpen(["-a", match]) {
@@ -42,7 +64,8 @@ enum ToolExecutor {
                 return ToolResult(ok: false, summary: "App not found: \(canonical). Nothing was opened. Offer to search the web for it instead.")
             case .url(let url):
                 let ok = runOpen([url.absoluteString])
-                return ToolResult(ok: ok, summary: ok ? "Opened \(url.absoluteString)" : "Could not open \(url.absoluteString)")
+                return ToolResult(ok: ok, summary: ok ? "Opened \(url.absoluteString)" : "Could not open \(url.absoluteString)",
+                                  spoken: ok ? "Opening \(spokenSite(url, fallback: raw))." : nil)
             }
 
         case "open_url":
@@ -51,7 +74,8 @@ enum ToolExecutor {
                 return ToolResult(ok: false, summary: "open_url got an invalid URL")
             }
             let ok = runOpen([url.absoluteString])
-            return ToolResult(ok: ok, summary: ok ? "Opened \(url.absoluteString)" : "Could not open \(url.absoluteString)")
+            return ToolResult(ok: ok, summary: ok ? "Opened \(url.absoluteString)" : "Could not open \(url.absoluteString)",
+                              spoken: ok ? "Opening \(spokenSite(url))." : nil)
 
         case "open_url_in_app":
             guard let urlString = call.arguments["url"] as? String,
@@ -69,7 +93,8 @@ enum ToolExecutor {
             return ToolResult(
                 ok: ok,
                 summary: ok ? "Opened \(url.absoluteString) in \(appName)"
-                            : "App not found: \(appName). Nothing was opened."
+                            : "App not found: \(appName). Nothing was opened.",
+                spoken: ok ? "Opening \(spokenSite(url)) in \(appName)." : nil
             )
 
         case "search_web":
@@ -78,7 +103,8 @@ enum ToolExecutor {
             }
             let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
             let ok = runOpen(["https://www.google.com/search?q=\(encoded)"])
-            return ToolResult(ok: ok, summary: ok ? "Searched the web for \"\(query)\"" : "Search failed")
+            return ToolResult(ok: ok, summary: ok ? "Searched the web for \"\(query)\"" : "Search failed",
+                              spoken: ok ? "Searching for \(query)." : nil)
 
         case "remember":
             guard let fact = call.arguments["fact"] as? String, !fact.isEmpty else {
@@ -87,15 +113,6 @@ enum ToolExecutor {
             Task { @MainActor in MemoryStore.shared.append(fact) }
             return ToolResult(ok: true, summary: "Saved: \(fact)")
 
-        case "system_command":
-            guard let command = call.arguments["command"] as? String else {
-                return ToolResult(ok: false, summary: "system_command missing command")
-            }
-            if let blocked = RiskyCommandGate.hold(command) {
-                return blocked
-            }
-            return runSystemCommand(command)
-
         default:
             Log.error("Unknown tool: \(call.name)")
             return ToolResult(ok: false, summary: "Unknown tool: \(call.name)")
@@ -103,46 +120,8 @@ enum ToolExecutor {
     }
 
     /// Run a risky command the user just confirmed out loud (see RiskyCommandGate).
-    static func runConfirmed(_ command: String) -> ToolResult {
-        runSystemCommand(command)
-    }
-
-    // MARK: - System commands
-
-    private static func runSystemCommand(_ command: String) -> ToolResult {
-        let script: String
-        let summary: String
-        switch command {
-        case "toggle_dark_mode":
-            script  = "tell application \"System Events\" to tell appearance preferences to set dark mode to not dark mode"
-            summary = "Toggled dark mode"
-        case "mute":
-            script  = "set volume with output muted"
-            summary = "Muted volume"
-        case "unmute":
-            script  = "set volume without output muted"
-            summary = "Unmuted volume"
-        case "empty_trash":
-            script  = "tell application \"Finder\" to empty trash"
-            summary = "Emptied the trash"
-        case "sleep":
-            script  = "tell application \"System Events\" to sleep"
-            summary = "Putting Mac to sleep"
-        case "lock":
-            // Ctrl+Cmd+Q is the lock shortcut on modern macOS.
-            script  = "tell application \"System Events\" to keystroke \"q\" using {control down, command down}"
-            summary = "Locked the screen"
-        default:
-            return ToolResult(ok: false, summary: "Unknown system command: \(command)")
-        }
-
-        guard run("/usr/bin/osascript", ["-e", script]) else {
-            // Usually macOS blocked Majoor from controlling System Events / Finder
-            // (Privacy & Security → Automation).
-            return ToolResult(ok: false, summary: "System command \(command) failed. Majoor may need Automation permission in System Settings.")
-        }
-        Log.info("Ran system command: \(command)")
-        return ToolResult(ok: true, summary: summary)
+    static func runConfirmed(_ command: String) async -> ToolResult {
+        await MacControl.run(command)
     }
 
     // MARK: - /usr/bin/open helpers
@@ -180,6 +159,17 @@ enum ToolExecutor {
         }
         Log.info("Ran: \(line)")
         return true
+    }
+
+    /// "https://www.linkedin.com/feed" → "linkedin.com", read aloud as a site
+    /// name. Known aliases ("gmail") keep the name the user said.
+    static func spokenSite(_ url: URL, fallback: String? = nil) -> String {
+        if let fallback, !fallback.isEmpty, !fallback.contains(".") {
+            return fallback.prefix(1).uppercased() + fallback.dropFirst()
+        }
+        var host = url.host ?? url.absoluteString
+        if host.hasPrefix("www.") { host.removeFirst(4) }
+        return host
     }
 
     /// Accept bare domains like "gmail.com" and prepend https:// if missing.

@@ -49,23 +49,26 @@ enum NotchTools {
             }
             t.start(minutes: minutes, label: label)
             let what = label.map { $0.prefix(1).uppercased() + $0.dropFirst() + " timer" } ?? "Timer"
-            return ToolResult(ok: true, summary: "\(what) started for \(spoken(minutes: minutes)). It shows on the notch.")
+            return ToolResult(ok: true, summary: "\(what) started for \(spoken(minutes: minutes)). It shows on the notch.",
+                              spoken: "\(what) set for \(spoken(minutes: minutes)).")
         case "focus":
             let focus = (minutes ?? 0) > 0 ? min(minutes!, maxTimerMinutes) : 25
             t.startPomodoro(focus: focus, rest: 5)
-            return ToolResult(ok: true, summary: "Focus session started: \(spoken(minutes: focus)) of focus, then a 5 minute break.")
+            return ToolResult(ok: true, summary: "Focus session started: \(spoken(minutes: focus)) of focus, then a 5 minute break.",
+                              spoken: "Focus for \(spoken(minutes: focus)). Go.")
         case "stop":
-            guard t.isActive else { return ToolResult(ok: true, summary: "No timer was running, so nothing to stop.") }
+            guard t.isActive else { return ToolResult(ok: true, summary: "No timer was running, so nothing to stop.", spoken: "No timer was running.") }
             t.cancel()
-            return ToolResult(ok: true, summary: "Timer stopped.")
+            return ToolResult(ok: true, summary: "Timer stopped.", spoken: "Timer stopped.")
         case "pause":
             guard t.isActive else { return ToolResult(ok: false, summary: "No timer is running.") }
             t.pause()
-            return ToolResult(ok: true, summary: "Timer paused with \(spoken(seconds: t.remaining)) left.")
+            return ToolResult(ok: true, summary: "Timer paused with \(spoken(seconds: t.remaining)) left.",
+                              spoken: "Paused, \(spoken(seconds: t.remaining)) left.")
         case "resume":
             guard t.isActive else { return ToolResult(ok: false, summary: "No timer to resume.") }
             t.resume()
-            return ToolResult(ok: true, summary: "Timer resumed, \(spoken(seconds: t.remaining)) left.")
+            return ToolResult(ok: true, summary: "Timer resumed, \(spoken(seconds: t.remaining)) left.", spoken: "Timer resumed.")
         case "status":
             guard t.isActive else { return ToolResult(ok: true, summary: "No timer is running.") }
             let kind: String
@@ -88,9 +91,9 @@ enum NotchTools {
             return ToolResult(ok: false, summary: "keep_awake missing on/off")
         }
         guard on else {
-            guard k.isActive else { return ToolResult(ok: true, summary: "Keep awake was already off.") }
+            guard k.isActive else { return ToolResult(ok: true, summary: "Keep awake was already off.", spoken: "Keep awake was already off.") }
             k.stopEverything()
-            return ToolResult(ok: true, summary: "Keep awake turned off. The Mac can sleep normally.")
+            return ToolResult(ok: true, summary: "Keep awake turned off. The Mac can sleep normally.", spoken: "Keep awake is off.")
         }
         if let screen = args["keep_screen_on"] as? Bool { k.keepDisplayOn = screen }
         let minutes = number(args["duration_minutes"]).flatMap { $0 > 0 ? min($0, 7 * 24 * 60) : nil }
@@ -98,7 +101,7 @@ enum NotchTools {
         guard k.isActive else { return ToolResult(ok: false, summary: "Keep awake didn't start.") }
         let span = minutes.map { "for \(spoken(minutes: $0))" } ?? "until you turn it off"
         let screen = k.keepDisplayOn ? ", screen stays on" : ""
-        return ToolResult(ok: true, summary: "Keep awake on \(span)\(screen).")
+        return ToolResult(ok: true, summary: "Keep awake on \(span)\(screen).", spoken: "Keeping your Mac awake \(span).")
     }
 
     // MARK: - To-dos and notes
@@ -125,9 +128,12 @@ enum NotchTools {
         }
         if let due {
             store.setReminder(item.id, at: due)
-            return ToolResult(ok: true, summary: "Added to-do \"\(item.title)\" with a reminder \(spokenWhen(due)).")
+            return ToolResult(ok: true, summary: "Added to-do \"\(item.title)\" with a reminder \(spokenWhen(due)).",
+                              spoken: "Got it. I'll remind you \(spokenWhen(due)).")
         }
-        return ToolResult(ok: true, summary: "Added to-do \"\(item.title)\" to Notes.\(note)")
+        // A time that couldn't be used needs the model to explain it.
+        return ToolResult(ok: true, summary: "Added to-do \"\(item.title)\" to Notes.\(note)",
+                          spoken: note.isEmpty ? "Added to your to-dos." : nil)
     }
 
     private static func addNote(_ args: [String: Any]) -> ToolResult {
@@ -136,7 +142,7 @@ enum NotchTools {
         }
         let note = NotesStore.shared.create(text: text)
         NotesStore.shared.flush()
-        return ToolResult(ok: true, summary: "Saved a note: \"\(note.title)\".")
+        return ToolResult(ok: true, summary: "Saved a note: \"\(note.title)\".", spoken: "Noted.")
     }
 
     /// "tomorrow 9am", "at 5 pm", "friday at noon" → a future date.
@@ -187,21 +193,22 @@ enum NotchTools {
         case "play":
             if track?.isPlaying == true { return ToolResult(ok: true, summary: "Already playing \(describe(track))") }
             np.playPause()
-            return ToolResult(ok: true, summary: "Resumed \(player).")
+            return ToolResult(ok: true, summary: "Resumed \(player).", spoken: "Playing.")
         case "pause":
-            guard track?.isPlaying == true else { return ToolResult(ok: true, summary: "Music was already paused.") }
+            guard track?.isPlaying == true else { return ToolResult(ok: true, summary: "Music was already paused.", spoken: "It's already paused.") }
             np.playPause()
-            return ToolResult(ok: true, summary: "Paused \(player).")
+            return ToolResult(ok: true, summary: "Paused \(player).", spoken: "Paused.")
         case "play_pause":
             let wasPlaying = track?.isPlaying == true
             np.playPause()
-            return ToolResult(ok: true, summary: wasPlaying ? "Paused \(player)." : "Resumed \(player).")
+            return ToolResult(ok: true, summary: wasPlaying ? "Paused \(player)." : "Resumed \(player).",
+                              spoken: wasPlaying ? "Paused." : "Playing.")
         case "next":
             np.next()
-            return ToolResult(ok: true, summary: "Skipped to the next track in \(player).")
+            return ToolResult(ok: true, summary: "Skipped to the next track in \(player).", spoken: "Skipped.")
         case "previous":
             np.previous()
-            return ToolResult(ok: true, summary: "Went back to the previous track in \(player).")
+            return ToolResult(ok: true, summary: "Went back to the previous track in \(player).", spoken: "Going back.")
         case "now_playing":
             guard let track else { return ToolResult(ok: true, summary: "Nothing is playing right now.") }
             return ToolResult(ok: true, summary: "\(track.isPlaying ? "Playing" : "Paused"): \(describe(track))")

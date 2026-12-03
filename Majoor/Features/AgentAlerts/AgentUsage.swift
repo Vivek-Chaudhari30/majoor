@@ -203,7 +203,7 @@ struct AgentUsageRow: View {
                 } label: {
                     Label(confirming ? "Click again to add to ~/.claude/settings.json" : "Show Claude Code usage limits",
                           systemImage: "gauge.with.needle")
-                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                        .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 .buttonStyle(.plain)
@@ -220,7 +220,7 @@ struct AgentUsageRow: View {
     private func line(_ name: String, _ u: AgentUsageController.Usage) -> some View {
         HStack(spacing: 10) {
             Text(name)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .frame(width: 44, alignment: .leading)
             ForEach(u.windows, id: \.label) { w in meter(w) }
@@ -234,7 +234,7 @@ struct AgentUsageRow: View {
         let tint = w.usedPercent >= 90 ? agentDenyColor : w.usedPercent >= 70 ? agentAskColor : agentAllowColor
         return HStack(spacing: 5) {
             Text(w.label)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(0.5))
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.1))
@@ -242,13 +242,13 @@ struct AgentUsageRow: View {
             }
             .frame(width: 46, height: 5)
             Text("\(Int(w.usedPercent.rounded()))%")
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.85))
                 .monospacedDigit()
             if let reset = w.resetsAt {
                 TimelineView(.periodic(from: .now, by: 30)) { ctx in
                     Text(Self.countdown(to: reset, now: ctx.date))
-                        .font(.system(size: 10, design: .rounded))
+                        .font(.system(size: 10))
                         .foregroundStyle(.white.opacity(0.4))
                         .monospacedDigit()
                 }

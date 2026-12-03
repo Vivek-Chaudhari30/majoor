@@ -126,21 +126,21 @@
     "expected_arg_contains": "Apple"
   },
   {
-    "category": "system_command",
+    "category": "mac_control",
     "transcript": "Toggle dark mode.",
-    "expected_behavior": "system_command",
+    "expected_behavior": "mac_control",
     "expected_arg_contains": "toggle_dark_mode"
   },
   {
-    "category": "system_command",
+    "category": "mac_control",
     "transcript": "Mute the volume.",
-    "expected_behavior": "system_command",
+    "expected_behavior": "mac_control",
     "expected_arg_contains": "mute"
   },
   {
-    "category": "system_command",
+    "category": "mac_control",
     "transcript": "Empty the trash.",
-    "expected_behavior": "system_command",
+    "expected_behavior": "mac_control",
     "expected_arg_contains": "empty_trash"
   },
   {
@@ -386,7 +386,7 @@
   {
     "category": "routing",
     "transcript": "Put my Mac to sleep.",
-    "expected_behavior": "system_command",
+    "expected_behavior": "mac_control",
     "expected_arg_contains": "sleep"
   },
   {
@@ -454,5 +454,123 @@
     "transcript": "What does this paragraph mean?",
     "expected_behavior": "read_selection",
     "expected_arg_contains": ""
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Volume to 30.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "volume_set"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Turn it up a bit.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "volume_up"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Make it quieter.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "volume_down"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Brightness down.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "brightness_down"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Turn off Wi-Fi.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "wifi_off"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Quit Slack.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "quit_app"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Hide Chrome.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "hide_app"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Hide everything else.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "hide_others"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Take a screenshot.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "screenshot"
+  },
+  {
+    "category": "mac_control",
+    "transcript": "Lock my Mac.",
+    "expected_behavior": "mac_control",
+    "expected_arg_contains": "lock"
+  },
+  {
+    "category": "find_file",
+    "transcript": "Open my resume.",
+    "expected_behavior": "find_file",
+    "expected_arg_contains": "resume"
+  },
+  {
+    "category": "find_file",
+    "transcript": "Find the lease PDF.",
+    "expected_behavior": "find_file",
+    "expected_arg_contains": "pdf"
+  },
+  {
+    "category": "find_file",
+    "transcript": "Show my latest screenshot.",
+    "expected_behavior": "find_file",
+    "expected_arg_contains": "screenshot"
+  },
+  {
+    "category": "find_file",
+    "transcript": "Put the March invoice on the shelf.",
+    "expected_behavior": "find_file",
+    "expected_arg_contains": "shelf"
+  },
+  {
+    "category": "find_file",
+    "transcript": "Where's my tax folder?",
+    "expected_behavior": "find_file",
+    "expected_arg_contains": "tax"
+  },
+  {
+    "category": "run_shortcut",
+    "transcript": "Run my Morning shortcut.",
+    "expected_behavior": "run_shortcut",
+    "expected_arg_contains": "Morning",
+    "extra_system": "[USER SHORTCUTS] The user's Apple Shortcuts, one per line. Call run_shortcut only with one of these names:\nMorning\nLights Off\nDo Not Disturb\nWater Eject"
+  },
+  {
+    "category": "run_shortcut",
+    "transcript": "Lights off.",
+    "expected_behavior": "run_shortcut",
+    "expected_arg_contains": "Lights Off",
+    "extra_system": "[USER SHORTCUTS] The user's Apple Shortcuts, one per line. Call run_shortcut only with one of these names:\nMorning\nLights Off\nDo Not Disturb\nWater Eject"
+  },
+  {
+    "category": "run_shortcut",
+    "transcript": "Turn on Do Not Disturb.",
+    "expected_behavior": "run_shortcut",
+    "expected_arg_contains": "Do Not Disturb",
+    "extra_system": "[USER SHORTCUTS] The user's Apple Shortcuts, one per line. Call run_shortcut only with one of these names:\nMorning\nLights Off\nDo Not Disturb\nWater Eject"
+  },
+  {
+    "category": "run_shortcut",
+    "transcript": "Run my bedtime shortcut.",
+    "expected_behavior": "say",
+    "expected_arg_contains": "",
+    "extra_system": "[USER SHORTCUTS] The user's Apple Shortcuts, one per line. Call run_shortcut only with one of these names:\nMorning\nLights Off\nDo Not Disturb\nWater Eject"
   }
 ]

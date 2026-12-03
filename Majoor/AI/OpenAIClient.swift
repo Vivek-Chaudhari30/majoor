@@ -160,7 +160,18 @@ final class OpenAIClient {
             messages.append(["role": "user",      "content": turn.userTranscript])
             messages.append(["role": "assistant", "content": turn.assistantReply])
         }
+        if let shortcuts = ShortcutsCatalog.shared.promptBlock() {
+            messages.append(["role": "system", "content": shortcuts])
+        }
         messages.append(["role": "user", "content": transcript])
+
+        let started = Date()
+        var calls = 0
+        func done(_ reply: String, fast: Bool = false) -> ChatResult {
+            let ms = Int(Date().timeIntervalSince(started) * 1000)
+            Log.info("Chat: \(calls) call(s), \(ms) ms\(fast ? " (fast reply)" : "")")
+            return ChatResult(reply: reply, actions: actions)
+        }
 
         for iteration in 0..<maxIterations {
             let body: [String: Any] = [
@@ -171,6 +182,7 @@ final class OpenAIClient {
                 "temperature": 0
             ]
             let raw = try await postChatCompletion(body: body)
+            calls += 1
 
             guard let choices = raw["choices"] as? [[String: Any]],
                   let first = choices.first,
@@ -189,7 +201,7 @@ final class OpenAIClient {
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 if content.isEmpty {
                     Log.warn("Model returned no text and no tools on iteration \(iteration + 1).")
-                    return ChatResult(reply: "Sorry, I didn't get that.", actions: actions)
+                    return done("Sorry, I didn't get that.")
                 }
                 // The model sometimes writes a tool call as text, copying the
                 // few-shot format ("timer(action=…)"). Never speak that: ask
@@ -201,16 +213,18 @@ final class OpenAIClient {
                     continue
                 }
                 if Self.looksLikeToolCallText(content) {
-                    return ChatResult(reply: "Sorry, I didn't get that.", actions: actions)
+                    return done("Sorry, I didn't get that.")
                 }
-                return ChatResult(reply: content, actions: actions)
+                return done(content)
             }
 
             // 3) Execute each tool, append a tool result message per call.
+            var results: [ToolResult] = []
             for call in toolCalls {
                 Log.info("Tool: \(call.name)  args: \(call.arguments)")
                 let result = await ToolExecutor.execute(call)
                 Log.info("Result: \(result.summary) (ok=\(result.ok))")
+                results.append(result)
                 actions.append(.init(summary: result.summary, ok: result.ok))
                 messages.append([
                     "role": "tool",
@@ -218,11 +232,33 @@ final class OpenAIClient {
                     "content": result.summary
                 ])
             }
+
+            // 4) Fast reply (#12): one simple action that worked already
+            // carries its own spoken line, so skip the second chat call.
+            // Failures, several calls and answers still go back to the model.
+            if let reply = Self.fastReply(for: results) {
+                return done(reply, fast: true)
+            }
             // Loop — the model gets to see the tool results and produce a final reply.
         }
 
         Log.warn("Agent loop hit iteration cap (\(maxIterations)).")
-        return ChatResult(reply: "Sorry, I got stuck.", actions: actions)
+        return done("Sorry, I got stuck.")
+    }
+
+    /// UserDefaults `fastReplies` (default on). Debug: `fastreplies:on|off`,
+    /// to compare latency with and without the second call.
+    static let fastRepliesKey = "fastReplies"
+    static var fastRepliesEnabled: Bool {
+        UserDefaults.standard.object(forKey: fastRepliesKey) as? Bool ?? true
+    }
+
+    /// The spoken line to use without a second model call, or nil.
+    static func fastReply(for results: [ToolResult], enabled: Bool = fastRepliesEnabled) -> String? {
+        guard enabled, results.count == 1, let r = results.first, r.ok,
+              let spoken = r.spoken?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !spoken.isEmpty else { return nil }
+        return spoken
     }
 
     // MARK: - HTTP helper
