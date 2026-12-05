@@ -20,7 +20,10 @@ const EXAMPLES: [string, string][] = [
   ["Join my call", "Opens the Zoom, Meet or Teams link of your next meeting"],
   ["Is Claude done?", "Reads out the status of your coding agents"],
   ["Start the prompter with my demo script", "Plays that note in the teleprompter"],
-  ["Toggle dark mode", "Flips macOS appearance"],
+  ["Turn the volume down to 30 percent", "Sets volume, brightness, Wi-Fi or dark mode"],
+  ["Quit Slack", "Quits, hides or switches apps; takes screenshots"],
+  ["Run my Morning shortcut", "Runs an Apple Shortcut and reads out its result"],
+  ["Find my resume PDF", "Spotlight search, then opens, reveals or shelves the file"],
   ["My name is Vivek", "Remembers it across restarts"],
 ];
 
@@ -36,7 +39,7 @@ export default function VoicePage() {
           you, answers short questions and remembers things you tell it. No wake word and no always-on microphone.
         </>
       }
-      updated="Dec 2, 2026"
+      updated="Dec 5, 2026"
       schema={[
         {
           "@type": "WebPage",
@@ -44,7 +47,7 @@ export default function VoicePage() {
           url: `${SITE_URL}${PATH}`,
           name: "Push-to-talk voice assistant for Mac",
           about: { "@id": `${SITE_URL}/#software` },
-          dateModified: "2026-12-02",
+          dateModified: "2026-12-05",
         },
       ]}
     >
