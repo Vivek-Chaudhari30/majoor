@@ -151,6 +151,13 @@ Live-Activity-style alerts that drop out of the notch. **One center, one view:**
 - Measured (Debug build, M5 Pro): answer sent → hook exits with the decision ≈ 6 ms; debug command → answer sent ≈ 1–1.5 ms; Majoor quit → waiting hook released ≈ 12 ms; terminal answer → card cleared and hook released ≈ 0.1 s (PostToolUse); statusline pass-through overhead ≈ 14 ms.
 - Testing: run a test build with `MAJOOR_DIR=~/.majoor-test MAJOOR_AGENT_HOME=<scratch home>` (and a different `PRODUCT_BUNDLE_IDENTIFIER`) so it never touches the real `~/.majoor`, `~/.claude` or `~/.codex`; or set `AgentHookInstaller.home` to a scratch folder, or run `claude --setting-sources project,local --settings <scratch.json>` with the same hook commands (add `MAJOOR_DIR=<scratch>` in front of the command to target a test build). Don't run the installer against the real `~/.claude` / `~/.codex`. Debug commands: `agents.answermode:on|off`, `agents.answer:allow|always|deny|deny=<reason>|answer=<text>` (oldest request), `agents.usagemeter:on|off`, `agents.toggle:claude|codex`, `agents.usage` (logs the meters). Launch test builds by absolute path and find them with `pgrep -f` on the *same* path; other sessions' builds share the notch and the debug notification name. `claude -p` denies prompts nobody answers but still runs PermissionRequest hooks, so it can test allow/deny; questions need an interactive session (drive it with `expect`).
 
+## CI and security (`.github/`)
+
+- `ci.yml` (every PR and push to main): unsigned app build, Debug + Release, on the `xcode-27` runner; `scripts/ci/check_resources.py` (Tools.json strict schemas, eval cases name real tools; no key, no network); site `npm ci` + `npm audit --omit=dev --audit-level=high` + `next build`. Evals are not run in CI (they cost OpenAI calls).
+- `codeql.yml`: security-extended queries for Swift, JS/TS, Python and the workflows themselves; weekly too. `dependency-review.yml` fails a PR that adds a high-severity dependency. `dependabot.yml`: weekly updates for actions and `site/`.
+- Workflows start with `permissions: {}`, grant per job, pin actions by commit SHA (Dependabot bumps them) and check out with `persist-credentials: false`. Keep it that way; never add `pull_request_target`.
+- `main` has a ruleset: no force pushes, no deletion, CI must pass; the repo admin can bypass (release commits go straight to main).
+
 ## Releasing
 
 Bump **both** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (Sparkle compares the build number, so it must go up every release), write release notes to a Markdown file, then:
