@@ -119,6 +119,65 @@ enum AgentHookInstaller {
         return text.contains(marker)
     }
 
+    /// Codex runs a hook from `hooks.json` only after the user reviews it in
+    /// Codex (`/hooks`); it then records `[hooks.state."<file>:<event>:<group>:<hook>"]`
+    /// with a `trusted_hash` in `config.toml`. Claude Code has no such step,
+    /// so without this check Codex looks connected but sends nothing.
+    /// Returns how many of Majoor's Codex hooks have no trust entry (or are
+    /// turned off). It can't tell a stale hash (hook edited since review), so
+    /// 0 means "reviewed once", not "certainly running".
+    static func codexHooksAwaitingReview() -> Int {
+        let file = configURL(.codex).resolvingSymlinksInPath()
+        guard let root = try? readConfig(file), let hooks = root["hooks"] as? [String: Any] else { return 0 }
+        let toml = (try? String(contentsOf: toolDir(.codex).appendingPathComponent("config.toml"), encoding: .utf8)) ?? ""
+        let states = codexHookStates(toml)
+        var waiting = 0
+        for (event, value) in hooks {
+            for (g, group) in ((value as? [[String: Any]]) ?? []).enumerated() {
+                for (h, hook) in ((group["hooks"] as? [[String: Any]]) ?? []).enumerated()
+                where ((hook["command"] as? String) ?? "").contains(marker) {
+                    let key = "\(configURL(.codex).path):\(snakeCase(event)):\(g):\(h)"
+                    if states[key] != true { waiting += 1 }
+                }
+            }
+        }
+        return waiting
+    }
+
+    /// `[hooks.state."KEY"]` tables in Codex's config.toml → trusted and not disabled.
+    static func codexHookStates(_ toml: String) -> [String: Bool] {
+        var out: [String: Bool] = [:]
+        var key: String?
+        var trusted = false, disabled = false
+        func flush() { if let key { out[key] = trusted && !disabled } }
+        for raw in toml.split(separator: "\n", omittingEmptySubsequences: false) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("[") {
+                flush()
+                key = nil; trusted = false; disabled = false
+                let prefix = "[hooks.state.\""
+                if line.hasPrefix(prefix), line.hasSuffix("\"]") {
+                    key = String(line.dropFirst(prefix.count).dropLast(2))
+                }
+            } else if key != nil {
+                if line.hasPrefix("trusted_hash") { trusted = true }
+                if line.replacingOccurrences(of: " ", with: "") == "enabled=false" { disabled = true }
+            }
+        }
+        flush()
+        return out
+    }
+
+    /// "PermissionRequest" → "permission_request" (Codex's hook-state keys).
+    static func snakeCase(_ s: String) -> String {
+        var out = ""
+        for (i, c) in s.enumerated() {
+            if c.isUppercase, i > 0 { out += "_" }
+            out += c.lowercased()
+        }
+        return out
+    }
+
     /// Connected, but by an older Majoor that added fewer hooks.
     static func needsUpgrade(_ s: AgentAlertsController.Source) -> Bool {
         guard let text = try? String(contentsOf: configURL(s).resolvingSymlinksInPath(), encoding: .utf8),

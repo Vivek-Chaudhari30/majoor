@@ -143,6 +143,8 @@ final class AgentAlertsController: ObservableObject {
     /// Newest activity first.
     @Published private(set) var sessions: [Session] = []
     @Published private(set) var connected: [Source: Bool] = [:]
+    /// Majoor's Codex hooks that Codex hasn't been told to run yet (`/hooks`).
+    @Published private(set) var codexHooksAwaitingReview = 0
     @Published var lastError: String?
     /// Bumped whenever a session newly needs you; the wing badge bounces on it.
     @Published private(set) var bounce = 0
@@ -296,6 +298,11 @@ final class AgentAlertsController: ObservableObject {
         var map: [Source: Bool] = [:]
         for s in Source.allCases { map[s] = AgentHookInstaller.isInstalled(s) }
         connected = map
+        let waiting = map[.codex] == true ? AgentHookInstaller.codexHooksAwaitingReview() : 0
+        if waiting != codexHooksAwaitingReview {
+            codexHooksAwaitingReview = waiting
+            if waiting > 0 { Log.warn("Agent alerts: \(waiting) Codex hook(s) need review in Codex (/hooks) before they run.") }
+        }
     }
 
     func isAvailable(_ s: Source) -> Bool { AgentHookInstaller.isAvailable(s) }
