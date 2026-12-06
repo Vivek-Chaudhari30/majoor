@@ -34,6 +34,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Before init: under CodeQL's build tracer Homebrew runs as x86_64 and refuses to install.
+      - if: matrix.language == 'swift'
+        name: Generate Xcode project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
@@ -42,8 +48,6 @@ jobs:
       - if: matrix.language == 'swift'
         name: Build for CodeQL
         run: |
-          command -v xcodegen || brew install xcodegen
-          xcodegen
           xcodebuild -project Majoor.xcodeproj -scheme Majoor -configuration Debug \
             -destination 'platform=macOS' -derivedDataPath build/codeql \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
