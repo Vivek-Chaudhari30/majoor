@@ -2,6 +2,20 @@
 
 Every release, newest first. Full notes, downloads and checksums are on the [releases page](https://github.com/Vivek-Chaudhari30/majoor/releases). Majoor 1.5.0 and later update themselves.
 
+## [1.9.0] — 2026-12-05: Redesigned notch and more voice control
+
+- **Redesigned notch:** a sliding tab bar that fits all seven tabs, consistent cards, switches and empty states everywhere, a timer with presets, Pomodoro and a progress ring, voice history shown as a conversation and clipboard rows with app icons.
+- **Control your Mac by voice:** volume, brightness, Wi-Fi, dark mode, quit or hide apps, screenshots and lock. Emptying the Trash and sleep still ask for a spoken "yes".
+- **Apple Shortcuts by voice:** "run my Morning shortcut" runs it and reads out what it returns.
+- **Find files:** "find my resume PDF" searches Spotlight, then opens, reveals or puts the file on the Shelf.
+- **Faster replies:** simple actions answer without a second model call.
+- Your OpenAI key lives in `~/.majoor/config.json` again (no more Keychain password prompts). A key saved by 1.8.0 is moved back automatically.
+
+## [1.8.0] — 2026-12-02: Keychain key and side-by-side Assistant
+
+- Voice requests and clipboard history side by side in the Assistant tab; settings behind the gear.
+- Notch menus close with the island; the Prompter is readable in light mode.
+
 ## [1.7.0] — 2026-12-02: Dictation, notch alerts and no key needed
 
 - **Dictation:** hold ⌃⌥⇧ and speak to type into any text field. Voice can also rewrite or read out selected text ("make this shorter", "summarize this") and answer questions from a live web search.
@@ -67,6 +81,8 @@ Every release, newest first. Full notes, downloads and checksums are on the [rel
 - Notch pill UI, a 6-turn in-session memory and persistent memory in `~/.majoor/memory.json`.
 - Lock added to system commands; Launch at Login.
 
+[1.9.0]: https://github.com/Vivek-Chaudhari30/majoor/releases/tag/v1.9.0
+[1.8.0]: https://github.com/Vivek-Chaudhari30/majoor/releases/tag/v1.8.0
 [1.7.0]: https://github.com/Vivek-Chaudhari30/majoor/releases/tag/v1.7.0
 [1.6.0]: https://github.com/Vivek-Chaudhari30/majoor/releases/tag/v1.6.0
 [1.5.2]: https://github.com/Vivek-Chaudhari30/majoor/releases/tag/v1.5.2
