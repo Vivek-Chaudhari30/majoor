@@ -156,7 +156,7 @@ Live-Activity-style alerts that drop out of the notch. **One center, one view:**
 - `ci.yml` (every PR and push to main): unsigned app build, Debug + Release, on the `xcode-27` runner; `scripts/ci/check_resources.py` (Tools.json strict schemas, eval cases name real tools; no key, no network); site `npm ci` + `npm audit --omit=dev --audit-level=high` + `next build`. Evals are not run in CI (they cost OpenAI calls).
 - `codeql.yml`: security-extended queries for Swift, JS/TS, Python and the workflows themselves; weekly too. `dependency-review.yml` fails a PR that adds a high-severity dependency. `dependabot.yml`: weekly updates for actions and `site/`.
 - Workflows start with `permissions: {}`, grant per job, pin actions by commit SHA (Dependabot bumps them) and check out with `persist-credentials: false`. Keep it that way; never add `pull_request_target`.
-- `main` has a ruleset: no force pushes, no deletion, CI must pass; the repo admin can bypass (release commits go straight to main).
+- `main` rulesets: "Protect main" (no force pushes, no deletion, no bypass) and "CI required" (checks must pass; the repo admin can bypass, since release commits go straight to main).
 
 ## Releasing
 
