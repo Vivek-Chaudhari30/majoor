@@ -19,6 +19,8 @@ struct NotchView: View {
     @ObservedObject private var tips = NotchTips.shared
     @AppStorage(NotchTheme.storageKey) private var theme: NotchTheme = .default
     @Namespace private var tabNamespace
+    @State private var leftWingContent: CGFloat = 0
+    @State private var rightWingContent: CGFloat = 0
 
     private let expandedWidth: CGFloat = 660
 
@@ -142,17 +144,29 @@ struct NotchView: View {
                 rightWing
                     .frame(width: leftWingWidth, alignment: .trailing)
             } else {
+                // The island is centred on the screen, so both wings must be
+                // the same width or the gap slides off the hardware notch and
+                // the wider wing (CPU / RAM, timer) ends up under the camera.
+                // Each wing is measured at its own size; both get the wider.
                 leftWing
-                    .frame(minWidth: wingMinWidth, alignment: .leading)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { leftWingContent = $0 }
+                    .frame(width: collapsedWingWidth, alignment: .leading)
                 Color.clear.frame(width: notch.notchWidth)
                 rightWing
-                    .frame(minWidth: wingMinWidth, alignment: .trailing)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rightWingContent = $0 }
+                    .frame(width: collapsedWingWidth, alignment: .trailing)
             }
         }
         .padding(.horizontal, notch.isExpanded ? 16 : 12)
     }
 
     private var wingMinWidth: CGFloat { notch.notchWidth > 0 ? 36 : 20 }
+
+    private var collapsedWingWidth: CGFloat {
+        max(wingMinWidth, ceil(leftWingContent), ceil(rightWingContent))
+    }
 
     @ViewBuilder
     private var leftWing: some View {
