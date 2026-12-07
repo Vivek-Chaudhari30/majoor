@@ -2,6 +2,12 @@
 
 Every release, newest first. Full notes, downloads and checksums are on the [releases page](https://github.com/Vivek-Chaudhari30/majoor/releases). Majoor 1.5.0 and later update themselves.
 
+## [1.9.1] — 2026-12-07: CPU and RAM no longer hide under the camera
+
+- **Notch fix:** with CPU / RAM shown on the closed notch and nothing playing, the readout slid under the camera. The island now keeps the camera gap centred, whatever is on either side.
+- The CPU / RAM readout keeps a fixed width, so the island no longer jumps as the numbers change.
+- Agents tab: says when Codex hasn't turned on Majoor's hooks yet (run `codex`, type `/hooks`), instead of looking connected and showing nothing.
+
 ## [1.9.0] — 2026-12-05: Redesigned notch and more voice control
 
 - **Redesigned notch:** a sliding tab bar that fits all seven tabs, consistent cards, switches and empty states everywhere, a timer with presets, Pomodoro and a progress ring, voice history shown as a conversation and clipboard rows with app icons.
